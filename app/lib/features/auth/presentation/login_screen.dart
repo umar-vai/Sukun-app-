@@ -11,6 +11,7 @@ import 'package:sukun_life/features/auth/domain/auth_inputs.dart';
 import 'package:sukun_life/features/auth/presentation/google_oauth_button.dart';
 import 'package:sukun_life/core/errors/friendly_failures.dart';
 import 'package:sukun_life/l10n/app_localizations.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -32,6 +33,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _identifierController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    try {
+      final opened = await launchUrl(
+        Uri.https('app.sukunlife.com', '/privacy-policy.html'),
+        mode: LaunchMode.externalApplication,
+      );
+      if (opened) return;
+    } catch (_) {
+      // A failed browser handoff must not block sign-in.
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('লিংক খোলা যাচ্ছে না। আবার চেষ্টা করুন।')),
+    );
   }
 
   Future<void> _submit() async {
@@ -271,6 +288,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   TextButton(
                     onPressed: () => context.push('/register'),
                     child: const Text('নতুন অ্যাকাউন্ট তৈরি করুন'),
+                  ),
+                  TextButton(
+                    key: const Key('login-privacy-policy'),
+                    onPressed: _openPrivacyPolicy,
+                    child: const Text('গোপনীয়তা নীতি'),
                   ),
                   const SizedBox(height: 18),
                   Row(
