@@ -261,7 +261,8 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
                         key: const Key('account-deletion-request'),
                         icon: Icons.delete_outline,
                         title: 'অ্যাকাউন্ট মুছে ফেলার অনুরোধ',
-                        subtitle: 'সাপোর্টের মাধ্যমে স্থায়ীভাবে মুছে ফেলার আবেদন',
+                        subtitle:
+                            'সাপোর্টের মাধ্যমে স্থায়ীভাবে মুছে ফেলার আবেদন',
                         onTap: () => _openPolicy('/account-deletion.html'),
                       ),
                     ],
