@@ -9,6 +9,7 @@ import 'package:sukun_life/features/patients/presentation/patient_status_ui.dart
 import 'package:sukun_life/core/updates/android_update_panel.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// One role-aware account destination for Members and Patients.
 /// Profile identity is read-only here: all sensitive edits stay server-authorized.
@@ -22,6 +23,22 @@ class UnifiedAccountScreen extends ConsumerStatefulWidget {
 
 class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
   bool _signingOut = false;
+
+  Future<void> _openPolicy(String page) async {
+    try {
+      final opened = await launchUrl(
+        Uri.https('app.sukunlife.com', page),
+        mode: LaunchMode.externalApplication,
+      );
+      if (opened) return;
+    } catch (_) {
+      // Keep the account screen usable if the browser cannot open.
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('লিংক খোলা যাচ্ছে না। আবার চেষ্টা করুন।')),
+    );
+  }
 
   Future<void> _signOut() async {
     if (_signingOut) return;
@@ -228,6 +245,27 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
                       entries: preferences,
                     ),
                   ],
+                  const SizedBox(height: SukunSpace.section),
+                  _AccountPanel(
+                    title: 'গোপনীয়তা ও অ্যাকাউন্ট',
+                    subtitle: 'আপনার ব্যক্তিগত তথ্য ও অধিকার',
+                    entries: [
+                      _AccountEntry(
+                        key: const Key('account-privacy-policy'),
+                        icon: Icons.privacy_tip_outlined,
+                        title: 'গোপনীয়তা নীতি',
+                        subtitle: 'তথ্য ব্যবহার ও সুরক্ষা সম্পর্কে জানুন',
+                        onTap: () => _openPolicy('/privacy-policy.html'),
+                      ),
+                      _AccountEntry(
+                        key: const Key('account-deletion-request'),
+                        icon: Icons.delete_outline,
+                        title: 'অ্যাকাউন্ট মুছে ফেলার অনুরোধ',
+                        subtitle: 'সাপোর্টের মাধ্যমে স্থায়ীভাবে মুছে ফেলার আবেদন',
+                        onTap: () => _openPolicy('/account-deletion.html'),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 22),
                   SizedBox(
                     width: double.infinity,
