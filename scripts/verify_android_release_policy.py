@@ -45,6 +45,7 @@ checks = {
         for path in (
             ".github/workflows/android-sideload-release.yml",
             ".github/workflows/prepare-draft-android-update.yml",
+            ".github/workflows/qa-connected-android.yml",
         )
     ),
 }
