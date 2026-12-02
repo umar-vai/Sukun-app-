@@ -86,6 +86,7 @@ class AndroidReleaseConfigTest(unittest.TestCase):
         for path in (
             ".github/workflows/android-sideload-release.yml",
             ".github/workflows/prepare-draft-android-update.yml",
+            ".github/workflows/qa-connected-android.yml",
             "app/lib/core/updates/android_release.dart",
             "app/lib/core/updates/android_update_service.dart",
             "app/lib/core/updates/android_update_panel.dart",
