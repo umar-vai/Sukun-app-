@@ -37,7 +37,9 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text('ব্রাউজারে ব্যবহার করুন। Android অ্যাপের ইনস্টল ও আপডেট Google Play Store-এর মাধ্যমেই হবে।'),
+        find.text(
+          'ব্রাউজারে ব্যবহার করুন। Android অ্যাপের ইনস্টল ও আপডেট Google Play Store-এর মাধ্যমেই হবে।',
+        ),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
@@ -77,7 +79,9 @@ void main() {
     expect(whiteCardTitle.style?.color, SukunColors.nightNavy);
 
     expect(
-      find.text('ব্রাউজারে ব্যবহার করুন। Android অ্যাপের ইনস্টল ও আপডেট Google Play Store-এর মাধ্যমেই হবে।'),
+      find.text(
+          'ব্রাউজারে ব্যবহার করুন। Android অ্যাপের ইনস্টল ও আপডেট Google Play Store-এর মাধ্যমেই হবে।',
+        ),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
