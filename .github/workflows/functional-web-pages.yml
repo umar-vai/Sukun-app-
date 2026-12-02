@@ -408,9 +408,6 @@ jobs:
 
       - name: Build role-aware Flutter Web (approved production, staging or emergency guest)
         shell: bash
-        env:
-          ANDROID_APK_URL: ${{ vars.SUKUN_ANDROID_APK_URL }}
-          PUBLIC_APK_DOWNLOAD_ENABLED: ${{ vars.SUKUN_PUBLIC_APK_DOWNLOAD_ENABLED }}
         run: |
           set -euo pipefail
           # --no-web-resources-cdn serves the CanvasKit engine from our own
@@ -423,8 +420,6 @@ jobs:
             --dart-define "APP_ENVIRONMENT=$APP_ENVIRONMENT" \
             --dart-define "SUPABASE_URL=$SUPABASE_URL" \
             --dart-define "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY" \
-            --dart-define "ANDROID_APK_URL=$ANDROID_APK_URL" \
-            --dart-define "ENABLE_PUBLIC_APK_DOWNLOAD=${PUBLIC_APK_DOWNLOAD_ENABLED:-true}" \
             --dart-define "ENABLE_MEMBER_SIGNUP=$ENABLE_MEMBER_SIGNUP" \
             --dart-define "ENABLE_EMAIL_OTP=$ENABLE_EMAIL_OTP" \
             --dart-define "ENABLE_PHONE_OTP=$ENABLE_PHONE_OTP" \
