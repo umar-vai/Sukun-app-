@@ -16,9 +16,9 @@ welcome = (root / "app/lib/features/home/presentation/public_welcome_screen.dart
 main_activity = (root / "app/android/app/src/main/kotlin/com/sukunlife/app/MainActivity.kt").read_text(encoding="utf-8")
 
 checks = {
-    "app ID fixed": bool(re.search(r'applicationId\\s*=\\s*"com\\.sukunlife\\.app"', gradle)),
-    "compile SDK 36": bool(re.search(r"compileSdk\\s*=\\s*36", gradle)),
-    "target SDK 36": bool(re.search(r"targetSdk\\s*=\\s*36", gradle)),
+    "app ID fixed": bool(re.search(r'applicationId\s*=\s*"com\.sukunlife\.app"', gradle)),
+    "compile SDK 36": bool(re.search(r"compileSdk\s*=\s*36", gradle)),
+    "target SDK 36": bool(re.search(r"targetSdk\s*=\s*36", gradle)),
     "no debug release signing": 'signingConfigs.getByName("debug")' not in gradle,
     "release signing fail-closed": "releaseTaskRequested && !uploadSigningConfigured" in gradle,
     "approved keystore injected": "SUKUN_UPLOAD_KEYSTORE_PATH" in gradle,
