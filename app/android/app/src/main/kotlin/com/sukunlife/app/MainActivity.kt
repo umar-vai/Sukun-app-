@@ -11,12 +11,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.util.Locale
 
-/**
- * One explicit user action queues the approved signed APK through Android's
- * DownloadManager. On completion, its size, SHA-256, package identity and
- * monotonically increasing version are verified BEFORE opening the system
- * installer. This app does not silently install anything.
- */
+/** Native helpers for user-requested Android power and autostart settings. */
 class MainActivity : AudioServiceActivity() {
     private val powerChannel = "sukunlife/power_settings"
 
@@ -42,7 +37,6 @@ class MainActivity : AudioServiceActivity() {
                         "Unable to open the power settings.", null)
                 }
             }
-
     }
 
     private fun isIgnoringBatteryOptimizations(): Boolean {
