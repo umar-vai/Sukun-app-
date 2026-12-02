@@ -1,40 +1,58 @@
-name: Play Store Release Preparation
+name: Google Play Internal Testing Release
 
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'app/android/**'
+      - 'app/lib/**'
+      - 'app/web/updates/android.json'
+      - '.github/workflows/play-release-prep.yml'
+      - '.github/scripts/test_production_android_release_config.py'
+      - 'scripts/verify_android_release_policy.py'
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Approved version name e.g. 1.0.0"
+        description: "Approved version name, e.g. 2.0.4"
         type: string
         required: true
       version_code:
-        description: "Version code greater than every previously uploaded Play build"
+        description: "New Play versionCode (must be greater than 29 and every prior Play upload)"
         type: number
         required: true
+      release_notes_bn:
+        description: "Bangla release notes for internal testers (max 500 characters)"
+        type: string
+        required: false
+        default: "স্থিতিশীলতা, নিরাপত্তা ও ব্যবহার-অভিজ্ঞতার উন্নতি।"
+      confirm_internal_upload:
+        description: "I approve uploading this signed AAB to Google Play Internal Testing"
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: play-release-preparation-${{ github.ref }}
+  group: sukun-play-internal-release
   cancel-in-progress: false
 
 jobs:
   release-policy:
-    name: Android Production Policy
+    name: Android Play release policy
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - name: Verify API 36, signing and permissions
+      - uses: actions/checkout@v7
+      - name: Verify Play-only release policy
         run: python3 scripts/verify_android_release_policy.py
-      - name: Test Production Android client configuration and update guard (offline)
+      - name: Test production Android client configuration and Play upload gates (offline)
         run: python3 -m unittest discover -s .github/scripts -p 'test_production_android_release_config.py' -v
 
-  signed-review-bundle:
-    name: Signed AAB for Manual Play Review (No Publishing)
-    if: github.event_name == 'workflow_dispatch'
+  signed-internal-release:
+    name: Build and upload signed AAB to Google Play Internal Testing
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: release-policy
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -48,6 +66,9 @@ jobs:
       PLAY_UPLOAD_CERT_SHA256: ${{ vars.SUKUN_PLAY_UPLOAD_CERT_SHA256 }}
       RELEASE_NAME: ${{ inputs.version_name }}
       RELEASE_CODE: ${{ inputs.version_code }}
+      RELEASE_NOTES_BN: ${{ inputs.release_notes_bn }}
+      CONFIRM_INTERNAL_UPLOAD: ${{ inputs.confirm_internal_upload }}
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
       UPLOAD_KEYSTORE_BASE64: ${{ secrets.SUKUN_UPLOAD_KEYSTORE_BASE64 }}
       SUKUN_UPLOAD_STORE_PASSWORD: ${{ secrets.SUKUN_UPLOAD_STORE_PASSWORD }}
       SUKUN_UPLOAD_KEY_ALIAS: ${{ secrets.SUKUN_UPLOAD_KEY_ALIAS }}
@@ -59,35 +80,75 @@ jobs:
       PRODUCTION_FIREBASE_ANDROID_API_KEY: ${{ secrets.SUKUN_PRODUCTION_FIREBASE_ANDROID_API_KEY }}
       PRODUCTION_FIREBASE_ANDROID_APP_ID: ${{ secrets.SUKUN_PRODUCTION_FIREBASE_ANDROID_APP_ID }}
     steps:
-      - uses: actions/checkout@v5
-      - name: Verify Play identity and input before handling signing material
+      - uses: actions/checkout@v7
+      - name: Verify release approval, Play identity, credentials and version
         shell: bash
         run: |
           set -euo pipefail
-          [[ "$PLAY_PACKAGE_NAME" == "com.sukunlife.app" ]] || { echo "::error::Package ID differs from Play Console."; exit 1; }
-          [[ "$RELEASE_CODE" =~ ^[1-9][0-9]*$ ]] || exit 1
-          [[ "$PLAY_LATEST_VERSION_CODE" =~ ^[0-9]+$ ]] || { echo "::error::Set latest uploaded version code."; exit 1; }
-          (( RELEASE_CODE > PLAY_LATEST_VERSION_CODE )) || { echo "::error::Version code must increase."; exit 1; }
-          [[ "$RELEASE_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
-          [[ "$PLAY_UPLOAD_CERT_SHA256" =~ ^([A-Fa-f0-9]{2}:){31}[A-Fa-f0-9]{2}$ ]] || { echo "::error::Set approved upload-key SHA256 fingerprint."; exit 1; }
-          for name in UPLOAD_KEYSTORE_BASE64 SUKUN_UPLOAD_STORE_PASSWORD SUKUN_UPLOAD_KEY_ALIAS SUKUN_UPLOAD_KEY_PASSWORD APP_PRODUCTION_URL APP_PRODUCTION_KEY; do
+          [[ "$CONFIRM_INTERNAL_UPLOAD" == "true" ]] || {
+            echo "::error::Explicit internal-track upload approval is required."; exit 1;
+          }
+          [[ "$PLAY_PACKAGE_NAME" == "com.sukunlife.app" ]] || {
+            echo "::error::Package ID differs from Play Console."; exit 1;
+          }
+          [[ "$RELEASE_CODE" =~ ^[1-9][0-9]*$ ]] || {
+            echo "::error::Invalid Android versionCode."; exit 1;
+          }
+          [[ "$PLAY_LATEST_VERSION_CODE" =~ ^[0-9]+$ ]] || {
+            echo "::error::Set SUKUN_PLAY_LATEST_VERSION_CODE to the latest Play-uploaded versionCode."; exit 1;
+          }
+          # The retired direct-APK feed reached versionCode 29. Some early
+          # testers may have installed it, so never send them a lower Play build.
+          legacy_floor=29
+          effective_latest="$PLAY_LATEST_VERSION_CODE"
+          if (( effective_latest < legacy_floor )); then
+            effective_latest="$legacy_floor"
+            echo "::warning::Using legacy direct-distribution safety floor 29; update the GitHub variable to 29."
+          fi
+          (( RELEASE_CODE > effective_latest )) || {
+            echo "::error::versionCode must be greater than $effective_latest."; exit 1;
+          }
+          [[ "$RELEASE_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "::error::Invalid versionName."; exit 1;
+          }
+          [[ ${#RELEASE_NOTES_BN} -le 500 ]] || {
+            echo "::error::Bangla release notes exceed the 500-character Play limit."; exit 1;
+          }
+          [[ -n "$RELEASE_NOTES_BN" ]] || {
+            echo "::error::Release notes cannot be empty."; exit 1;
+          }
+          [[ "$PLAY_UPLOAD_CERT_SHA256" =~ ^([A-Fa-f0-9]{2}:){31}[A-Fa-f0-9]{2}$ ]] || {
+            echo "::error::Set the approved Play upload-key SHA256 fingerprint."; exit 1;
+          }
+          for name in GOOGLE_PLAY_SERVICE_ACCOUNT_JSON UPLOAD_KEYSTORE_BASE64 SUKUN_UPLOAD_STORE_PASSWORD SUKUN_UPLOAD_KEY_ALIAS SUKUN_UPLOAD_KEY_PASSWORD APP_PRODUCTION_URL APP_PRODUCTION_KEY; do
             [[ -n "${!name:-}" ]] || { echo "::error::Missing release secret: $name"; exit 1; }
           done
-          [[ "$APP_PRODUCTION_URL" =~ ^https://[a-z0-9-]+\.supabase\.co$ ]] || exit 1
-          [[ "$APP_PRODUCTION_KEY" == sb_publishable_* || "$APP_PRODUCTION_KEY" == eyJ* ]] || exit 1
+          printf '%s' "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" |
+            jq -e '.type == "service_account" and (.client_email | type == "string") and (.private_key | type == "string")' >/dev/null || {
+              echo "::error::Google Play service-account secret is not valid service-account JSON."; exit 1;
+            }
+          [[ "$APP_PRODUCTION_URL" == "https://vydfafumxptanpkmtrpr.supabase.co" ]] || {
+            echo "::error::Unexpected production Supabase project."; exit 1;
+          }
+          [[ "$APP_PRODUCTION_KEY" == sb_publishable_* || "$APP_PRODUCTION_KEY" == eyJ* ]] || {
+            echo "::error::Invalid production Supabase publishable key format."; exit 1;
+          }
           bash ../.github/scripts/verify-production-android-client.sh
-          echo "Play package, monotonic version, upload certificate and secrets configured."
-      - uses: actions/setup-java@v4
+          echo "Release approval, package, version, service-account JSON shape and client configuration passed."
+
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
           cache: gradle
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.6'
           channel: stable
           cache: true
-      - name: Verify upload key fingerprint without revealing signing secret
+
+      - name: Verify Play upload key fingerprint without revealing signing secret
         shell: bash
         run: |
           set -euo pipefail
@@ -98,15 +159,20 @@ jobs:
           echo "SUKUN_UPLOAD_KEYSTORE_PATH=$store" >> "$GITHUB_ENV"
           actual=$(keytool -exportcert -rfc -keystore "$store" -storepass "$SUKUN_UPLOAD_STORE_PASSWORD" -alias "$SUKUN_UPLOAD_KEY_ALIAS" |
             openssl x509 -noout -fingerprint -sha256 | sed 's/^.*=//')
-          [[ "${actual^^}" == "${PLAY_UPLOAD_CERT_SHA256^^}" ]] || { echo "::error::Wrong Play upload key. Refusing to sign."; exit 1; }
+          [[ "${actual^^}" == "${PLAY_UPLOAD_CERT_SHA256^^}" ]] || {
+            echo "::error::Wrong Play upload key. Refusing to sign."; exit 1;
+          }
           echo "Upload certificate matched the Play Console fingerprint."
+
       - name: Flutter release validation
         run: |
           flutter pub get
           dart format --output=none --set-exit-if-changed lib test
           flutter analyze
           flutter test
-      - name: Build and verify signed AAB (not uploaded to Play)
+
+      - name: Build and verify signed AAB
+        id: build_bundle
         shell: bash
         run: |
           set -euo pipefail
@@ -125,14 +191,36 @@ jobs:
           bundle="build/app/outputs/bundle/release/app-release.aab"
           test -s "$bundle"
           jarsigner -verify "$bundle" >/dev/null
-          echo "### AAB signed and verified; Play Store upload was NOT performed." >> "$GITHUB_STEP_SUMMARY"
-      - name: Attach signed review-only bundle
-        uses: actions/upload-artifact@v4
+          echo "Signed AAB built and signature verified. It has not yet been uploaded."
+
+      - name: Prepare Bengali Play release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/distribution/whatsnew"
+          printf '%s\n' "$RELEASE_NOTES_BN" > "$GITHUB_WORKSPACE/distribution/whatsnew/whatsnew-bn-BD"
+
+      - name: Upload signed AAB to Google Play Internal Testing
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
-          name: sukunlife-play-review-aab
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.sukunlife.app
+          releaseFiles: app/build/app/outputs/bundle/release/app-release.aab
+          tracks: internal
+          releaseName: Sukun Life ${{ inputs.version_name }} (${{ inputs.version_code }})
+          status: completed
+          inAppUpdatePriority: 0
+          whatsNewDirectory: distribution/whatsnew
+
+      - name: Attach short-lived Play AAB audit artifact
+        if: always() && steps.build_bundle.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: sukunlife-play-internal-aab-${{ inputs.version_code }}
           path: app/build/app/outputs/bundle/release/app-release.aab
           retention-days: 3
           if-no-files-found: error
+
       - name: Clean up temporary signing keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/sukun-upload.jks"

@@ -2,156 +2,85 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/core/widgets/brand_logo.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:sukun_life/core/updates/android_release.dart';
-import 'package:sukun_life/core/updates/android_update_service.dart';
 
-/// The approved native release URL is supplied at web build time. An empty or
-/// non-HTTPS value keeps the download action closed until a signed APK exists.
-const androidApkUrl = String.fromEnvironment('ANDROID_APK_URL');
-
-// The first signed APK is published and `/updates/android.json` is enabled, so
-// the landing reads that manifest by default and links the latest approved
-// build. Set ENABLE_PUBLIC_APK_DOWNLOAD=false to close the button again.
-const publicApkDownloadEnabled = bool.fromEnvironment(
-  'ENABLE_PUBLIC_APK_DOWNLOAD',
-  defaultValue: true,
-);
-
-/// Test seam: widget tests set this to `false` so the landing does not start
-/// the manifest request (and its 9 second timer) unless a test opts in.
-@visibleForTesting
-bool? debugPublicApkDownloadOverride;
-
-Uri? approvedAndroidApkUri(String value) {
-  final uri = Uri.tryParse(value.trim());
-  return uri != null && isApprovedApkUri(uri) ? uri : null;
-}
-
-class PublicWelcomeScreen extends StatefulWidget {
+class PublicWelcomeScreen extends StatelessWidget {
   const PublicWelcomeScreen({super.key});
 
   @override
-  State<PublicWelcomeScreen> createState() => _PublicWelcomeScreenState();
-}
-
-class _PublicWelcomeScreenState extends State<PublicWelcomeScreen> {
-  late final AndroidUpdateService _updateService = AndroidUpdateService();
-  late final Future<AndroidRelease?> _publishedRelease;
-
-  @override
-  void initState() {
-    super.initState();
-    final enabled = debugPublicApkDownloadOverride ?? publicApkDownloadEnabled;
-    _publishedRelease = enabled
-        ? _updateService
-              .check(installedVersionCodeOverride: 0)
-              .catchError((Object _) => null)
-        : Future<AndroidRelease?>.value(null);
-  }
-
-  @override
-  void dispose() {
-    _updateService.dispose();
-    super.dispose();
-  }
-
-  Future<void> _downloadAndroid(BuildContext context, Uri? uri) async {
-    if (uri == null) return;
-    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) &&
-        context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ডাউনলোড লিংক খোলা যাচ্ছে না।')),
-      );
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return FutureBuilder<AndroidRelease?>(
-      future: _publishedRelease,
-      builder: (context, snapshot) {
-        final uri =
-            snapshot.data?.apkUrl ?? approvedAndroidApkUri(androidApkUrl);
-        final canDownload = uri != null;
-        final small = MediaQuery.sizeOf(context).width < 700;
-        return Scaffold(
-          body: SafeArea(
-            child: ListView(
-              children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1160),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: small ? 20 : 34,
-                        vertical: small ? 18 : 26,
+    final small = MediaQuery.sizeOf(context).width < 700;
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1160),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: small ? 20 : 34,
+                    vertical: small ? 18 : 26,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _WelcomeHeader(),
+                      SizedBox(height: small ? 22 : 40),
+                      _WelcomeHero(small: small),
+                      SizedBox(height: small ? 34 : 64),
+                      Text(
+                        'সুকুন লাইফে যা পাবেন',
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(color: SukunColors.nightNavy),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const _WelcomeHeader(),
-                          SizedBox(height: small ? 22 : 40),
-                          _WelcomeHero(small: small),
-                          SizedBox(height: small ? 34 : 64),
-                          Text(
-                            'সুকুন লাইফে যা পাবেন',
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(color: SukunColors.nightNavy),
-                          ),
-                          const SizedBox(height: 20),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final cardWidth = constraints.maxWidth < 700
-                                  ? constraints.maxWidth
-                                  : (constraints.maxWidth - 36) / 3;
-                              return Wrap(
-                                spacing: 14,
-                                runSpacing: 12,
-                                children: [
-                                  _WelcomeBenefit(
-                                    width: cardWidth,
-                                    icon: Icons.today_outlined,
-                                    title: 'দিনের কাজ গুছিয়ে নিন',
-                                    description: 'নিজের পরিকল্পনার কাজ, সময় ও অগ্রগতি সহজে দেখুন।',
-                                  ),
-                                  _WelcomeBenefit(
-                                    width: cardWidth,
-                                    icon: Icons.menu_book_outlined,
-                                    title: 'ইসলামিক পাঠ ও অডিও',
-                                    description: 'কুরআন, দোয়া, রুকইয়াহ, অডিও ও গাইড খুঁজে পড়ুন।',
-                                  ),
-                                  _WelcomeBenefit(
-                                    width: cardWidth,
-                                    icon: Icons.favorite_border_rounded,
-                                    title: 'রোগীর ব্যক্তিগত যত্ন',
-                                    description: 'অনুমোদিত কেয়ার প্ল্যান, রিমাইন্ডার ও সম্পন্ন কাজ দেখুন।',
-                                  ),
-                                ],
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 44),
-                          _WelcomeAccess(
-                            canDownload: canDownload,
-                            onDownload: () => _downloadAndroid(context, uri),
-                          ),
-                          const SizedBox(height: 34),
-                          Text(
-                            'সুকুন লাইফ · আপনার যত্নের পথে সহযাত্রী',
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: SukunColors.muted),
-                          ),
-                        ],
+                      const SizedBox(height: 20),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final cardWidth = constraints.maxWidth < 700
+                              ? constraints.maxWidth
+                              : (constraints.maxWidth - 36) / 3;
+                          return Wrap(
+                            spacing: 14,
+                            runSpacing: 12,
+                            children: [
+                              _WelcomeBenefit(
+                                width: cardWidth,
+                                icon: Icons.today_outlined,
+                                title: 'দিনের কাজ গুছিয়ে নিন',
+                                description: 'নিজের পরিকল্পনার কাজ, সময় ও অগ্রগতি সহজে দেখুন।',
+                              ),
+                              _WelcomeBenefit(
+                                width: cardWidth,
+                                icon: Icons.menu_book_outlined,
+                                title: 'ইসলামিক পাঠ ও অডিও',
+                                description: 'কুরআন, দোয়া, রুকইয়াহ, অডিও ও গাইড খুঁজে পড়ুন।',
+                              ),
+                              _WelcomeBenefit(
+                                width: cardWidth,
+                                icon: Icons.favorite_border_rounded,
+                                title: 'রোগীর ব্যক্তিগত যত্ন',
+                                description: 'অনুমোদিত কেয়ার প্ল্যান, রিমাইন্ডার ও সম্পন্ন কাজ দেখুন।',
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                    ),
+                      const SizedBox(height: 44),
+                      const _WelcomeAccess(),
+                      const SizedBox(height: 34),
+                      Text(
+                        'সুকুন লাইফ · আপনার যত্নের পথে সহযাত্রী',
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: SukunColors.muted),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
-        );
-      },
+          ],
+        ),
+      ),
     );
   }
 }
@@ -464,9 +393,7 @@ class _WelcomeBenefit extends StatelessWidget {
 }
 
 class _WelcomeAccess extends StatelessWidget {
-  const _WelcomeAccess({required this.canDownload, required this.onDownload});
-  final bool canDownload;
-  final VoidCallback onDownload;
+  const _WelcomeAccess();
 
   @override
   Widget build(BuildContext context) => Container(
@@ -492,56 +419,16 @@ class _WelcomeAccess extends StatelessWidget {
             ),
             const SizedBox(height: 5),
             const Text(
-              'ব্রাউজারে ব্যবহার করুন, অথবা Android অ্যাপ নিন।',
+              'ব্রাউজারে ব্যবহার করুন। Android অ্যাপের ইনস্টল ও আপডেট Google Play Store-এর মাধ্যমেই হবে।',
               style: TextStyle(color: SukunColors.nightNavy),
             ),
           ],
         ),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            OutlinedButton(
-              onPressed: () => context.go('/login'),
-              child: const Text('ওয়েব অ্যাপ খুলুন'),
-            ),
-            _DownloadAction(canDownload: canDownload, onDownload: onDownload),
-          ],
+        OutlinedButton(
+          onPressed: () => context.go('/login'),
+          child: const Text('ওয়েব অ্যাপ খুলুন'),
         ),
       ],
     ),
-  );
-}
-
-class _DownloadAction extends StatelessWidget {
-  const _DownloadAction({required this.canDownload, required this.onDownload});
-  final bool canDownload;
-  final VoidCallback onDownload;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      OutlinedButton.icon(
-        onPressed: canDownload ? onDownload : null,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: SukunColors.deepTide,
-          disabledForegroundColor: SukunColors.muted,
-        ),
-        icon: const Icon(Icons.android_rounded),
-        label: Text(
-          canDownload ? 'Android অ্যাপ ডাউনলোড' : 'Android অ্যাপ শীঘ্রই',
-        ),
-      ),
-      if (!canDownload)
-        const Padding(
-          padding: EdgeInsets.only(top: 4),
-          child: Text(
-            'নিরাপদ APK প্রকাশের পর ডাউনলোড চালু হবে।',
-            style: TextStyle(color: SukunColors.muted, fontSize: 12),
-          ),
-        ),
-    ],
   );
 }

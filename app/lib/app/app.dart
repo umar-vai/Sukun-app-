@@ -6,7 +6,6 @@ import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/features/resources/data/quran_last_read_store.dart';
 import 'package:sukun_life/app/router/app_router.dart';
-import 'package:sukun_life/core/updates/android_update_panel.dart';
 import 'package:sukun_life/features/resources/data/cached_resources_repository.dart';
 import 'package:sukun_life/features/resources/data/resources_providers.dart';
 import 'package:sukun_life/app/theme/sukun_theme.dart';
@@ -287,11 +286,9 @@ class _SukunLifeAppState extends ConsumerState<SukunLifeApp>
                 localizationsDelegates: AppLocalizations.localizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 routerConfig: ref.watch(appRouterProvider),
-                builder: (context, child) => AndroidUpdateAutoPopup(
-                  child: UniversalNoticeAutoPopup(
-                    child: ActiveProfileEffects(
-                      child: Stack(children: [?child, const GlobalAudioDock()]),
-                    ),
+                builder: (context, child) => UniversalNoticeAutoPopup(
+                  child: ActiveProfileEffects(
+                    child: Stack(children: [?child, const GlobalAudioDock()]),
                   ),
                 ),
               );

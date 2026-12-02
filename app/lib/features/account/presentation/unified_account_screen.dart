@@ -6,7 +6,6 @@ import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/patients/presentation/patient_status_ui.dart';
-import 'package:sukun_life/core/updates/android_update_panel.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -37,6 +36,40 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('লিংক খোলা যাচ্ছে না। আবার চেষ্টা করুন।')),
+    );
+  }
+
+  Future<void> _openPlayStore() async {
+    const marketUri = 'market://details?id=com.sukunlife.app';
+    const webUri =
+        'https://play.google.com/store/apps/details?id=com.sukunlife.app';
+    try {
+      if (await launchUrl(
+        Uri.parse(marketUri),
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } catch (_) {
+      // Fall back to the HTTPS Play Store listing.
+    }
+    try {
+      if (await launchUrl(
+        Uri.parse(webUri),
+        mode: LaunchMode.externalApplication,
+      )) {
+        return;
+      }
+    } catch (_) {
+      // Show a helpful message below if neither handler is available.
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Google Play Store খোলা যাচ্ছে না। পরে আবার চেষ্টা করুন।',
+        ),
+      ),
     );
   }
 
@@ -125,10 +158,11 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
       ),
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
         _AccountEntry(
+          key: const Key('account-play-store-update'),
           icon: Icons.system_update_alt_outlined,
-          title: 'অ্যাপ আপডেট',
-          subtitle: 'অফিসিয়াল নতুন সংস্করণ পরীক্ষা করুন',
-          onTap: () => checkAndroidUpdateManually(context),
+          title: 'Play Store থেকে আপডেট',
+          subtitle: 'Google Play-এ সর্বশেষ সংস্করণ দেখুন',
+          onTap: _openPlayStore,
         ),
     ];
 

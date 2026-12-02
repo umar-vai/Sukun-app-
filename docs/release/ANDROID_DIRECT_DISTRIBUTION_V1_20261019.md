@@ -1,3 +1,7 @@
+> **RETIRED — 3 December 2026:** Direct APK download, sideload installation and the self-hosted APK update feed are no longer approved for Sukun Life. Do not follow or re-enable the APK distribution steps below. Android installation and updates must go through Google Play only. Current policy: [PLAY_STORE_ONLY_RELEASE_POLICY.md](PLAY_STORE_ONLY_RELEASE_POLICY.md) (for files in this folder) or [release policy](release/PLAY_STORE_ONLY_RELEASE_POLICY.md) (for docs at the docs root). Existing historical R2/GitHub APK assets are retained and have not been deleted; no new sideload release should be created.
+
+---
+
 # Sukun Life — Direct Android Distribution and Verified In-app Updates
 
 **Status:** implementation under review in PR #148. **NO official APK has been signed, published or installed by this PR.** Play Console is not required for approved direct Android distribution, but Android's built-in installer requires explicit user approval.

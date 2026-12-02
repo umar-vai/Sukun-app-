@@ -1,11 +1,10 @@
-name: Android Update Native Compile (No APK)
+name: Android Native Kotlin Compile (No Package)
 
 on:
   pull_request:
     branches: [main]
     paths:
       - 'app/android/**'
-      - 'app/lib/core/updates/**'
       - 'app/lib/app/app.dart'
       - '.github/workflows/android-update-native-compile.yml'
 
@@ -14,12 +13,12 @@ permissions:
 
 jobs:
   native-kotlin-compile:
-    name: Compile Android Kotlin integration (no APK output)
+    name: Compile Android Kotlin integration (no package output)
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -37,6 +36,6 @@ jobs:
       - name: Fetch Flutter dependencies
         working-directory: app
         run: flutter pub get
-      - name: Compile Android native updater channel (no APK/AAB)
+      - name: Compile Android native platform adapters (no APK/AAB)
         working-directory: app/android
         run: gradle :app:compileDebugKotlin --no-daemon

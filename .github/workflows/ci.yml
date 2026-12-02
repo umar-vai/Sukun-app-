@@ -194,8 +194,15 @@ jobs:
         with:
           version: 2.120.0
 
-      - name: Start local Supabase stack
-        run: supabase start
+      - name: Start database-only Supabase stack for SQL/RLS tests
+        # This job runs migrations, pgTAP and direct psql checks only. REST,
+        # Auth, Realtime, Storage, Functions, Studio, Mailpit, Analytics and
+        # Pooler are not exercised here, so do not pull/start those containers.
+        # This avoids unnecessary registry pulls and default SMTP port 54324
+        # collisions on shared GitHub-hosted runner infrastructure.
+        run: >-
+          supabase start
+          --exclude rest,auth,realtime,storage,functions,studio,mail,analytics,pooler
 
       - name: Rebuild database from migrations
         run: supabase db reset
