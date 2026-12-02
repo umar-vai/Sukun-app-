@@ -3,6 +3,7 @@
 from pathlib import Path
 import json
 import re
+import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 gradle = (root / "app/android/app/build.gradle.kts").read_text(encoding="utf-8")
@@ -15,7 +16,23 @@ account = (root / "app/lib/features/account/presentation/unified_account_screen.
 welcome = (root / "app/lib/features/home/presentation/public_welcome_screen.dart").read_text(encoding="utf-8")
 main_activity = (root / "app/android/app/src/main/kotlin/com/sukunlife/app/MainActivity.kt").read_text(encoding="utf-8")
 
+android_ns = "{http://schemas.android.com/apk/res/android}"
+tools_ns = "{http://schemas.android.com/tools}"
+permission_nodes = ET.fromstring(manifest).findall("uses-permission")
+restricted = [p for p in permission_nodes
+              if p.get(android_ns + "name") == "android.permission.USE_EXACT_ALARM"]
+scheduled = [p for p in permission_nodes
+             if p.get(android_ns + "name") == "android.permission.SCHEDULE_EXACT_ALARM"]
+
 checks = {
+    "restricted exact alarm permission explicitly removed": (
+        len(restricted) == 1 and restricted[0].get(tools_ns + "node") == "remove"
+    ),
+    "user-approved exact scheduling available on modern Android": (
+        len(scheduled) == 1
+        and scheduled[0].get(android_ns + "maxSdkVersion") is None
+        and scheduled[0].get(tools_ns + "node") != "remove"
+    ),
     "app ID fixed": bool(re.search(r'applicationId\s*=\s*"com\.sukunlife\.app"', gradle)),
     "compile SDK 36": bool(re.search(r"compileSdk\s*=\s*36", gradle)),
     "target SDK 36": bool(re.search(r"targetSdk\s*=\s*36", gradle)),
