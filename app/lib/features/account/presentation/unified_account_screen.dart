@@ -66,7 +66,9 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Google Play Store খোলা যাচ্ছে না। পরে আবার চেষ্টা করুন।'),
+        content: Text(
+          'Google Play Store খোলা যাচ্ছে না। পরে আবার চেষ্টা করুন।',
+        ),
       ),
     );
   }
