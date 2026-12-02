@@ -157,7 +157,7 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
       if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
         _AccountEntry(
           key: const Key('account-play-store-update'),
-          icon: Icons.shop_outlined,
+          icon: Icons.system_update_alt_outlined,
           title: 'Play Store থেকে আপডেট',
           subtitle: 'Google Play-এ সর্বশেষ সংস্করণ দেখুন',
           onTap: _openPlayStore,
