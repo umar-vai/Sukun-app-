@@ -427,6 +427,17 @@ jobs:
           test -s build/web/index.html
           test -s build/web/flutter_bootstrap.js
           test -s build/web/main.dart.js
+          # Keep the Play policy pages as standalone public HTML, independent
+          # of Flutter routing and service-worker behavior.
+          for page in privacy-policy.html account-deletion.html; do
+            test -s "web/$page"
+            install -m 0644 "web/$page" "build/web/$page"
+            cmp "web/$page" "build/web/$page"
+          done
+          grep -Fq '<h1>Privacy Policy</h1>' build/web/privacy-policy.html
+          grep -Fq '<h1>Request Account Deletion</h1>' build/web/account-deletion.html
+          grep -Fq 'href="account-deletion.html"' build/web/privacy-policy.html
+          grep -Fq 'href="privacy-policy.html"' build/web/account-deletion.html
           printf '{"commit":"%s","backend_mode":"%s","auth_features":{"member_signup":%s,"email_otp":%s,"phone_otp":%s,"google_oauth":%s}}\n' \
             "$(git rev-parse HEAD)" "${{ steps.preview-config.outputs.backend_mode }}" \
             "$ENABLE_MEMBER_SIGNUP" "$ENABLE_EMAIL_OTP" "$ENABLE_PHONE_OTP" "$ENABLE_GOOGLE_OAUTH" \
@@ -621,16 +632,33 @@ jobs:
         run: |
           set -euo pipefail
           base="${PAGE_URL%/}"
+          verify_policy_page() {
+            local page="$1" heading="$2" crosslink="$3" code
+            local body
+            body="$(mktemp)"
+            code="$(curl -sS --max-time 15 -H 'Cache-Control: no-cache' -o "$body" -w '%{http_code}' "$base/$page")" || code=000
+            if [ "$code" = 200 ] && grep -Fq "$heading" "$body" &&
+               grep -Fq "href=\"$crosslink\"" "$body"; then
+              rm -f "$body"
+              echo "Verified public policy page: $base/$page (HTTP 200)"
+              return 0
+            fi
+            rm -f "$body"
+            echo "Policy page verification failed: $base/$page (HTTP $code)" >&2
+            return 1
+          }
           for attempt in {1..12}; do
             if curl -fsSL "$base/preview-build.json" | grep -Fq "$EXPECTED_SHA" &&
                curl -fsSL "$base/index.html" >/dev/null &&
-               curl -fsSL "$base/flutter_bootstrap.js" >/dev/null; then
+               curl -fsSL "$base/flutter_bootstrap.js" >/dev/null &&
+               verify_policy_page privacy-policy.html '<h1>Privacy Policy</h1>' account-deletion.html &&
+               verify_policy_page account-deletion.html '<h1>Request Account Deletion</h1>' privacy-policy.html; then
               echo "GitHub Pages delivered expected Flutter commit $EXPECTED_SHA at $base/"
               exit 0
             fi
             sleep 10
           done
-          echo 'Pages artifact deployed but expected commit not served by HTTP.' >&2
+          echo 'Pages artifact deployed but expected commit or required public policy pages not served by HTTP.' >&2
           exit 1
 
   local-backend-security:
