@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:sukun_life/core/analytics/app_analytics.dart';
 import 'package:sukun_life/features/care_plans/domain/care_plan.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
 import 'package:sukun_life/features/family/data/family_providers.dart';
@@ -166,6 +169,7 @@ final class SupabaseTaskCompletionRemote implements TaskCompletionRemote {
           'p_skip_reason': event.skipReason,
         },
       );
+      unawaited(AppAnalytics.careTaskUpdated(event.status.name));
     } on PostgrestException catch (error) {
       throw TaskCompletionSyncException(
         _isRetryable(error)
