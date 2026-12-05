@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/analytics/app_analytics.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/features/resources/data/quran_last_read_store.dart';
@@ -197,6 +198,12 @@ class _SukunLifeAppState extends ConsumerState<SukunLifeApp>
       final oldId = previous?.value?.userId;
       final newId = next.value?.userId;
       if (oldId == newId) return;
+      unawaited(
+        AppAnalytics.setIdentity(
+          userId: newId,
+          role: next.value?.role.databaseValue,
+        ),
+      );
       final service = ref.read(personalReminderServiceProvider);
       // Cancel old-owner reminders on shared devices before a new account
       // can use the app. No patient records are consulted or modified.

@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'package:intl/intl.dart';
+import 'package:sukun_life/core/analytics/app_analytics.dart';
 import 'package:sukun_life/features/personal_routines/domain/personal_action_resource_selection.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -256,6 +258,7 @@ final class PersonalRoutineRepository {
       'outcome': outcome,
       'occurred_at': DateTime.now().toUtc().toIso8601String(),
     }, onConflict: 'action_id,local_date');
+    unawaited(AppAnalytics.routineOutcome(outcome));
   }
 
   /// Undo a personal check-in without manufacturing a skipped event.
