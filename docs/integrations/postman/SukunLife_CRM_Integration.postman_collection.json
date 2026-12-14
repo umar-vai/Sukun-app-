@@ -338,30 +338,53 @@
               }
             },
             {
-              "name": "[PROPOSED] POST templates/proposals",
+              "name": "[PROPOSED] PUT templates/{template_id} (CRM is master)",
               "request": {
-                "method": "POST",
+                "method": "PUT",
                 "header": [],
                 "url": {
-                  "raw": "{{base_url}}/templates/proposals",
+                  "raw": "{{base_url}}/templates/a05",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "templates",
-                    "proposals"
+                    "a05"
                   ]
                 },
-                "description": "Only if the owner approves decision D1. A Super Admin reviews it before it becomes a template.",
+                "description": "Owner decision 2026-12-14. Live in the app at once. Increase crm_revision on every save; store the returned template_revision.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"proposal_id\": \"{{request_uuid}}\",\n  \"title\": \"নতুন আমলের শিরোনাম\",\n  \"instruction\": \"প্রতিদিন {বার} বার পড়বেন।\",\n  \"category\": \"amal\",\n  \"parameters\": [\n    {\n      \"placeholder\": \"{বার}\",\n      \"kind\": \"count\"\n    }\n  ],\n  \"proposed_by\": {\n    \"crm_staff_id\": \"CRM-S-17\"\n  }\n}",
+                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"template_id\": \"a05\",\n  \"crm_revision\": 2,\n  \"updated_at\": \"2026-12-21T09:00:00+06:00\",\n  \"updated_by\": {\n    \"crm_staff_id\": \"CRM-S-17\",\n    \"display_name\": \"Raqi Example\"\n  },\n  \"category\": \"amal\",\n  \"action_type\": \"amal\",\n  \"title\": \"উদাহরণ আমল\",\n  \"instruction\": \"প্রতিদিন {বার} বার পড়বেন।\",\n  \"notification_title\": null,\n  \"parameters\": [\n    { \"name\": \"count\", \"placeholder\": \"{বার}\", \"type\": \"integer\", \"required\": true }\n  ],\n  \"resource_refs\": [\n    { \"kind\": \"content_slug\", \"ref\": \"srg2024-dua-009\" },\n    { \"kind\": \"quran_surah\", \"ref\": \"quran:112\" }\n  ],\n  \"requires_resource\": false,\n  \"sort_order\": 50,\n  \"active\": true\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 }
+              }
+            },
+            {
+              "name": "[PROPOSED] GET resources (for template links)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/resources?limit=200",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "resources"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "200"
+                    }
+                  ]
+                },
+                "description": "Published, non staff-only resources and Quran surahs a template may link to. Titles only, no body text."
               }
             }
           ]

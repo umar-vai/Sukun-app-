@@ -12,9 +12,12 @@ SukunLife side only; no CRM has called it yet.
 
 1. Pull the catalog: `GET /templates`, store `template_id`, `template_revision`, `parameters`.
    Show raqis the placeholders as required inputs (count, days, minutes).
-2. Template customisation stays inside the prescription item (`patient_instruction`, `title`);
-   it never edits the master. To suggest a change to a master template, send it to the
-   SukunLife team (a reviewed request process, not an API write).
+2. Owner decision 2026-12-14: after the one-time pull, the CRM is the template master. Save
+   every template create or change with `PUT /templates/{template_id}` (planned, see
+   `API_CONTRACT_V2_BOOKING_REFERRAL.md` section 5) before any prescription uses it; it is live in
+   the app at once. Pick duas, surahs and audio from `GET /resources`; never send their text.
+   Until that route is deployed and the cutover date is agreed, do not change templates.
+   Raqis must enter exact reminder times for every item.
 3. When a patient is registered, call `POST /patients/provision`; show the returned ID and temporary
    password to staff once (never store or log them) so they can hand them to the patient. When a
    prescription is confirmed, call `POST /prescriptions`. (`POST /patients/link` maps an already existing

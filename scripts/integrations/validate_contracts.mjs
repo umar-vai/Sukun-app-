@@ -81,5 +81,16 @@ bad = structuredClone(referralEvent); delete bad.reward; invalid("referral_event
 bad = structuredClone(referralEvent); bad.event_type = "referral.reversed"; delete bad.reward; invalid("referral_event", bad, "reversed referral without reason");
 bad = structuredClone(referralEvent); bad.referrer_phone = "+8801711000000"; invalid("referral_event", bad, "referrer phone in a referral event");
 
+// Owner decision 2026-12-14: the CRM is the template master (PUT /templates/{id}).
+const upsert = load("fixtures/template_upsert.json");
+valid("template_upsert", upsert, "fixture template_upsert");
+valid("template_upsert", { ...upsert, template_id: "crm-ruqyah-water-2" }, "CRM-created template id");
+bad = structuredClone(upsert); bad.template_id = "new01"; invalid("template_upsert", bad, "template id outside both namespaces");
+bad = structuredClone(upsert); bad.crm_revision = 0; invalid("template_upsert", bad, "template crm_revision 0");
+bad = structuredClone(upsert); bad.parameters[0].placeholder = "{সময়}"; invalid("template_upsert", bad, "unknown placeholder");
+bad = structuredClone(upsert); bad.resource_refs[0].kind = "url"; invalid("template_upsert", bad, "raw URL resource ref");
+bad = structuredClone(upsert); bad.quran_text = "x"; invalid("template_upsert", bad, "Quran text inside a template");
+bad = structuredClone(upsert); delete bad.updated_by; invalid("template_upsert", bad, "template change without the staff who made it");
+
 if (failures) { console.error(`${failures} contract check(s) failed`); process.exit(1); }
 console.log("all contract checks passed");

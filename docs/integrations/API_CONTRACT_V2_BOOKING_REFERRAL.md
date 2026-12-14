@@ -1,7 +1,7 @@
 # CRM and SukunLife API contract, v2 additions: booking, referral, template proposals
 
-Date: 2026-12-14. Status: **PROPOSED**. Nothing in this file is implemented yet, except where a
-section says "live". It extends `API_CONTRACT.md` (v1), which stays valid unchanged.
+Date: 2026-12-14. Status: **PROPOSED**, except section 5 whose rules are owner decisions (the code
+is not written yet). Nothing in this file is implemented yet, except where a section says "live". It extends `API_CONTRACT.md` (v1), which stays valid unchanged.
 Owner-facing plan, risks and open decisions (Bangla): `CRM_BOOKING_REFERRAL_PLAN_2026_12.md`.
 
 Source of truth is this Git folder. The Postman collection in `postman/` is a convenience copy.
@@ -57,9 +57,9 @@ template declares them, `frequency` and `reminder_times`. Free text is not parse
 still render its Bangla prescription page from the template `instruction` with placeholders
 (`{বার}`, `{দিন}`, `{মিনিট}`) filled from the same values, so both sides show the same thing.
 
-"বেলা" (morning, noon, afternoon, night) choices in the CRM UI must be turned into explicit
-`HH:MM` reminder times before sending. Which times is an owner decision (D2 in the plan): either
-the raqi enters them or an owner-approved fixed table is used on both sides. We never guess.
+"বেলা" (morning, noon, afternoon, night): owner decision 2026-12-14, **the raqi enters the exact
+`HH:MM` reminder times** in the CRM for each item. The CRM must not fill them from a fixed table,
+and we never guess them.
 
 ## 3. Appointment booking (phase 2, highest priority)
 
@@ -128,6 +128,7 @@ booking stays `pending_crm` and a scheduled retry sends it later; the user sees 
 Business rules are NOT decided (plan, D6 and D7). Until they are, only the data flow is fixed.
 
 - The app creates one `referral_code` per login and lets the user share it (link or text).
+- Owner, 2026-12-14: the rules will be decided later. Nothing in this section is built until then.
 - A referred person enters the code when booking in the app. It travels in
   `booking_request.v1.referral.code`, already resolved by us to a `referral_id`.
 - Walk-in or phone customers: staff type the code in the CRM, and the CRM checks it with
@@ -143,19 +144,81 @@ Business rules are NOT decided (plan, D6 and D7). Until they are, only the data 
 - Fraud rules on our side: a login cannot use its own code; one attribution per referred
   person; the code is captured at the first booking only.
 
-## 5. Template proposals from the CRM (only if the owner approves D1)
+## 5. Template management from the CRM (DECIDED 2026-12-14)
 
-Default and current rule: SukunLife is the master of templates and the CRM mirrors them with
-`GET /templates`. If the CRM needs a new amal, it sends a proposal instead of creating its own
-template: `POST /templates/proposals` with title, instruction (placeholders allowed), category,
-proposed parameters and the proposing staff id. A Super Admin reviews it in the app; on approval
-it becomes an official template, gets a `template_id`, and reaches the CRM through the normal
-catalog sync. Rejected proposals are reported back by status. The CRM never edits or deletes a
-master template, so there is never a conflict about which copy is right.
+Owner decisions: raqis work only in the CRM; the app is for members and patients. After a one-time
+seed, **the CRM is the master of amal templates**. A template created or changed in the CRM is live
+in the app at once, with no approval step, so a prescription that uses it is never bounced. The CRM
+may also choose the resource links inside a template (duas, surahs, audio) from the app library.
+This replaces the earlier rule "SukunLife masters templates, CRM mirrors".
 
-## 6. Linking an app member to a CRM patient (phase 5, owner decision D3)
+### 5.1 One-time seed
 
-Today `POST /patients/provision` always creates a separate patient login. Proposed later: an
+1. The CRM pulls `GET /templates` (live) once and stores every template with the same
+   `template_id`, `title`, `instruction`, `parameters`, `resource_refs`, `active`, `sort_order`.
+   The CRM must show raqis exactly what the app has, so both sides render the same prescription.
+2. From the cutover date, the template editor in the SukunLife admin becomes read only
+   ("managed in CRM"). Until the cutover, nobody edits templates on either side.
+
+### 5.2 `PUT /templates/{template_id}` (new, HMAC)
+
+Body: `template_upsert.v1` (`schemas/template_upsert.v1.schema.json`, `fixtures/template_upsert.json`).
+Creates or updates one template. Send it every time a raqi saves a template, before any
+prescription uses the new content.
+
+- Ids: the 51 seeded templates keep `a01`...`x08`. Templates first created in the CRM use
+  `crm-<your id>`. An id is never reused for different content.
+- Ordering: `crm_revision` is a per template counter that the CRM increases on every save. A
+  revision lower than or equal to the stored one answers `409 stale` and changes nothing.
+- Hide instead of delete: `active: false`. Templates are never deleted (old plans point to them).
+- Placeholders: only `{বার}`, `{দিন}`, `{মিনিট}`. Every placeholder in `instruction` must be
+  declared in `parameters` and the other way round, otherwise `422 invalid_parameters`.
+- Resource refs: only ids returned by `GET /resources` (5.3). Every ref must exist, be published,
+  not retired and not `staff_only`, otherwise the whole save is refused with
+  `422 invalid_resource_ref` and the unknown refs are listed. Raw URLs and Qur'an, Hadith or dua
+  text are never accepted: the app shows the verified text from its own library.
+- Answer `200 { "status": "applied" | "unchanged", "template_id", "template_revision" }`.
+  `template_revision` is the app's content hash; store it and send it in prescription items.
+- The app records who changed what (`updated_by`) in its audit log.
+
+Effect on patients: a template change applies to new prescriptions only. Plans already given to a
+patient keep the text they were given (clinical history is never rewritten). To change an existing
+patient's amal, issue a revised prescription (`POST /prescriptions`, higher `version`).
+
+### 5.3 `GET /resources` (new, HMAC)
+
+Lists what a template may link to. Query: `updated_since`, `after_id`, `limit` (1 to 500).
+Each row: `kind` (`content_slug` or `quran_surah`), `ref`, Bangla `title`, `resource_type`
+(dua, quran, audio, video, pdf, article), `category`, `active`. Only published, non staff-only,
+non retired items. Qur'an surahs are listed as `quran:1` to `quran:114` with their Bangla names.
+No body text is returned, only what a raqi needs to choose. Supports `ETag`.
+
+### 5.4 Never bounce a prescription
+
+1. Save template, get `200` with `template_revision`, then send prescriptions that use it.
+2. Prescription items carry `template_revision`. Planned change (v1.1): if it differs from the
+   app's current revision the item is rejected with `template_revision_mismatch` instead of a
+   warning, so a patient never receives text the raqi did not see. The CRM then re-sends the
+   template (5.2) and the same prescription event.
+3. If a template save fails (network), the CRM retries it before any prescription with it.
+4. Nightly: the CRM compares its templates with `GET /templates` (`template_revision`) and
+   re-sends any that differ. This heals anything missed.
+5. Planned change (v1.1): the prescription `template_id` pattern accepts `crm-<id>` too.
+
+## 5A. Roles after the decision
+
+| Who | Where | Does |
+| --- | --- | --- |
+| Raqi | CRM only | templates, patients, prescriptions, reading progress |
+| Patient | app | does the amal; progress goes to the CRM |
+| Member | app | resources, personal routines, booking |
+| Super Admin | app | resources, Qur'an and library content, announcements, support. Does not create patients or prescriptions in the app once the CRM flow is live; existing app data stays. |
+
+## 6. Linking an app member to a CRM patient (owner decision D3: separate IDs)
+
+Owner decision 2026-12-14: a member who becomes a patient gets a separate patient ID, which is how
+`POST /patients/provision` already works. The CRM must not send `sukun_booking_id` there. Kept only
+as a possible later idea: an
 optional `sukun_booking_id` in the provision body. If that booking was made by a signed-in member,
 the patient profile is attached to that member's login instead of creating a second one. The
 booking id proves the link (the member created it in their own session); name or phone matching
@@ -170,7 +233,7 @@ On timeout or 5xx, retry the identical request (same ids, same body) with backof
 
 ## 8. Exchange checklist for Friday 18 December
 
-From SukunLife to the CRM: this file, `API_CONTRACT.md`, `CRM_DEVELOPER_HANDOFF.md`, `schemas/`,
+From SukunLife to the CRM: the one-time template seed (`GET /templates` on staging), this file, `API_CONTRACT.md`, `CRM_DEVELOPER_HANDOFF.md`, `schemas/`,
 `fixtures/`, the Postman collection, the staging base URL and a staging key (secure channel, not
 Postman, not chat).
 
