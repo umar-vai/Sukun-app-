@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/booking_request.v1.json",
+  "title": "SukunLife app booking request sent to the CRM (v1, PROPOSED)",
+  "description": "Created by the service-booking Edge Function from a signed-in app user's request. Idempotent on sukun_booking_id. Contains no password and no prescription text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sukun_booking_id", "requested_at", "source", "applicant", "contact", "crm_service_id", "preference", "consent"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "sukun_booking_id": { "type": "string", "format": "uuid" },
+    "requested_at": { "type": "string", "format": "date-time" },
+    "source": { "const": "sukunlife_app" },
+    "applicant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sukun_user_id", "account_kind"],
+      "properties": {
+        "sukun_user_id": { "type": "string", "format": "uuid" },
+        "account_kind": { "enum": ["member", "patient"] },
+        "sukun_patient_id": { "type": "string", "format": "uuid" },
+        "crm_patient_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "crm_customer_id": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["full_name", "phone"],
+      "properties": {
+        "full_name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "phone": { "type": "string", "pattern": "^\\+8801[3-9][0-9]{8}$" },
+        "for_whom": { "enum": ["self", "family_member"] },
+        "relationship_label": { "type": "string", "minLength": 1, "maxLength": 60 }
+      }
+    },
+    "crm_service_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "preference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["slot", "window", "call_me"] },
+        "crm_slot_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "date": { "type": "string", "format": "date" },
+        "window": { "enum": ["morning", "afternoon", "evening"] },
+        "mode": { "enum": ["online", "office"] }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "slot" } } }, "then": { "required": ["crm_slot_id"] } },
+        { "if": { "properties": { "kind": { "const": "window" } } }, "then": { "required": ["date", "window"] } }
+      ]
+    },
+    "note": { "type": "string", "maxLength": 500 },
+    "referral": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "referral_id"],
+      "properties": {
+        "code": { "type": "string", "pattern": "^[A-Z0-9]{6,12}$" },
+        "referral_id": { "type": "string", "format": "uuid" }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contact_allowed", "accepted_at"],
+      "properties": {
+        "contact_allowed": { "const": true },
+        "accepted_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

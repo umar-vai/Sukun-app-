@@ -1,0 +1,496 @@
+{
+  "info": {
+    "name": "SukunLife CRM Integration",
+    "description": "Source of truth: docs/integrations in the SukunLife repository (API_CONTRACT.md, API_CONTRACT_V2_BOOKING_REFERRAL.md). Export changes back to docs/integrations/postman/. Never store secrets in initial/shared values: set sukun_key_id, sukun_hmac_secret and CRM credentials as CURRENT values in your own environment only. Requests marked [PROPOSED] are not implemented yet.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://<staging-project-ref>.supabase.co/functions/v1/crm-integration"
+    },
+    {
+      "key": "signed_path_strip_prefix",
+      "value": "/functions/v1"
+    },
+    {
+      "key": "crm_base_url",
+      "value": "https://<crm-staging-domain>"
+    },
+    {
+      "key": "sukun_key_id",
+      "value": ""
+    },
+    {
+      "key": "sukun_hmac_secret",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "SukunLife API (called by the CRM)",
+      "description": "Every request is signed by the folder pre-request script (HMAC v1).",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// SukunLife HMAC v1 signer (see docs/integrations/API_CONTRACT.md).",
+              "// Secrets: set sukun_key_id and sukun_hmac_secret as CURRENT values in your own",
+              "// Postman environment. Never put them in a shared/initial value or in Git.",
+              "const keyId = pm.variables.get('sukun_key_id');",
+              "const secret = pm.variables.get('sukun_hmac_secret');",
+              "if (!keyId || !secret) {",
+              "  throw new Error('Set sukun_key_id and sukun_hmac_secret as CURRENT values in your own environment.');",
+              "}",
+              "pm.variables.set('request_uuid', pm.variables.replaceIn('{{$guid}}'));",
+              "const timestamp = Math.floor(Date.now() / 1000).toString();",
+              "const requestId = pm.variables.replaceIn('{{$guid}}');",
+              "const method = pm.request.method.toUpperCase();",
+              "let body = '';",
+              "if (method !== 'GET' && pm.request.body && pm.request.body.mode === 'raw') {",
+              "  body = pm.variables.replaceIn(pm.request.body.raw || '');",
+              "  pm.request.body.update(body); // send exactly the bytes that are signed",
+              "}",
+              "const fullUrl = pm.variables.replaceIn(pm.request.url.toString());",
+              "let pathAndQuery = fullUrl.replace(/^[a-z]+:\\/\\/[^/]+/i, '');",
+              "const strip = pm.variables.get('signed_path_strip_prefix') || '/functions/v1';",
+              "if (pathAndQuery.startsWith(strip)) pathAndQuery = pathAndQuery.slice(strip.length);",
+              "const bodyHash = CryptoJS.SHA256(CryptoJS.enc.Utf8.parse(body)).toString(CryptoJS.enc.Hex);",
+              "const canonical = ['v1', timestamp, requestId, method, pathAndQuery, bodyHash].join('\\n');",
+              "const signature = 'v1=' + CryptoJS.HmacSHA256(CryptoJS.enc.Utf8.parse(canonical), CryptoJS.enc.Utf8.parse(secret)).toString(CryptoJS.enc.Hex);",
+              "pm.request.headers.upsert({ key: 'X-Sukun-Key-Id', value: keyId });",
+              "pm.request.headers.upsert({ key: 'X-Sukun-Timestamp', value: timestamp });",
+              "pm.request.headers.upsert({ key: 'X-Sukun-Request-Id', value: requestId });",
+              "pm.request.headers.upsert({ key: 'X-Sukun-Signature', value: signature });",
+              "pm.request.headers.upsert({ key: 'Content-Type', value: 'application/json' });"
+            ]
+          }
+        }
+      ],
+      "item": [
+        {
+          "name": "Live (v1)",
+          "item": [
+            {
+              "name": "GET templates (catalog mirror)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/templates?limit=100",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "templates"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "100"
+                    }
+                  ]
+                },
+                "description": "Full sync without updated_since. Store template_id, template_revision, parameters."
+              }
+            },
+            {
+              "name": "POST patients/provision (auto patient ID)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/patients/provision",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "patients",
+                    "provision"
+                  ]
+                },
+                "description": "Returns patient_code and a temporary password ONCE when credentials.status is issued. Show to staff, never store or log.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"request_id\": \"{{request_uuid}}\",\n  \"crm_patient_id\": \"CRM-P-TEST-1\",\n  \"full_name\": \"টেস্ট রোগী\",\n  \"phone\": \"01711000000\",\n  \"crm_customer_id\": \"CRM-C-TEST-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST patients/link",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/patients/link",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "patients",
+                    "link"
+                  ]
+                },
+                "description": "Map an existing SukunLife profile to CRM ids.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sukun_patient_id\": \"00000000-0000-0000-0000-000000000000\",\n  \"crm_patient_id\": \"CRM-P-TEST-1\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST prescriptions (issue)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/prescriptions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "prescriptions"
+                  ]
+                },
+                "description": "Final prescriptions only. Use a new event_id per event; resend the same body on timeout.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"event_id\": \"evt-100001\",\n  \"event_type\": \"prescription.issued\",\n  \"occurred_at\": \"2026-11-20T09:31:00Z\",\n  \"patient\": {\n    \"crm_patient_id\": \"CRM-P-1025\",\n    \"crm_customer_id\": \"CRM-C-884\",\n    \"crm_family_id\": \"CRM-F-1002\"\n  },\n  \"prescription\": {\n    \"crm_prescription_id\": \"RX-2026-001\",\n    \"version\": 1,\n    \"status\": \"issued\",\n    \"issued_at\": \"2026-11-20T09:30:00Z\",\n    \"issued_by\": {\n      \"crm_staff_id\": \"CRM-S-17\",\n      \"display_name\": \"Raqi Example\"\n    },\n    \"timezone\": \"Asia/Dhaka\",\n    \"start_date\": \"2026-11-21\",\n    \"end_date\": \"2026-12-20\"\n  },\n  \"items\": [\n    {\n      \"item_id\": \"L1\",\n      \"template_id\": \"a01\",\n      \"frequency\": {\n        \"type\": \"daily\",\n        \"interval\": 1\n      },\n      \"reminder_times\": [\n        \"06:30\",\n        \"17:30\"\n      ]\n    },\n    {\n      \"item_id\": \"L2\",\n      \"template_id\": \"a05\",\n      \"count\": 3,\n      \"frequency\": {\n        \"type\": \"daily\",\n        \"interval\": 1\n      },\n      \"reminder_times\": [\n        \"07:00\",\n        \"18:00\"\n      ]\n    },\n    {\n      \"item_id\": \"L3\",\n      \"template_id\": \"b01\",\n      \"days\": 7,\n      \"frequency\": {\n        \"type\": \"dates\",\n        \"dates\": [\n          \"2026-11-22\",\n          \"2026-11-29\",\n          \"2026-12-06\"\n        ],\n        \"ghusl\": \"nazar\"\n      },\n      \"reminder_times\": [\n        \"20:00\"\n      ],\n      \"duration_days\": 30\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST prescriptions (revise)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/prescriptions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "prescriptions"
+                  ]
+                },
+                "description": "Same crm_prescription_id, higher version.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"event_id\": \"evt-100002\",\n  \"event_type\": \"prescription.updated\",\n  \"occurred_at\": \"2026-12-01T10:01:00Z\",\n  \"patient\": {\n    \"crm_patient_id\": \"CRM-P-1025\",\n    \"crm_customer_id\": \"CRM-C-884\",\n    \"crm_family_id\": \"CRM-F-1002\"\n  },\n  \"prescription\": {\n    \"crm_prescription_id\": \"RX-2026-001\",\n    \"version\": 2,\n    \"status\": \"issued\",\n    \"issued_at\": \"2026-12-01T10:00:00Z\",\n    \"issued_by\": {\n      \"crm_staff_id\": \"CRM-S-17\",\n      \"display_name\": \"Raqi Example\"\n    },\n    \"timezone\": \"Asia/Dhaka\",\n    \"start_date\": \"2026-11-21\",\n    \"end_date\": \"2026-12-20\"\n  },\n  \"items\": [\n    {\n      \"item_id\": \"L1\",\n      \"template_id\": \"a01\",\n      \"frequency\": {\n        \"type\": \"daily\",\n        \"interval\": 1\n      },\n      \"reminder_times\": [\n        \"06:30\",\n        \"17:30\"\n      ]\n    },\n    {\n      \"item_id\": \"L2\",\n      \"template_id\": \"a05\",\n      \"count\": 11,\n      \"frequency\": {\n        \"type\": \"daily\",\n        \"interval\": 1\n      },\n      \"reminder_times\": [\n        \"07:00\",\n        \"18:00\"\n      ]\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "POST prescriptions (cancel)",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/prescriptions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "prescriptions"
+                  ]
+                },
+                "description": "Cancels the active plan; completions are kept.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"event_id\": \"evt-100003\",\n  \"event_type\": \"prescription.cancelled\",\n  \"occurred_at\": \"2026-12-05T08:00:00Z\",\n  \"patient\": {\n    \"crm_patient_id\": \"CRM-P-1025\",\n    \"crm_customer_id\": \"CRM-C-884\",\n    \"crm_family_id\": \"CRM-F-1002\"\n  },\n  \"prescription\": {\n    \"crm_prescription_id\": \"RX-2026-001\",\n    \"version\": 3,\n    \"cancellation_reason\": \"Plan stopped by the raqi\"\n  },\n  \"items\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "GET progress",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/progress?crm_patient_id=CRM-P-1025&from=2026-12-01&to=2026-12-31",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "progress"
+                  ],
+                  "query": [
+                    {
+                      "key": "crm_patient_id",
+                      "value": "CRM-P-1025"
+                    },
+                    {
+                      "key": "from",
+                      "value": "2026-12-01"
+                    },
+                    {
+                      "key": "to",
+                      "value": "2026-12-31"
+                    }
+                  ]
+                },
+                "description": "At most 93 days. adherence_percent is authoritative."
+              }
+            }
+          ]
+        },
+        {
+          "name": "[PROPOSED] v2",
+          "item": [
+            {
+              "name": "[PROPOSED] POST bookings/events",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/bookings/events",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "bookings",
+                    "events"
+                  ]
+                },
+                "description": "Booking status from the CRM for bookings that came from the app.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"event_id\": \"crm-bk-evt-5001\",\n  \"event_type\": \"booking.confirmed\",\n  \"occurred_at\": \"2026-12-20T13:02:00+06:00\",\n  \"sequence\": 2,\n  \"sukun_booking_id\": \"6f1c2b9e-8a41-4d7e-9a35-0c2f4b7d1e01\",\n  \"crm_booking_id\": \"CRM-APT-20931\",\n  \"scheduled_start\": \"2026-12-22T19:00:00+06:00\",\n  \"scheduled_end\": \"2026-12-22T19:45:00+06:00\",\n  \"mode\": \"online\",\n  \"payment_status\": \"unpaid\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "[PROPOSED] GET referrals/codes/{code}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/referrals/codes/SUK7KQ2P",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "referrals",
+                    "codes",
+                    "SUK7KQ2P"
+                  ]
+                },
+                "description": "Validate a referral code typed by staff. Returns no phone or email."
+              }
+            },
+            {
+              "name": "[PROPOSED] POST referrals/events",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/referrals/events",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "referrals",
+                    "events"
+                  ]
+                },
+                "description": "Referral outcome; the CRM owns reward calculation.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"event_id\": \"crm-ref-evt-301\",\n  \"event_type\": \"referral.rewarded\",\n  \"occurred_at\": \"2026-12-23T11:00:00+06:00\",\n  \"referral_id\": \"9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a\",\n  \"referral_code\": \"SUK7KQ2P\",\n  \"sukun_booking_id\": \"6f1c2b9e-8a41-4d7e-9a35-0c2f4b7d1e01\",\n  \"crm_booking_id\": \"CRM-APT-20931\",\n  \"reward\": {\n    \"kind\": \"discount\",\n    \"description\": \"পরবর্তী সেশনে ছাড় (উদাহরণ, নিয়ম চূড়ান্ত নয়)\",\n    \"expires_on\": \"2027-03-31\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "[PROPOSED] POST templates/proposals",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/templates/proposals",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "templates",
+                    "proposals"
+                  ]
+                },
+                "description": "Only if the owner approves decision D1. A Super Admin reviews it before it becomes a template.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"proposal_id\": \"{{request_uuid}}\",\n  \"title\": \"নতুন আমলের শিরোনাম\",\n  \"instruction\": \"প্রতিদিন {বার} বার পড়বেন।\",\n  \"category\": \"amal\",\n  \"parameters\": [\n    {\n      \"placeholder\": \"{বার}\",\n      \"kind\": \"count\"\n    }\n  ],\n  \"proposed_by\": {\n    \"crm_staff_id\": \"CRM-S-17\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CRM API (called by SukunLife)",
+      "description": "CRM developer: replace these placeholders with the real appointment API (needs N1 to N9 in API_CONTRACT_V2_BOOKING_REFERRAL.md section 3.1).",
+      "item": [
+        {
+          "name": "N1 GET services bookable in app",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{crm_base_url}}/services?bookable_in_app=true",
+              "host": [
+                "{{crm_base_url}}"
+              ],
+              "path": [
+                "services?bookable_in_app=true"
+              ]
+            },
+            "description": "CRM TO FILL: real path, auth, body and example response. Bangla name, description, duration, mode, active."
+          }
+        },
+        {
+          "name": "N2 GET slots",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{crm_base_url}}/services/{crm_service_id}/slots?from=2026-12-20&to=2026-12-27",
+              "host": [
+                "{{crm_base_url}}"
+              ],
+              "path": [
+                "services",
+                "{crm_service_id}",
+                "slots?from=2026-12-20&to=2026-12-27"
+              ]
+            },
+            "description": "CRM TO FILL: real path, auth, body and example response. Or state that staff choose the time by phone."
+          }
+        },
+        {
+          "name": "N3 POST appointments (create, idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{crm_base_url}}/appointments",
+              "host": [
+                "{{crm_base_url}}"
+              ],
+              "path": [
+                "appointments"
+              ]
+            },
+            "description": "CRM TO FILL. Must be idempotent on sukun_booking_id. Proposed body: booking_request.v1.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"schema_version\": \"1.0\",\n  \"sukun_booking_id\": \"6f1c2b9e-8a41-4d7e-9a35-0c2f4b7d1e01\",\n  \"requested_at\": \"2026-12-20T10:15:00+06:00\",\n  \"source\": \"sukunlife_app\",\n  \"applicant\": {\n    \"sukun_user_id\": \"1b7e4c2a-3d5f-4a6b-8c9d-0e1f2a3b4c5d\",\n    \"account_kind\": \"member\"\n  },\n  \"contact\": {\n    \"full_name\": \"উদাহরণ ইউজার\",\n    \"phone\": \"+8801711000000\",\n    \"for_whom\": \"self\"\n  },\n  \"crm_service_id\": \"SRV-RUQYAH-ONLINE\",\n  \"preference\": {\n    \"kind\": \"window\",\n    \"date\": \"2026-12-22\",\n    \"window\": \"evening\",\n    \"mode\": \"online\"\n  },\n  \"note\": \"ঘুমের সমস্যা\",\n  \"referral\": {\n    \"code\": \"SUK7KQ2P\",\n    \"referral_id\": \"9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a\"\n  },\n  \"consent\": {\n    \"contact_allowed\": true,\n    \"accepted_at\": \"2026-12-20T10:14:40+06:00\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "N4 GET appointment",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{crm_base_url}}/appointments/{crm_booking_id}",
+              "host": [
+                "{{crm_base_url}}"
+              ],
+              "path": [
+                "appointments",
+                "{crm_booking_id}"
+              ]
+            },
+            "description": "CRM TO FILL: real path, auth, body and example response. Current status."
+          }
+        },
+        {
+          "name": "N5 POST cancel appointment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{crm_base_url}}/appointments/{crm_booking_id}/cancel",
+              "host": [
+                "{{crm_base_url}}"
+              ],
+              "path": [
+                "appointments",
+                "{crm_booking_id}",
+                "cancel"
+              ]
+            },
+            "description": "CRM TO FILL: real path, auth, body and example response. Cancellation by the user."
+          }
+        },
+        {
+          "name": "Progress webhook (receives progress_event.v1)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{crm_base_url}}/webhooks/sukun/progress",
+              "host": [
+                "{{crm_base_url}}"
+              ],
+              "path": [
+                "webhooks",
+                "sukun",
+                "progress"
+              ]
+            },
+            "description": "CRM TO FILL: real path, auth, body and example response. Your endpoint that receives our signed progress events. Reply 2xx; dedupe on event_id."
+          }
+        }
+      ]
+    }
+  ]
+}

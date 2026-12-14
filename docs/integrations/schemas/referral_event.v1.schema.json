@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/referral_event.v1.json",
+  "title": "CRM referral outcome event sent to SukunLife (v1, PROPOSED)",
+  "description": "The CRM owns reward calculation because payments live there. The app only shows the status to the referrer. Reward rules are an open owner decision; reward.description is display text decided by the CRM.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "event_type", "occurred_at", "referral_id", "referral_code"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "event_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "event_type": { "enum": ["referral.qualified", "referral.rewarded", "referral.reversed", "referral.rejected"] },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "referral_id": { "type": "string", "format": "uuid" },
+    "referral_code": { "type": "string", "pattern": "^[A-Z0-9]{6,12}$" },
+    "sukun_booking_id": { "type": "string", "format": "uuid" },
+    "crm_booking_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "reason_code": { "enum": ["self_referral", "duplicate_person", "expired", "refunded", "fraud", "other"] },
+    "reward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "description"],
+      "properties": {
+        "kind": { "enum": ["discount", "credit", "free_session", "gift"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "expires_on": { "type": "string", "format": "date" }
+      }
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "event_type": { "const": "referral.rewarded" } } }, "then": { "required": ["reward"] } },
+    { "if": { "properties": { "event_type": { "enum": ["referral.reversed", "referral.rejected"] } } }, "then": { "required": ["reason_code"] } }
+  ]
+}

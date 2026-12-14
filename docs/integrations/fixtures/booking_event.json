@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "event_id": "crm-bk-evt-5001",
+  "event_type": "booking.confirmed",
+  "occurred_at": "2026-12-20T13:02:00+06:00",
+  "sequence": 2,
+  "sukun_booking_id": "6f1c2b9e-8a41-4d7e-9a35-0c2f4b7d1e01",
+  "crm_booking_id": "CRM-APT-20931",
+  "scheduled_start": "2026-12-22T19:00:00+06:00",
+  "scheduled_end": "2026-12-22T19:45:00+06:00",
+  "mode": "online",
+  "payment_status": "unpaid"
+}

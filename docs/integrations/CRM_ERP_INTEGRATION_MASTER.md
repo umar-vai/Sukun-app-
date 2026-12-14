@@ -109,3 +109,6 @@ the earlier migrations.
 | Flutter family UI (phase 3) | Running in a separate session on branch `claude/family-flutter-ui` (owner approved) | Review its draft PR |
 | Push "care plan updated" after an import | The existing send-notification path is called from the admin app | Decide whether the gateway may call it |
 | Live CRM verification | No CRM access | CRM team test run |
+| App to CRM appointment booking | Agreed in the December 2026 meeting; needs the CRM appointment API | See `CRM_BOOKING_REFERRAL_PLAN_2026_12.md` and `API_CONTRACT_V2_BOOKING_REFERRAL.md` |
+| Referral program | Business rules not decided | Decisions D6 and D7 in the plan |
+| Two-way template editing | Raised in the December meeting; conflicts with "SukunLife masters templates" in section 1 | Decision D1 in the plan (proposal: CRM sends template proposals, Super Admin approves) |

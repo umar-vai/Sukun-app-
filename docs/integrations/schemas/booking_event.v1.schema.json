@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/booking_event.v1.json",
+  "title": "CRM booking status event sent to SukunLife (v1, PROPOSED)",
+  "description": "Sent by the CRM to POST /bookings/events for bookings that came from the app. Deduplicated on event_id; ordered per booking by sequence. Carries no payment amount.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "event_type", "occurred_at", "sequence", "sukun_booking_id", "crm_booking_id"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "event_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "event_type": { "enum": ["booking.confirmed", "booking.rescheduled", "booking.cancelled", "booking.completed", "booking.no_show"] },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "sequence": { "type": "integer", "minimum": 1 },
+    "sukun_booking_id": { "type": "string", "format": "uuid" },
+    "crm_booking_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "scheduled_start": { "type": "string", "format": "date-time" },
+    "scheduled_end": { "type": "string", "format": "date-time" },
+    "mode": { "enum": ["online", "office"] },
+    "location_text": { "type": "string", "maxLength": 200 },
+    "payment_status": { "enum": ["unpaid", "paid", "refunded"] },
+    "reason_code": { "enum": ["customer_request", "staff_unavailable", "duplicate", "unreachable", "other"] },
+    "crm_patient_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "message_for_user": { "type": "string", "maxLength": 300 }
+  },
+  "allOf": [
+    { "if": { "properties": { "event_type": { "enum": ["booking.confirmed", "booking.rescheduled"] } } }, "then": { "required": ["scheduled_start"] } },
+    { "if": { "properties": { "event_type": { "const": "booking.cancelled" } } }, "then": { "required": ["reason_code"] } }
+  ]
+}

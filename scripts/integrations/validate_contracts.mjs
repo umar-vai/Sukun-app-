@@ -58,5 +58,28 @@ check("placeholders declared as parameters",
   catalog.templates.every((t) => ["{বার}", "{দিন}", "{মিনিট}"].every((p) =>
     t.instruction.includes(p) === t.parameters.some((q) => q.placeholder === p))));
 
+// v2 PROPOSED contracts: booking and referral (API_CONTRACT_V2_BOOKING_REFERRAL.md).
+valid("booking_request", load("fixtures/booking_request.json"), "fixture booking_request");
+valid("booking_event", load("fixtures/booking_event.json"), "fixture booking_event");
+valid("referral_event", load("fixtures/referral_event.json"), "fixture referral_event");
+
+const bookingRequest = load("fixtures/booking_request.json");
+const bookingEvent = load("fixtures/booking_event.json");
+const referralEvent = load("fixtures/referral_event.json");
+bad = structuredClone(bookingRequest); bad.applicant.password = "x"; invalid("booking_request", bad, "booking with a password field");
+bad = structuredClone(bookingRequest); bad.contact.phone = "01711000000"; invalid("booking_request", bad, "booking phone not E.164");
+bad = structuredClone(bookingRequest); bad.consent.contact_allowed = false; invalid("booking_request", bad, "booking without contact consent");
+bad = structuredClone(bookingRequest); delete bad.preference.window; invalid("booking_request", bad, "window preference without window");
+bad = structuredClone(bookingRequest); bad.preference = { kind: "slot" }; invalid("booking_request", bad, "slot preference without slot id");
+bad = structuredClone(bookingRequest); bad.referral.code = "suk-1"; invalid("booking_request", bad, "malformed referral code");
+bad = structuredClone(bookingRequest); bad.prescription_text = "x"; invalid("booking_request", bad, "prescription text in a booking");
+bad = structuredClone(bookingEvent); delete bad.scheduled_start; invalid("booking_event", bad, "confirmed booking without a time");
+bad = structuredClone(bookingEvent); bad.sequence = 0; invalid("booking_event", bad, "booking event sequence 0");
+bad = structuredClone(bookingEvent); bad.amount_bdt = 1500; invalid("booking_event", bad, "payment amount in a booking event");
+bad = structuredClone(bookingEvent); bad.event_type = "booking.cancelled"; invalid("booking_event", bad, "cancelled booking without reason");
+bad = structuredClone(referralEvent); delete bad.reward; invalid("referral_event", bad, "rewarded referral without reward");
+bad = structuredClone(referralEvent); bad.event_type = "referral.reversed"; delete bad.reward; invalid("referral_event", bad, "reversed referral without reason");
+bad = structuredClone(referralEvent); bad.referrer_phone = "+8801711000000"; invalid("referral_event", bad, "referrer phone in a referral event");
+
 if (failures) { console.error(`${failures} contract check(s) failed`); process.exit(1); }
 console.log("all contract checks passed");

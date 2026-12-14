@@ -1,5 +1,12 @@
 # CRM developer handoff
 
+December 2026 update: appointment booking from the app, the referral program, template proposals
+and the Postman collection are in `API_CONTRACT_V2_BOOKING_REFERRAL.md` (PROPOSED) and
+`postman/SukunLife_CRM_Integration.postman_collection.json`. Import the collection, set
+`sukun_key_id` and `sukun_hmac_secret` as CURRENT values in your own environment only, and fill the
+"CRM API" folder with your real appointment endpoints (checklist N1 to N9). The CRM prescription
+must become template based (one item per `template_id`); free text is not parsed.
+
 What you can build against today: everything in `API_CONTRACT.md`. It is verified on the
 SukunLife side only; no CRM has called it yet.
 
