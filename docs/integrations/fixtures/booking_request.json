@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "sukun_booking_id": "6f1c2b9e-8a41-4d7e-9a35-0c2f4b7d1e01",
+  "requested_at": "2026-12-20T10:15:00+06:00",
+  "source": "sukunlife_app",
+  "applicant": {
+    "sukun_user_id": "1b7e4c2a-3d5f-4a6b-8c9d-0e1f2a3b4c5d",
+    "account_kind": "member"
+  },
+  "contact": {
+    "full_name": "উদাহরণ ইউজার",
+    "phone": "+8801711000000",
+    "for_whom": "self"
+  },
+  "crm_service_id": "SRV-RUQYAH-ONLINE",
+  "preference": {
+    "kind": "window",
+    "date": "2026-12-22",
+    "window": "evening",
+    "mode": "online"
+  },
+  "note": "ঘুমের সমস্যা",
+  "referral": {
+    "code": "SUK7KQ2P",
+    "referral_id": "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a"
+  },
+  "consent": {
+    "contact_allowed": true,
+    "accepted_at": "2026-12-20T10:14:40+06:00"
+  }
+}

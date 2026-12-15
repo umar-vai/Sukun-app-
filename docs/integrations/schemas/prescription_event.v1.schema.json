@@ -183,7 +183,8 @@
         },
         "template_id": {
           "type": "string",
-          "pattern": "^[a-z][0-9]{2}$"
+          "pattern": "^([a-z][0-9]{2}|crm-[a-z0-9][a-z0-9_-]{0,59})$",
+          "description": "A seeded id (a01) or a template the CRM created with PUT /templates/{template_id} (crm-<id>)."
         },
         "template_revision": {
           "type": "string",

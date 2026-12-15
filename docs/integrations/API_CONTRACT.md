@@ -76,7 +76,7 @@ Body: `prescription_event.v1`. Only final, confirmed prescriptions. Drafts are n
 | `{"status":"applied", ...}` | 200 | new care plan version is active; ids and `warnings` returned |
 | same, `"replayed":true` | 200 | the event id was already applied with the same content |
 | `{"status":"stale"}` | 409 | version is not newer than what is applied; nothing changed |
-| `{"status":"rejected","code":...}` | 422 / 409 | see codes below; fix and resend (same `event_id` is fine) |
+| `{"status":"rejected","code":...}` | 422 / 409 | see codes below; fix and resend; a changed body needs a new `event_id` (same id with a different body is `event_id_reuse_conflict`) |
 
 Rejection codes: `invalid_event`, `patient_not_mapped`, `family_mismatch`,
 `prescription_not_found` (cancel before issue), `prescription_not_final`, `missing_start_date`,

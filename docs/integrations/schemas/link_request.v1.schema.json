@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/link_request.v1.json",
+  "title": "POST /patients/link request (v1, live)",
+  "description": "Maps an existing app patient profile to CRM ids. Response 200: {patient_id, family_id (null when no family), crm_patient_id}. Errors: 400 invalid_request, 404 patient_not_found, 409 identity_conflict (the CRM id already points to another profile; never merged).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sukun_patient_id", "crm_patient_id"],
+  "properties": {
+    "sukun_patient_id": { "type": "string", "format": "uuid" },
+    "crm_patient_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "crm_customer_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "crm_family_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "relationship_label": { "type": "string", "minLength": 1, "maxLength": 60 }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "resources_version": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+  "generated_at": "2026-12-21T03:00:00Z",
+  "sync_mode": "full",
+  "next_cursor": "quran:1",
+  "resources": [
+    {
+      "kind": "content_slug",
+      "ref": "dua-ma-001",
+      "title": "ঘুম থেকে উঠে দোয়া",
+      "title_en": "Dua on waking up",
+      "resource_type": "dua",
+      "category": "daily-dua",
+      "active": true,
+      "updated_at": "2026-11-23T10:00:00Z"
+    },
+    {
+      "kind": "quran_surah",
+      "ref": "quran:1",
+      "title": "সূরা 1",
+      "title_en": "Surah 1",
+      "resource_type": "quran",
+      "category": "quran",
+      "active": true,
+      "updated_at": "2026-12-15T00:00:00Z"
+    }
+  ]
+}

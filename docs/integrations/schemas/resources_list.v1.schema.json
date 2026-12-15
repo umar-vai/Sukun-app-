@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/resources_list.v1.json",
+  "title": "GET /resources answer (v1)",
+  "description": "What a template may link to. Titles only: no body, Arabic or translation text and no media URLs. Staff only, unpublished and retired items are never listed. Surahs are quran:1 to quran:114, titled by number; the app shows the verified text itself. Paged by ref (after_id = next_cursor). Supports ETag / If-None-Match.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "resources_version",
+    "generated_at",
+    "sync_mode",
+    "next_cursor",
+    "resources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "resources_version": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sync_mode": {
+      "enum": [
+        "full",
+        "incremental"
+      ]
+    },
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "ref",
+          "title",
+          "title_en",
+          "resource_type",
+          "category",
+          "active",
+          "updated_at"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "content_slug",
+              "quran_surah"
+            ]
+          },
+          "ref": {
+            "type": "string",
+            "pattern": "^(quran:([1-9]|[1-9][0-9]|10[0-9]|11[0-4])|[a-z0-9][a-z0-9-]{0,119})$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title_en": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource_type": {
+            "enum": [
+              "dua",
+              "amal",
+              "quran",
+              "hadith",
+              "article",
+              "guide",
+              "audio",
+              "video",
+              "pdf",
+              "book",
+              "book_chapter",
+              "external_link"
+            ]
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "active": {
+            "const": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

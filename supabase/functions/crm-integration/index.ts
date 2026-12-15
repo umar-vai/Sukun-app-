@@ -24,6 +24,12 @@ import {
   timingSafeEqual,
   verifyCrmRequest,
 } from "./crm_auth.ts";
+import {
+  checkUpsertBody,
+  parseListQuery,
+  statusForUpsert,
+  templateIdFromRoute,
+} from "./templates.ts";
 
 const MAX_BODY_BYTES = 1_000_000;
 
@@ -146,6 +152,47 @@ Deno.serve(async (request) => {
       const etag = `"${data.catalog_version}:${updatedSince ?? ""}:${
         afterId ?? ""
       }:${limit}"`;
+      if (request.headers.get("if-none-match") === etag) {
+        return new Response(null, { status: 304, headers: { ETag: etag } });
+      }
+      return json(data, 200, { ETag: etag });
+    }
+
+    // CRM is the template master: one template per PUT, live at once.
+    if (route.startsWith("/templates/") && request.method === "PUT") {
+      const templateId = templateIdFromRoute(route);
+      if (!templateId) return json({ code: "invalid_template_id" }, 400);
+      let parsed;
+      try {
+        parsed = JSON.parse(rawBody);
+      } catch {
+        return json({ code: "invalid_json" }, 400);
+      }
+      const checked = checkUpsertBody(parsed, templateId);
+      if (!checked.ok) return json({ code: checked.code }, 400);
+      const { data, error } = await supabase.rpc(
+        "integration_upsert_template",
+        { p_actor_user_id: actorUserId, p_template: checked.body },
+      );
+      if (error) throw error;
+      return json(data, statusForUpsert(data));
+    }
+
+    if (route === "/resources" && request.method === "GET") {
+      const query = parseListQuery(url.searchParams, 200);
+      if (!query) return json({ code: "invalid_request" }, 400);
+      const { data, error } = await supabase.rpc(
+        "integration_export_resources",
+        {
+          p_updated_since: query.updatedSince,
+          p_after_ref: query.after,
+          p_limit: query.limit,
+        },
+      );
+      if (error) throw error;
+      const etag = `"${data.resources_version}:${query.updatedSince ?? ""}:${
+        query.after ?? ""
+      }:${query.limit}"`;
       if (request.headers.get("if-none-match") === etag) {
         return new Response(null, { status: 304, headers: { ETag: etag } });
       }

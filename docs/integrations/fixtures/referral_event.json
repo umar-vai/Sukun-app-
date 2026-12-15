@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "event_id": "crm-ref-evt-301",
+  "event_type": "referral.rewarded",
+  "occurred_at": "2026-12-23T11:00:00+06:00",
+  "referral_id": "9d8c7b6a-5f4e-4d3c-8b2a-1f0e9d8c7b6a",
+  "referral_code": "SUK7KQ2P",
+  "sukun_booking_id": "6f1c2b9e-8a41-4d7e-9a35-0c2f4b7d1e01",
+  "crm_booking_id": "CRM-APT-20931",
+  "reward": {
+    "kind": "discount",
+    "description": "পরবর্তী সেশনে ছাড় (উদাহরণ, নিয়ম চূড়ান্ত নয়)",
+    "expires_on": "2027-03-31"
+  }
+}
