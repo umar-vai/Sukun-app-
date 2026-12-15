@@ -86,6 +86,21 @@ staging schema was confirmed unchanged (47 migrations, no `care_templates`, no `
   tool calls only the function root), patient provisioning with a real Auth user, and
   `/outbox/dispatch`. The CRM developer's first Postman run covers the sub-routes.
 
+## Staging: CRM template master (2026-12-15)
+
+- `20261215090000_crm_template_master` applied on staging after a rolled-back dry run (51 templates,
+  flag `app`), recorded in `supabase_migrations.schema_migrations`.
+- Staging flag set to `templates_master = crm` so the CRM developer can test
+  `PUT /templates/{id}` and `GET /resources`. Production stays `app` until the owner's cutover.
+- `crm-integration` redeployed as version 5 (bundle incl. `templates.ts`), `verify_jwt` set back to
+  false; an unsigned call answers `401 unauthorized`.
+- Rolled-back SQL smoke on staging with the integration actor: a new `crm-smoke-1` template was
+  `applied`, the same `crm_revision` again was `stale`, `integration_export_resources` listed 292
+  rows (114 surahs, the fixture slug `srg2024-dua-009` present). Nothing was kept.
+- Not exercised over HTTP from this session (network), same as above: the CRM developer's Postman run
+  covers the two routes.
+- Rollback on any environment: `update private.integration_flags set value = 'app' where key = 'templates_master';`
+
 ## Production apply file
 
 `docs/integrations/production_apply.sql` (built by `scripts/integrations/build_apply.sh`) applies the five
