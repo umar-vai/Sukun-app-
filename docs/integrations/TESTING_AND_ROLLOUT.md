@@ -79,6 +79,12 @@ staging schema was confirmed unchanged (47 migrations, no `care_templates`, no `
 - `CRM_INTEGRATION_KEYS` (key id `crm-stg-1`) and `CRM_DISPATCH_SECRET` are entered by the owner in
   the Supabase secret form so the values never pass through an AI session. Progress webhook secrets
   wait for the CRM URL.
+- 2026-12-15, after the owner set both secrets in the dashboard: a correctly signed GET to the function
+  root passed signature and actor checks (`404 not_found`, the root has no route); a wrong signature got
+  `401 unauthorized`; `integration_export_template_catalog` returns 51 of 51 templates. Not exercised
+  yet: the sub-routes over HTTP (this session's network cannot reach the staging host, and the invoke
+  tool calls only the function root), patient provisioning with a real Auth user, and
+  `/outbox/dispatch`. The CRM developer's first Postman run covers the sub-routes.
 
 ## Production apply file
 
