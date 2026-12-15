@@ -61,6 +61,25 @@ staging schema was confirmed unchanged (47 migrations, no `care_templates`, no `
 - Production must be checked the same way before applying: the 5 drifted migrations suggest
   environments differ, 
 
+## Staging deployment (2026-12-15)
+
+- The staging project `qacklgqvxvjjzsimjoip` was paused; it was restored through the Management API.
+- A rolled-back dry run of the 26 repository migrations staging lacked (`20261015133300` to
+  `20261120130000`, matched by name because staging recorded its own versions) passed: 51 templates,
+  `integration_inbox` present inside the transaction, nothing kept afterwards. They were then applied
+  one per transaction and recorded in `supabase_migrations.schema_migrations` with the repository
+  versions. Staging now matches what Production has for the CRM integration. The three later
+  migrations (`20261122090000`, `20261123090000`, `20261123120000`) are not applied, as on Production.
+- Integration actor: auth user `crm-integration-actor@staging.sukunlife.invalid`
+  (`818da192-3de3-41b0-b0e1-53db5affb750`), role `raqi`, no password, cannot sign in. Set as
+  `CRM_INTEGRATION_ACTOR_USER_ID`.
+- `crm-integration` deployed (version 1) as one bundled file (esbuild of the four modules, the
+  import map replaced by `npm:@supabase/supabase-js@2.117.2`), `verify_jwt` off as in `config.toml`.
+  Without keys it answers `503 server_not_configured`, as designed.
+- `CRM_INTEGRATION_KEYS` (key id `crm-stg-1`) and `CRM_DISPATCH_SECRET` are entered by the owner in
+  the Supabase secret form so the values never pass through an AI session. Progress webhook secrets
+  wait for the CRM URL.
+
 ## Production apply file
 
 `docs/integrations/production_apply.sql` (built by `scripts/integrations/build_apply.sh`) applies the five

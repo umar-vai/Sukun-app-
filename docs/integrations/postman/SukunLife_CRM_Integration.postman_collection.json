@@ -7,7 +7,7 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "https://<staging-project-ref>.supabase.co/functions/v1/crm-integration"
+      "value": "https://qacklgqvxvjjzsimjoip.supabase.co/functions/v1/crm-integration"
     },
     {
       "key": "signed_path_strip_prefix",
@@ -19,7 +19,7 @@
     },
     {
       "key": "sukun_key_id",
-      "value": ""
+      "value": "crm-stg-1"
     },
     {
       "key": "sukun_hmac_secret",

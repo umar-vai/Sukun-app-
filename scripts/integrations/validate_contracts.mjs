@@ -92,5 +92,16 @@ bad = structuredClone(upsert); bad.resource_refs[0].kind = "url"; invalid("templ
 bad = structuredClone(upsert); bad.quran_text = "x"; invalid("template_upsert", bad, "Quran text inside a template");
 bad = structuredClone(upsert); delete bad.updated_by; invalid("template_upsert", bad, "template change without the staff who made it");
 
+// v1 live routes documented as JSON: provision and link.
+const prov = load("fixtures/provision_request.json");
+valid("provision_request", prov, "fixture provision_request");
+valid("provision_request", { request_id: prov.request_id, crm_patient_id: "X", full_name: "Y" }, "provision with only required fields");
+valid("provision_response", load("fixtures/provision_response_issued.json"), "fixture provision_response_issued");
+valid("provision_response", { patient_id: prov.request_id, created: false, patient_code: "SL-2026-AAAAAA", credentials: { status: "already_active" } }, "provision response already_active");
+valid("link_request", load("fixtures/link_request.json"), "fixture link_request");
+bad = structuredClone(prov); delete bad.request_id; invalid("provision_request", bad, "provision without request_id");
+bad = structuredClone(prov); bad.password = "x"; invalid("provision_request", bad, "provision with a password");
+bad = { ...load("fixtures/provision_response_issued.json") }; bad.credentials = { status: "already_active", temporary_password: "x" }; invalid("provision_response", bad, "password leaked with already_active");
+
 if (failures) { console.error(`${failures} contract check(s) failed`); process.exit(1); }
 console.log("all contract checks passed");

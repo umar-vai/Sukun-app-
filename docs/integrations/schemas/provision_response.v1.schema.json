@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/provision_response.v1.json",
+  "title": "POST /patients/provision 200 response (v1, live)",
+  "description": "When credentials.status is issued, the response holds a temporary password: show it to staff once, never store or log it. Errors are {\"code\": ...}: 400 invalid_request | invalid_phone | phone_required | invalid_json, 409 account_exists_for_phone | identity_conflict, 503 provision_failed | credential_failed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["patient_id", "created", "patient_code", "credentials"],
+  "properties": {
+    "patient_id": { "type": "string", "format": "uuid", "description": "sukun_patient_id" },
+    "created": { "type": "boolean" },
+    "patient_code": { "type": ["string", "null"], "description": "The app login ID, for example SL-2026-7KQ2PX." },
+    "credentials": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "login_id", "temporary_password", "must_change_password"],
+          "properties": {
+            "status": { "const": "issued" },
+            "login_id": { "type": "string", "minLength": 1 },
+            "temporary_password": { "type": "string", "minLength": 8 },
+            "must_change_password": { "const": true }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": { "status": { "enum": ["already_active", "no_login"] } }
+        }
+      ]
+    }
+  }
+}
