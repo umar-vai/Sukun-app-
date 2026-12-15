@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/template_upsert_response.v1.json",
+  "title": "Answer to PUT /templates/{template_id} (v1)",
+  "description": "200 applied or unchanged; 409 stale, crm_not_master or category_mismatch; 422 for the other rejection codes; 400 for a bad path, bad JSON or a body template_id that differs from the path.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "template_id",
+        "crm_revision",
+        "template_revision"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "applied",
+            "unchanged"
+          ]
+        },
+        "template_id": {
+          "type": "string"
+        },
+        "crm_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "template_revision": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "template_id",
+        "stored_crm_revision",
+        "template_revision"
+      ],
+      "properties": {
+        "status": {
+          "const": "stale"
+        },
+        "template_id": {
+          "type": "string"
+        },
+        "stored_crm_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "template_revision": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "code",
+        "details"
+      ],
+      "properties": {
+        "status": {
+          "const": "rejected"
+        },
+        "code": {
+          "enum": [
+            "crm_not_master",
+            "invalid_template",
+            "invalid_template_id",
+            "invalid_parameters",
+            "invalid_resource_ref",
+            "category_mismatch"
+          ]
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

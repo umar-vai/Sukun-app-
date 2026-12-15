@@ -13,10 +13,11 @@ SukunLife side only; no CRM has called it yet.
 1. Pull the catalog: `GET /templates`, store `template_id`, `template_revision`, `parameters`.
    Show raqis the placeholders as required inputs (count, days, minutes).
 2. Owner decision 2026-12-14: after the one-time pull, the CRM is the template master. Save
-   every template create or change with `PUT /templates/{template_id}` (planned, see
-   `API_CONTRACT_V2_BOOKING_REFERRAL.md` section 5) before any prescription uses it; it is live in
-   the app at once. Pick duas, surahs and audio from `GET /resources`; never send their text.
-   Until that route is deployed and the cutover date is agreed, do not change templates.
+   every template create or change with `PUT /templates/{template_id}` (live on staging since
+   2026-12-15, see `API_CONTRACT_V2_BOOKING_REFERRAL.md` section 5) before any prescription uses
+   it; it is live in the app at once. Pick duas, surahs and audio from `GET /resources`; never send
+   their text. Staging is already switched to CRM master, so test it there freely. On Production
+   the route answers `409 crm_not_master` until the owner's cutover date.
    Raqis must enter exact reminder times for every item.
 3. When a patient is registered, call `POST /patients/provision`; show the returned ID and temporary
    password to staff once (never store or log them) so they can hand them to the patient. When a

@@ -7,14 +7,18 @@ import 'package:sukun_life/features/care_plans/domain/official_prescription_temp
 import 'package:sukun_life/features/care_plans/presentation/care_templates_admin_screen.dart';
 
 class _FakeRepository implements CareTemplateRepository {
-  _FakeRepository(this.templates);
+  _FakeRepository(this.templates, {this.managedByCrm = false});
 
   List<OfficialPrescriptionTemplate> templates;
+  final bool managedByCrm;
   final saved = <OfficialPrescriptionTemplate>[];
 
   @override
-  Future<CareTemplateCatalog> load() async =>
-      CareTemplateCatalog(templates: templates, editable: true);
+  Future<CareTemplateCatalog> load() async => CareTemplateCatalog(
+    templates: templates,
+    editable: !managedByCrm,
+    managedByCrm: managedByCrm,
+  );
 
   @override
   Future<OfficialPrescriptionTemplate> save(
@@ -46,8 +50,14 @@ const _hiddenBath = OfficialPrescriptionTemplate(
   isActive: false,
 );
 
-Future<_FakeRepository> _pump(WidgetTester tester) async {
-  final repository = _FakeRepository([_baqarah, _hiddenBath]);
+Future<_FakeRepository> _pump(
+  WidgetTester tester, {
+  bool managedByCrm = false,
+}) async {
+  final repository = _FakeRepository([
+    _baqarah,
+    _hiddenBath,
+  ], managedByCrm: managedByCrm);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [careTemplateRepositoryProvider.overrideWithValue(repository)],
@@ -93,5 +103,20 @@ void main() {
     await tester.tap(find.byTooltip('ফিরিয়ে আনুন'));
     await tester.pumpAndSettle();
     expect(repository.saved.single.isActive, isTrue);
+  });
+
+  testWidgets('templates are read-only when the CRM is the master', (
+    tester,
+  ) async {
+    final repository = await _pump(tester, managedByCrm: true);
+    expect(find.text(_baqarah.title), findsOneWidget);
+    expect(find.text(careTemplatesManagedByCrmMessage), findsOneWidget);
+    expect(find.byKey(const Key('care-templates-add')), findsNothing);
+    expect(find.byTooltip('সরান'), findsNothing);
+
+    await tester.tap(find.text(_baqarah.title));
+    await tester.pumpAndSettle();
+    expect(repository.saved, isEmpty);
+    expect(find.text(careTemplatesManagedByCrmMessage), findsWidgets);
   });
 }

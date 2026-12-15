@@ -22,7 +22,8 @@ For the CRM developer. Read in this order. Everything is JSON over HTTPS, signed
 | `prescription_event.v1` | CRM to app | `POST /prescriptions` | live on staging |
 | `progress_summary.v1` | app to CRM (pull) | `GET /progress` | live on staging |
 | `progress_event.v1` | app to CRM (push to your webhook) | your URL | needs your webhook URL |
-| `template_upsert.v1` | CRM to app | `PUT /templates/{id}` | decided, not built yet |
+| `template_upsert.v1` / `template_upsert_response.v1` | CRM to app | `PUT /templates/{id}` | live on staging (v1.1) |
+| `resources_list.v1` | app to CRM | `GET /resources` | live on staging (v1.1) |
 | `booking_request.v1` | app to CRM | your appointment API | proposed, needs your API |
 | `booking_event.v1` | CRM to app | `POST /bookings/events` | proposed, not built yet |
 | `referral_event.v1` | CRM to app | `POST /referrals/events` | later, rules not decided |

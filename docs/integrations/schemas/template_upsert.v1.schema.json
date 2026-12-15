@@ -1,46 +1,127 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://sukunlife.app/schemas/integrations/template_upsert.v1.json",
-  "title": "CRM template create/update sent to SukunLife (v1, PROPOSED)",
-  "description": "Owner decision 2026-12-14: after the one-time seed the CRM is the master of amal templates. PUT /templates/{template_id} with this body creates or updates one template and it is live in the app at once. crm_revision orders updates: a lower or equal revision is stale and ignored. Hiding is active=false; templates are never deleted. Resource refs are ids from GET /resources; Qur'an or Hadith text is never sent.",
+  "title": "CRM template create/update sent to SukunLife (v1, live on staging)",
+  "description": "Owner decision 2026-12-14: after the one-time seed the CRM is the master of amal templates. PUT /templates/{template_id} with this body creates or updates one template and it is live in the app at once. template_id in the body must equal the id in the path. crm_revision orders updates: a lower or equal revision is stale and changes nothing. Hiding is active=false; templates are never deleted. Category cannot change for an existing id. Resource refs are refs from GET /resources; Qur'an or Hadith text is never sent. Reminder times are not part of a template: raqis give them in every prescription item.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "template_id", "crm_revision", "updated_at", "updated_by", "category", "action_type", "title", "instruction", "parameters", "resource_refs", "active"],
+  "required": [
+    "schema_version",
+    "template_id",
+    "crm_revision",
+    "updated_at",
+    "updated_by",
+    "category",
+    "action_type",
+    "title",
+    "instruction",
+    "parameters",
+    "resource_refs",
+    "active"
+  ],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": {
+      "const": "1.0"
+    },
     "template_id": {
       "type": "string",
       "pattern": "^([a-z][0-9]{2}|crm-[a-z0-9][a-z0-9_-]{0,59})$",
       "description": "The 51 seeded templates keep their ids (a01, b01...). Templates first created in the CRM use crm-<your id>. Never reused for different content."
     },
-    "crm_revision": { "type": "integer", "minimum": 1 },
-    "updated_at": { "type": "string", "format": "date-time" },
+    "crm_revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
     "updated_by": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["crm_staff_id"],
+      "required": [
+        "crm_staff_id"
+      ],
       "properties": {
-        "crm_staff_id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "display_name": { "type": "string", "minLength": 1, "maxLength": 120 }
+        "crm_staff_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        }
       }
     },
-    "category": { "enum": ["amal", "supplement", "bath", "audio", "special"] },
-    "action_type": { "enum": ["amal", "supplement", "bath", "audio"] },
-    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
-    "instruction": { "type": "string", "minLength": 1, "maxLength": 2000 },
-    "notification_title": { "type": ["string", "null"], "maxLength": 120 },
+    "category": {
+      "enum": [
+        "amal",
+        "supplement",
+        "bath",
+        "audio",
+        "special"
+      ]
+    },
+    "action_type": {
+      "enum": [
+        "amal",
+        "supplement",
+        "bath",
+        "audio"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "instruction": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "notification_title": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
     "parameters": {
       "type": "array",
       "maxItems": 3,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "placeholder", "type", "required"],
+        "required": [
+          "name",
+          "placeholder",
+          "type",
+          "required"
+        ],
         "properties": {
-          "name": { "enum": ["count", "days", "minutes"] },
-          "placeholder": { "enum": ["{বার}", "{দিন}", "{মিনিট}"] },
-          "type": { "const": "integer" },
-          "required": { "const": true }
+          "name": {
+            "enum": [
+              "count",
+              "days",
+              "minutes"
+            ]
+          },
+          "placeholder": {
+            "enum": [
+              "{বার}",
+              "{দিন}",
+              "{মিনিট}"
+            ]
+          },
+          "type": {
+            "const": "integer"
+          },
+          "required": {
+            "const": true
+          }
         }
       }
     },
@@ -50,15 +131,34 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["ref", "kind"],
+        "required": [
+          "ref",
+          "kind"
+        ],
         "properties": {
-          "ref": { "type": "string", "minLength": 1, "maxLength": 200 },
-          "kind": { "enum": ["content_slug", "quran_surah"] }
+          "ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "kind": {
+            "enum": [
+              "content_slug",
+              "quran_surah"
+            ]
+          }
         }
       }
     },
-    "requires_resource": { "type": "boolean" },
-    "sort_order": { "type": "integer", "minimum": 0 },
-    "active": { "type": "boolean" }
+    "requires_resource": {
+      "type": "boolean"
+    },
+    "sort_order": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "active": {
+      "type": "boolean"
+    }
   }
 }

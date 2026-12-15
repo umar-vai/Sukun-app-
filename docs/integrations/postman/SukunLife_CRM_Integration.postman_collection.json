@@ -71,7 +71,7 @@
       ],
       "item": [
         {
-          "name": "Live (v1)",
+          "name": "Live (v1 and v1.1)",
           "item": [
             {
               "name": "GET templates (catalog mirror)",
@@ -258,6 +258,61 @@
                 },
                 "description": "At most 93 days. adherence_percent is authoritative."
               }
+            },
+            {
+              "name": "PUT templates/{template_id} (CRM is master, v1.1)",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/templates/a05",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "templates",
+                    "a05"
+                  ]
+                },
+                "description": "Live on staging. Works only after the cutover (templates_master = crm), otherwise 409 crm_not_master. template_id in the body must equal the path. Increase crm_revision on every save (equal or lower answers 409 stale). Store the returned template_revision and send it in prescription items: after the cutover a different revision is rejected with template_revision_mismatch.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"template_id\": \"a05\",\n  \"crm_revision\": 2,\n  \"updated_at\": \"2026-12-21T09:00:00+06:00\",\n  \"updated_by\": {\n    \"crm_staff_id\": \"CRM-S-17\",\n    \"display_name\": \"Raqi Example\"\n  },\n  \"category\": \"amal\",\n  \"action_type\": \"amal\",\n  \"title\": \"উদাহরণ আমল\",\n  \"instruction\": \"প্রতিদিন {বার} বার পড়বেন।\",\n  \"notification_title\": null,\n  \"parameters\": [\n    { \"name\": \"count\", \"placeholder\": \"{বার}\", \"type\": \"integer\", \"required\": true }\n  ],\n  \"resource_refs\": [\n    { \"kind\": \"content_slug\", \"ref\": \"srg2024-dua-009\" },\n    { \"kind\": \"quran_surah\", \"ref\": \"quran:112\" }\n  ],\n  \"requires_resource\": false,\n  \"sort_order\": 50,\n  \"active\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "GET resources (for template links, v1.1)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/resources?limit=200",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "resources"
+                  ],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "200"
+                    }
+                  ]
+                },
+                "description": "Live on staging. Published, non staff only, non retired resources plus quran:1 to quran:114. Titles only, no body text or URLs. Page with after_id = next_cursor. Send If-None-Match with the last ETag to get 304 when nothing changed."
+              }
             }
           ]
         },
@@ -335,56 +390,6 @@
                     }
                   }
                 }
-              }
-            },
-            {
-              "name": "[PROPOSED] PUT templates/{template_id} (CRM is master)",
-              "request": {
-                "method": "PUT",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/templates/a05",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "templates",
-                    "a05"
-                  ]
-                },
-                "description": "Owner decision 2026-12-14. Live in the app at once. Increase crm_revision on every save; store the returned template_revision.",
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"schema_version\": \"1.0\",\n  \"template_id\": \"a05\",\n  \"crm_revision\": 2,\n  \"updated_at\": \"2026-12-21T09:00:00+06:00\",\n  \"updated_by\": {\n    \"crm_staff_id\": \"CRM-S-17\",\n    \"display_name\": \"Raqi Example\"\n  },\n  \"category\": \"amal\",\n  \"action_type\": \"amal\",\n  \"title\": \"উদাহরণ আমল\",\n  \"instruction\": \"প্রতিদিন {বার} বার পড়বেন।\",\n  \"notification_title\": null,\n  \"parameters\": [\n    { \"name\": \"count\", \"placeholder\": \"{বার}\", \"type\": \"integer\", \"required\": true }\n  ],\n  \"resource_refs\": [\n    { \"kind\": \"content_slug\", \"ref\": \"srg2024-dua-009\" },\n    { \"kind\": \"quran_surah\", \"ref\": \"quran:112\" }\n  ],\n  \"requires_resource\": false,\n  \"sort_order\": 50,\n  \"active\": true\n}",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                }
-              }
-            },
-            {
-              "name": "[PROPOSED] GET resources (for template links)",
-              "request": {
-                "method": "GET",
-                "header": [],
-                "url": {
-                  "raw": "{{base_url}}/resources?limit=200",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "resources"
-                  ],
-                  "query": [
-                    {
-                      "key": "limit",
-                      "value": "200"
-                    }
-                  ]
-                },
-                "description": "Published, non staff-only resources and Quran surahs a template may link to. Titles only, no body text."
               }
             }
           ]

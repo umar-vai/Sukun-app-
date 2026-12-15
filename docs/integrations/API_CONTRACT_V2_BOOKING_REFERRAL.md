@@ -1,7 +1,8 @@
 # CRM and SukunLife API contract, v2 additions: booking, referral, template proposals
 
-Date: 2026-12-14. Status: **PROPOSED**, except section 5 whose rules are owner decisions (the code
-is not written yet). Nothing in this file is implemented yet, except where a section says "live". It extends `API_CONTRACT.md` (v1), which stays valid unchanged.
+Date: 2026-12-14, section 5 updated 2026-12-15. Status: **PROPOSED**, except section 5, which is
+built and live on staging (v1.1). Nothing else in this file is implemented yet, except where a section
+says "live". It extends `API_CONTRACT.md` (v1), which stays valid unchanged.
 Owner-facing plan, risks and open decisions (Bangla): `CRM_BOOKING_REFERRAL_PLAN_2026_12.md`.
 
 Source of truth is this Git folder. The Postman collection in `postman/` is a convenience copy.
@@ -144,7 +145,7 @@ Business rules are NOT decided (plan, D6 and D7). Until they are, only the data 
 - Fraud rules on our side: a login cannot use its own code; one attribution per referred
   person; the code is captured at the first booking only.
 
-## 5. Template management from the CRM (DECIDED 2026-12-14)
+## 5. Template management from the CRM (DECIDED 2026-12-14, LIVE ON STAGING 2026-12-15)
 
 Owner decisions: raqis work only in the CRM; the app is for members and patients. After a one-time
 seed, **the CRM is the master of amal templates**. A template created or changed in the CRM is live
@@ -157,13 +158,19 @@ This replaces the earlier rule "SukunLife masters templates, CRM mirrors".
 1. The CRM pulls `GET /templates` (live) once and stores every template with the same
    `template_id`, `title`, `instruction`, `parameters`, `resource_refs`, `active`, `sort_order`.
    The CRM must show raqis exactly what the app has, so both sides render the same prescription.
-2. From the cutover date, the template editor in the SukunLife admin becomes read only
-   ("managed in CRM"). Until the cutover, nobody edits templates on either side.
+2. The cutover is one switch on the app side (`templates_master`: `app` to `crm`). Before it,
+   `PUT /templates/{id}` answers `409 crm_not_master`. After it, the template editor in the
+   SukunLife admin is read only ("টেমপ্লেট এখন CRM থেকে পরিচালিত হয়") and the server refuses any
+   in-app template write. Until the cutover, nobody edits templates on either side.
+3. Staging is already switched to `crm`, so you can test 5.2 to 5.4 now. Production is switched
+   only on the owner's cutover date (decision D11).
 
-### 5.2 `PUT /templates/{template_id}` (new, HMAC)
+### 5.2 `PUT /templates/{template_id}` (HMAC, live on staging)
 
 Body: `template_upsert.v1` (`schemas/template_upsert.v1.schema.json`, `fixtures/template_upsert.json`).
-Creates or updates one template. Send it every time a raqi saves a template, before any
+Answer: `template_upsert_response.v1` (`schemas/template_upsert_response.v1.schema.json`).
+Creates or updates one template. `template_id` in the body must equal the id in the path
+(`400 template_id_mismatch`). Send it every time a raqi saves a template, before any
 prescription uses the new content.
 
 - Ids: the 51 seeded templates keep `a01`...`x08`. Templates first created in the CRM use
@@ -171,39 +178,57 @@ prescription uses the new content.
 - Ordering: `crm_revision` is a per template counter that the CRM increases on every save. A
   revision lower than or equal to the stored one answers `409 stale` and changes nothing.
 - Hide instead of delete: `active: false`. Templates are never deleted (old plans point to them).
+- A seeded id that the app does not have (for example `a99`) is refused with
+  `422 invalid_template_id`: new templates always use `crm-<id>`. The category of an existing id
+  never changes (`409 category_mismatch`); make a new template instead.
+- Reminder times are not part of a template. Raqis give them in every prescription item
+  (`reminder_times`), as decided. A seeded template keeps its old default times only for the
+  in-app picker.
 - Placeholders: only `{বার}`, `{দিন}`, `{মিনিট}`. Every placeholder in `instruction` must be
   declared in `parameters` and the other way round, otherwise `422 invalid_parameters`.
 - Resource refs: only ids returned by `GET /resources` (5.3). Every ref must exist, be published,
   not retired and not `staff_only`, otherwise the whole save is refused with
   `422 invalid_resource_ref` and the unknown refs are listed. Raw URLs and Qur'an, Hadith or dua
   text are never accepted: the app shows the verified text from its own library.
-- Answer `200 { "status": "applied" | "unchanged", "template_id", "template_revision" }`.
+- Answer `200 { "status": "applied" | "unchanged", "template_id", "crm_revision", "template_revision" }`.
   `template_revision` is the app's content hash; store it and send it in prescription items.
+  `unchanged` means the content was already the same (only `crm_revision` was recorded).
+- Status codes: `200` applied or unchanged; `409` `stale` (body has `stored_crm_revision`),
+  `crm_not_master` or `category_mismatch`; `422` `invalid_template`, `invalid_template_id`,
+  `invalid_parameters`, `invalid_resource_ref` (body `details.refs` lists every bad ref);
+  `400` bad path, bad JSON or id mismatch; `401` bad signature.
 - The app records who changed what (`updated_by`) in its audit log.
 
 Effect on patients: a template change applies to new prescriptions only. Plans already given to a
 patient keep the text they were given (clinical history is never rewritten). To change an existing
 patient's amal, issue a revised prescription (`POST /prescriptions`, higher `version`).
 
-### 5.3 `GET /resources` (new, HMAC)
+### 5.3 `GET /resources` (HMAC, live on staging)
 
-Lists what a template may link to. Query: `updated_since`, `after_id`, `limit` (1 to 500).
-Each row: `kind` (`content_slug` or `quran_surah`), `ref`, Bangla `title`, `resource_type`
-(dua, quran, audio, video, pdf, article), `category`, `active`. Only published, non staff-only,
-non retired items. Qur'an surahs are listed as `quran:1` to `quran:114` with their Bangla names.
-No body text is returned, only what a raqi needs to choose. Supports `ETag`.
+Lists what a template may link to. Answer: `resources_list.v1`
+(`schemas/resources_list.v1.schema.json`, `fixtures/resources_list.json`).
+Query: `updated_since`, `after_id` (the `next_cursor` of the previous page), `limit` (1 to 500,
+default 200). Each row: `kind` (`content_slug` or `quran_surah`), `ref`, `title` (Bangla where the
+library has it), `title_en`, `resource_type`, `category`, `active`, `updated_at`. Only published,
+non staff only, non retired items. Qur'an surahs are listed as `quran:1` to `quran:114`, titled by
+number ("সূরা 1"); show your own surah names if you have them. No body, Arabic or translation text
+and no media URLs are returned, only what a raqi needs to choose. Supports `ETag` and
+`If-None-Match` (`304`).
 
 ### 5.4 Never bounce a prescription
 
 1. Save template, get `200` with `template_revision`, then send prescriptions that use it.
-2. Prescription items carry `template_revision`. Planned change (v1.1): if it differs from the
-   app's current revision the item is rejected with `template_revision_mismatch` instead of a
-   warning, so a patient never receives text the raqi did not see. The CRM then re-sends the
-   template (5.2) and the same prescription event.
+2. Prescription items carry `template_revision`. After the cutover (live on staging), if it
+   differs from the app's current revision the whole event is rejected with
+   `422 template_revision_mismatch` instead of a warning, so a patient never receives text the
+   raqi did not see. The CRM then re-sends the template (5.2) and sends the prescription again
+   with the new `template_revision` under a **new `event_id`** (a changed body under the rejected
+   `event_id` answers `event_id_reuse_conflict`). Before the cutover it stays a warning, as in v1.
 3. If a template save fails (network), the CRM retries it before any prescription with it.
 4. Nightly: the CRM compares its templates with `GET /templates` (`template_revision`) and
    re-sends any that differ. This heals anything missed.
-5. Planned change (v1.1): the prescription `template_id` pattern accepts `crm-<id>` too.
+5. The prescription `template_id` pattern accepts `crm-<id>` too (v1.1, live on staging). A
+   template created with 5.2 can be used in a prescription in the very next request.
 
 ## 5A. Roles after the decision
 

@@ -91,6 +91,23 @@ bad = structuredClone(upsert); bad.parameters[0].placeholder = "{সময়}";
 bad = structuredClone(upsert); bad.resource_refs[0].kind = "url"; invalid("template_upsert", bad, "raw URL resource ref");
 bad = structuredClone(upsert); bad.quran_text = "x"; invalid("template_upsert", bad, "Quran text inside a template");
 bad = structuredClone(upsert); delete bad.updated_by; invalid("template_upsert", bad, "template change without the staff who made it");
+const upsertAnswer = load("fixtures/template_upsert_response.json");
+valid("template_upsert_response", upsertAnswer, "fixture template_upsert_response");
+valid("template_upsert_response", { status: "stale", template_id: "a05", stored_crm_revision: 3, template_revision: upsertAnswer.template_revision }, "stale answer");
+valid("template_upsert_response", { status: "rejected", code: "invalid_resource_ref", details: { refs: ["x"] } }, "rejected answer");
+invalid("template_upsert_response", { status: "rejected", code: "quota" , details: {} }, "unknown rejection code");
+const resources = load("fixtures/resources_list.json");
+valid("resources_list", resources, "fixture resources_list");
+bad = structuredClone(resources); bad.resources[0].body = "text"; invalid("resources_list", bad, "resource body text in the list");
+bad = structuredClone(resources); bad.resources[1].ref = "quran:115"; invalid("resources_list", bad, "surah 115");
+bad = structuredClone(resources); bad.resources[0].media_url = "https://x"; invalid("resources_list", bad, "media URL in the list");
+{
+  const rx = load("fixtures/prescription_issued.json");
+  rx.items[0].template_id = "crm-ruqyah-water-2";
+  valid("prescription_event", rx, "prescription with a CRM-created template id");
+  rx.items[0].template_id = "crm-";
+  invalid("prescription_event", rx, "empty CRM template id");
+}
 
 // v1 live routes documented as JSON: provision and link.
 const prov = load("fixtures/provision_request.json");
