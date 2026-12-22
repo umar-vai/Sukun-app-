@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -164,7 +164,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                           Icon(
                             Icons.groups_2_outlined,
                             size: 48,
-                            color: SukunColors.muted,
+                            color: context.tones.muted,
                           ),
                           const SizedBox(height: SukunSpace.md),
                           Text(
@@ -207,7 +207,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: theme.textTheme.bodySmall?.copyWith(
-                                      color: SukunColors.muted,
+                                      color: context.tones.muted,
                                     ),
                                   ),
                                 ],
@@ -352,7 +352,7 @@ class _AddRaqiSheetState extends State<_AddRaqiSheet> {
           ),
           if (_error != null) ...[
             const SizedBox(height: SukunSpace.sm),
-            Text(_error!, style: const TextStyle(color: SukunColors.error)),
+            Text(_error!, style: TextStyle(color: context.tones.error)),
           ],
           const SizedBox(height: SukunSpace.lg),
           FilledButton(

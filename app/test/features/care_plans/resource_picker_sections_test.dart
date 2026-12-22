@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
 import 'package:sukun_life/features/care_plans/domain/resource_picker_sections.dart';
 import 'package:sukun_life/features/care_plans/presentation/resource_picker_sheet.dart';
 import 'package:sukun_life/features/resources/domain/resource_section.dart';
+
+import '../../support/contrast.dart';
 
 const _hadith = ContentResourceOption(
   id: 'hadith-1',
@@ -261,9 +262,7 @@ void main() {
     );
   }
 
-  testWidgets('fixed light resource picker stays readable in dark theme', (
-    tester,
-  ) async {
+  testWidgets('resource picker stays readable in dark theme', (tester) async {
     tester.view.physicalSize = const Size(1000, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -297,18 +296,9 @@ void main() {
     await tester.tap(find.byKey(const Key('resource-section-all')));
     await tester.pumpAndSettle();
 
-    expect(
-      tester.widget<Text>(find.text('কোনো উপকরণ নয়')).style?.color,
-      SukunColors.nightNavy,
-    );
-    expect(
-      tester.widget<Text>(find.text('Hadith resource')).style?.color,
-      SukunColors.nightNavy,
-    );
-    expect(
-      tester.widget<Text>(find.text('Unpublished test item')).style?.color,
-      SukunColors.nightNavy,
-    );
+    expectReadable(tester, find.text('কোনো উপকরণ নয়'));
+    expectReadable(tester, find.text('Hadith resource'));
+    expectReadable(tester, find.text('Unpublished test item'));
     // Unpublished records remain unavailable rather than becoming selectable.
     expect(find.byIcon(Icons.lock_outline_rounded), findsWidgets);
     expect(tester.takeException(), isNull);

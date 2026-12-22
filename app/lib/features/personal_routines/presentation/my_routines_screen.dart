@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -383,12 +383,12 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: SukunColors.errorSoft,
+                        color: context.tones.errorSoft,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         formError!,
-                        style: const TextStyle(color: SukunColors.error),
+                        style: TextStyle(color: context.tones.error),
                       ),
                     ),
                   if (prefill != null)
@@ -1101,7 +1101,7 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
                             Text(
                               '${(template['routine_template_steps'] as List?)?.length ?? 0}টি আমল',
                               style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: SukunColors.muted),
+                                  ?.copyWith(color: context.tones.muted),
                             ),
                           ],
                         ),

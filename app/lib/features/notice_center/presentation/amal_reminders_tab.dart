@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/notifications/notification_providers.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -113,7 +113,7 @@ class _AmalRemindersTabState extends ConsumerState<AmalRemindersTab> {
                     return Text(
                       'নোটিফিকেশন মিস হলেও আজকের বাকি আমলগুলো এখান থেকে করতে পারবেন।',
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: SukunColors.muted),
+                          ?.copyWith(color: context.tones.muted),
                     );
                   }
                   final item = data.amalReminders[index - 1];
@@ -180,7 +180,7 @@ class _AmalReminderCard extends StatelessWidget {
                     Text(
                       '${item.originBn} · সময় $time',
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: SukunColors.muted),
+                          ?.copyWith(color: context.tones.muted),
                     ),
                   ],
                 ),

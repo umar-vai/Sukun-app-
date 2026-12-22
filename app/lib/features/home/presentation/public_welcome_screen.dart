@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/brand_logo.dart';
 
 class PublicWelcomeScreen extends StatelessWidget {
@@ -31,7 +32,7 @@ class PublicWelcomeScreen extends StatelessWidget {
                       Text(
                         'সুকুন লাইফে যা পাবেন',
                         style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(color: SukunColors.nightNavy),
+                            ?.copyWith(color: context.tones.ink),
                       ),
                       const SizedBox(height: 20),
                       LayoutBuilder(
@@ -71,7 +72,7 @@ class PublicWelcomeScreen extends StatelessWidget {
                       Text(
                         'সুকুন লাইফ · আপনার যত্নের পথে সহযাত্রী',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: SukunColors.muted),
+                            ?.copyWith(color: context.tones.muted),
                       ),
                     ],
                   ),
@@ -136,9 +137,9 @@ class _WelcomeHero extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.tones.card,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: SukunColors.border),
+            border: Border.all(color: context.tones.hairline),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -156,7 +157,7 @@ class _WelcomeHero extends StatelessWidget {
                 child: Text(
                   'আপনার শান্ত, গুছানো দিনের সঙ্গী',
                   style: TextStyle(
-                    color: SukunColors.deepTide,
+                    color: context.tones.strong,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -168,7 +169,7 @@ class _WelcomeHero extends StatelessWidget {
         Text(
           'যত্ন, চর্চা ও প্রশান্তির পথে সুকুন লাইফ',
           style: theme.textTheme.headlineLarge?.copyWith(
-            color: SukunColors.nightNavy,
+            color: context.tones.ink,
             fontSize: small ? 32 : 48,
             fontWeight: FontWeight.w700,
             height: 1.25,
@@ -178,7 +179,7 @@ class _WelcomeHero extends StatelessWidget {
         Text(
           'কুরআন, দোয়া, রুকইয়াহ অডিও ও নিজের দৈনন্দিন আমল এক জায়গায়।',
           style: theme.textTheme.bodyLarge?.copyWith(
-            color: SukunColors.muted,
+            color: context.tones.muted,
             height: 1.7,
           ),
         ),
@@ -195,7 +196,9 @@ class _WelcomeHero extends StatelessWidget {
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => context.go('/login'),
-                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: context.tones.card,
+                ),
                 icon: const Icon(Icons.login_rounded),
                 label: const Text('লগইন'),
               ),
@@ -213,7 +216,9 @@ class _WelcomeHero extends StatelessWidget {
               ),
               OutlinedButton.icon(
                 onPressed: () => context.go('/login'),
-                style: OutlinedButton.styleFrom(backgroundColor: Colors.white),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: context.tones.card,
+                ),
                 icon: const Icon(Icons.login_rounded),
                 label: const Text('লগইন'),
               ),
@@ -225,7 +230,7 @@ class _WelcomeHero extends StatelessWidget {
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: SukunColors.mist,
+        color: context.tones.tint,
         borderRadius: BorderRadius.circular(small ? 28 : 36),
       ),
       child: Stack(
@@ -355,9 +360,9 @@ class _WelcomeBenefit extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.tones.card,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: SukunColors.border),
+        border: Border.all(color: context.tones.hairline),
       ),
       // Title-only card (owner request 2026-11-12); [description] is kept
       // for screen readers.
@@ -369,18 +374,18 @@ class _WelcomeBenefit extends StatelessWidget {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: SukunColors.mist,
+                color: context.tones.tint,
                 borderRadius: BorderRadius.circular(15),
               ),
               alignment: Alignment.center,
-              child: Icon(icon, color: SukunColors.deepTide, size: 24),
+              child: Icon(icon, color: context.tones.strong, size: 24),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 title,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: SukunColors.nightNavy,
+                  color: context.tones.ink,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -400,7 +405,7 @@ class _WelcomeAccess extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.all(24),
     decoration: BoxDecoration(
-      color: SukunColors.mist,
+      color: context.tones.tint,
       borderRadius: BorderRadius.circular(25),
     ),
     child: Wrap(
@@ -415,12 +420,12 @@ class _WelcomeAccess extends StatelessWidget {
             Text(
               'আপনার পছন্দের জায়গা থেকে শুরু করুন',
               style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(color: SukunColors.nightNavy),
+                  ?.copyWith(color: context.tones.ink),
             ),
             const SizedBox(height: 5),
-            const Text(
+            Text(
               'ব্রাউজারে ব্যবহার করুন। Android অ্যাপের ইনস্টল ও আপডেট Google Play Store-এর মাধ্যমেই হবে।',
-              style: TextStyle(color: SukunColors.nightNavy),
+              style: TextStyle(color: context.tones.ink),
             ),
           ],
         ),

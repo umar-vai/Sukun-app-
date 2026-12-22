@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/domain/care_plan.dart';
@@ -263,7 +263,7 @@ class _PlanActionCard extends StatelessWidget {
                     Text(
                       '${_frequencyInBangla(action.frequency)} · ${_timeLabel(action)}',
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: SukunColors.muted),
+                          ?.copyWith(color: context.tones.muted),
                     ),
                   ],
                 ),

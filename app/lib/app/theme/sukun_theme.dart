@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
 import 'package:sukun_life/app/theme/bengali_font_settings.dart';
@@ -193,13 +194,13 @@ abstract final class SukunTheme {
         backgroundColor: SukunColors.deepTide,
         foregroundColor: Colors.white,
         elevation: 3,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(SukunRadius.tile)),
         ),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: SukunColors.deepTide,
-        contentPadding: EdgeInsets.symmetric(horizontal: SukunSpace.lg),
+        contentPadding: const EdgeInsets.symmetric(horizontal: SukunSpace.lg),
         titleTextStyle: textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -288,6 +289,7 @@ abstract final class SukunTheme {
     final surfaceLow = palette.darkContainer;
     final outline = palette.darkOutline;
     const lightText = Color(0xFFF2F7FA);
+    final tones = SukunTones.forBrightness(Brightness.dark);
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -299,7 +301,10 @@ abstract final class SukunTheme {
         secondary: palette.darkAccent,
         surface: surface,
         onSurface: lightText,
+        onSurfaceVariant: tones.muted,
         surfaceContainerLow: surfaceLow,
+        error: tones.error,
+        onError: const Color(0xFF4A1410),
         outline: outline,
         // Without this, hairlines fall back to the near-white text colour.
         outlineVariant: outline,
@@ -345,6 +350,7 @@ abstract final class SukunTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: sukunPressableButton(
           OutlinedButton.styleFrom(
+            foregroundColor: palette.darkAccent,
             minimumSize: const Size(48, 52),
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             side: BorderSide(color: outline),
@@ -355,7 +361,10 @@ abstract final class SukunTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: sukunPressableButton(
-          TextButton.styleFrom(textStyle: textTheme.labelLarge),
+          TextButton.styleFrom(
+            foregroundColor: palette.darkAccent,
+            textStyle: textTheme.labelLarge,
+          ),
           radius: SukunRadius.control,
         ),
       ),

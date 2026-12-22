@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/features/home/presentation/public_welcome_screen.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+
+import '../../support/contrast.dart';
 
 void main() {
   for (final size in const [Size(360, 640), Size(1140, 900)]) {
@@ -52,7 +53,7 @@ void main() {
     });
   }
 
-  testWidgets('Guest light surfaces remain readable in dark mode', (
+  testWidgets('Guest welcome surfaces remain readable in dark mode', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 1000);
@@ -72,11 +73,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final sectionTitle = tester.widget<Text>(find.text('সুকুন লাইফে যা পাবেন'));
-    expect(sectionTitle.style?.color, SukunColors.nightNavy);
-
-    final whiteCardTitle = tester.widget<Text>(find.text('ইসলামিক পাঠ ও অডিও'));
-    expect(whiteCardTitle.style?.color, SukunColors.nightNavy);
+    expectReadable(tester, find.text('সুকুন লাইফে যা পাবেন'));
+    expectReadable(tester, find.text('ইসলামিক পাঠ ও অডিও'));
 
     expect(
       find.text(

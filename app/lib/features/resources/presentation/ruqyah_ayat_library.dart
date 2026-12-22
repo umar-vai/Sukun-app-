@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -365,7 +366,7 @@ class _RuqyahAyatLibraryState extends State<RuqyahAyatLibrary> {
                       Icon(
                         Icons.menu_book_outlined,
                         size: 52,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: context.accentText,
                       ),
                       const SizedBox(height: 12),
                       Text(

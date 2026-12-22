@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sukun_life/features/islamic_utilities/data/prayer_notification_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
@@ -148,7 +148,7 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
                                 Text(
                                   'এই ডিভাইসেই গোপনে সংরক্ষিত',
                                   style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: SukunColors.muted),
+                                      ?.copyWith(color: context.tones.muted),
                                 ),
                               ],
                             ),
@@ -270,16 +270,16 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
                   tone: SukunSurfaceTone.soft,
                   radius: 18,
                   showBorder: false,
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Icon(
                         Icons.info_outline_rounded,
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                       ),
-                      SizedBox(width: 10),
-                      Expanded(
+                      const SizedBox(width: 10),
+                      const Expanded(
                         child: Text(
                           'এই পছন্দ শুধু নামাজের সময়ের জন্য। এটি কখনো কেয়ার প্ল্যান বা নির্ধারিত রিমাইন্ডার বদলায় না।',
                         ),

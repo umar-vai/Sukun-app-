@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -193,7 +193,9 @@ class _PersonalActionDetailScreenState
               const SizedBox(height: 6),
               Text(
                 reminder,
-                style: textTheme.bodyLarge?.copyWith(color: SukunColors.muted),
+                style: textTheme.bodyLarge?.copyWith(
+                  color: context.tones.muted,
+                ),
               ),
             ],
             if (data.todayOutcome case final outcome?) ...[

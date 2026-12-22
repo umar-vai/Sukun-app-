@@ -5,6 +5,7 @@ import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
@@ -407,7 +408,7 @@ class _CreatePrescriptionScreenState
                       Icon(
                         Icons.verified_user_outlined,
                         size: 18,
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                       ),
                       const SizedBox(width: SukunSpace.sm),
                       Expanded(
@@ -415,7 +416,7 @@ class _CreatePrescriptionScreenState
                           'মূল লেখা হুবহু রাখুন। AI শুধু যাচাইযোগ্য খসড়া বানায়; ডোজ, '
                           'কতবার, নির্দিষ্ট সময় বা শরয়ি বিধান নিজে থেকে বসায় না।',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: SukunColors.muted),
+                              ?.copyWith(color: context.tones.muted),
                         ),
                       ),
                     ],
@@ -708,7 +709,7 @@ class _DocumentPicker extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.description_outlined, color: SukunColors.deepTide),
+            Icon(Icons.description_outlined, color: context.tones.strong),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -743,7 +744,7 @@ class _DocumentPicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: BoxDecoration(
-        color: SukunColors.mist,
+        color: context.tones.tint,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: SukunColors.sukunBlue.withValues(alpha: .25)),
       ),
@@ -752,7 +753,7 @@ class _DocumentPicker extends StatelessWidget {
           Icon(
             Icons.document_scanner_outlined,
             size: 42,
-            color: SukunColors.deepTide,
+            color: context.tones.strong,
           ),
           const SizedBox(height: 12),
           Text(

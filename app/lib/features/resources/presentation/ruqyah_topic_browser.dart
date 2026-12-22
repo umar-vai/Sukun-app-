@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -241,7 +242,7 @@ class RuqyahTopicBrowser extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(_iconForTopic(topic.slug), color: scheme.primary),
+                Icon(_iconForTopic(topic.slug), color: context.accentText),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(

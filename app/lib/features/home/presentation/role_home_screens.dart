@@ -3,6 +3,7 @@ import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -411,14 +412,17 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final (foreground, background) = switch (stat.tone) {
-      SukunStatusTone.success => (SukunColors.success, SukunColors.successSoft),
-      SukunStatusTone.warning => (
-        const Color(0xFF8A5A00),
-        SukunColors.warningSoft,
+      SukunStatusTone.success => (
+        context.tones.success,
+        context.tones.successSoft,
       ),
-      SukunStatusTone.danger => (SukunColors.error, SukunColors.errorSoft),
+      SukunStatusTone.warning => (
+        context.tones.warning,
+        context.tones.warningSoft,
+      ),
+      SukunStatusTone.danger => (context.tones.error, context.tones.errorSoft),
       SukunStatusTone.neutral => (
-        SukunColors.navySoft,
+        context.tones.neutral,
         theme.colorScheme.surfaceContainerLow,
       ),
       SukunStatusTone.brand => (
@@ -458,7 +462,7 @@ class _StatTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: SukunColors.muted,
+              color: context.tones.muted,
             ),
           ),
         ],
@@ -559,7 +563,7 @@ class _RecentPatientsState extends State<_RecentPatients> {
                 subtitle: Text(
                   patients[i].patientCode,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: SukunColors.muted,
+                    color: context.tones.muted,
                   ),
                 ),
                 trailing: SukunStatusPill(

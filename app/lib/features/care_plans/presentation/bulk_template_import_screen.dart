@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -469,7 +470,7 @@ class _BulkTemplateImportScreenState extends State<BulkTemplateImportScreen> {
                     '${toBanglaDigits('$reminderCount')}টি দৈনিক রিমাইন্ডার',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: blocked > 0 ? SukunColors.error : SukunColors.muted,
+            color: blocked > 0 ? context.tones.error : context.tones.muted,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -562,12 +563,10 @@ class _BulkTemplateImportScreenState extends State<BulkTemplateImportScreen> {
                                     '(${toBanglaDigits('${_templates.length}')})',
                                   ),
                                 ),
-                                ButtonSegment(
+                                const ButtonSegment(
                                   value: _BulkTab.resources,
-                                  icon: const Icon(
-                                    Icons.library_books_outlined,
-                                  ),
-                                  label: const Text('সব উপকরণ'),
+                                  icon: Icon(Icons.library_books_outlined),
+                                  label: Text('সব উপকরণ'),
                                 ),
                               ],
                               selected: {_tab},
@@ -1048,7 +1047,7 @@ class _GroupHeader extends StatelessWidget {
                   Text(
                     subtitle!,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: SukunColors.muted),
+                        ?.copyWith(color: context.tones.muted),
                   ),
               ],
             ),
@@ -1076,7 +1075,7 @@ class _AddNewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: SukunColors.paleBlue,
+    color: context.tones.tintPale,
     borderRadius: BorderRadius.circular(SukunRadius.tile),
     child: InkWell(
       onTap: onTap,
@@ -1109,7 +1108,7 @@ class _AddNewTile extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: SukunColors.deepTide,
+                  color: context.tones.strong,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -1198,7 +1197,7 @@ class _CustomItemSheetState extends State<_CustomItemSheet> {
                         '${widget.categoryTitle} · শুধু এই তালিকার জন্য, '
                         'টেমপ্লেটে সেভ হবে না',
                         style: theme.textTheme.bodySmall?.copyWith(
-                          color: SukunColors.muted,
+                          color: context.tones.muted,
                         ),
                       ),
                     ],
@@ -1330,7 +1329,7 @@ class _BulkRow extends StatelessWidget {
         border: Border.all(
           color: selected
               ? theme.colorScheme.primary.withValues(alpha: 0.55)
-              : SukunColors.border.withValues(alpha: 0.7),
+              : context.tones.hairline.withValues(alpha: 0.7),
         ),
       ),
       child: Column(
@@ -1365,7 +1364,7 @@ class _BulkRow extends StatelessWidget {
                                         vertical: 2,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: SukunColors.mist,
+                                        color: context.tones.tint,
                                         borderRadius: BorderRadius.circular(
                                           SukunRadius.chip,
                                         ),
@@ -1374,7 +1373,7 @@ class _BulkRow extends StatelessWidget {
                                         badge!,
                                         style: theme.textTheme.labelSmall
                                             ?.copyWith(
-                                              color: SukunColors.deepTide,
+                                              color: context.tones.strong,
                                               fontWeight: FontWeight.w700,
                                             ),
                                       ),
@@ -1392,7 +1391,7 @@ class _BulkRow extends StatelessWidget {
                             maxLines: selected ? 4 : 2,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: SukunColors.muted,
+                              color: context.tones.muted,
                             ),
                           ),
                         ],
@@ -1407,12 +1406,12 @@ class _BulkRow extends StatelessWidget {
                       onPressed: onEditTemplate,
                     ),
                   if (!selected && needsResource)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 10, left: 6),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10, left: 6),
                       child: Icon(
                         Icons.headphones_rounded,
                         size: 18,
-                        color: SukunColors.muted,
+                        color: context.tones.muted,
                       ),
                     ),
                 ],
@@ -1500,7 +1499,7 @@ class _BulkRow extends StatelessWidget {
                                 : 'যুক্ত কন্টেন্ট '
                                       '(${toBanglaDigits('${linkedResources.length}')})',
                             style: theme.textTheme.labelMedium?.copyWith(
-                              color: SukunColors.muted,
+                              color: context.tones.muted,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -1626,7 +1625,7 @@ class _QuickNumbers extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: SukunColors.muted),
+                ?.copyWith(color: context.tones.muted),
           ),
           const SizedBox(height: 4),
           Wrap(

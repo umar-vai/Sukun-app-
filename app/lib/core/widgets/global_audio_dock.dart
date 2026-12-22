@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/media/audio_playback_controller.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
@@ -459,7 +460,7 @@ class _AudioDockSpeedChip extends StatelessWidget {
           width: 48,
           child: Center(
             child: Material(
-              color: SukunColors.mist,
+              color: context.tones.tint,
               borderRadius: BorderRadius.circular(SukunRadius.chip),
               child: InkWell(
                 key: const Key('audio-dock-speed'),
@@ -475,7 +476,7 @@ class _AudioDockSpeedChip extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
-                      color: SukunColors.deepTide,
+                      color: context.tones.strong,
                     ),
                   ),
                 ),

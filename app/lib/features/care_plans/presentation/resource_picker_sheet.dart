@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
 import 'package:sukun_life/features/care_plans/domain/official_prescription_template_catalog.dart';
 import 'package:sukun_life/features/care_plans/domain/resource_picker_sections.dart';
@@ -122,11 +123,11 @@ class ResourcePickerField extends StatelessWidget {
           child: Ink(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: selected == null ? Colors.white : SukunColors.mist,
+              color: selected == null ? context.tones.card : context.tones.tint,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: selected == null
-                    ? SukunColors.border
+                    ? context.tones.hairline
                     : SukunColors.sukunBlue.withValues(alpha: .45),
               ),
             ),
@@ -136,14 +137,14 @@ class ResourcePickerField extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: SukunColors.mist,
+                    color: context.tones.tint,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Icon(
                     selected == null
                         ? Icons.link_off_rounded
                         : _iconForType(selected.type),
-                    color: SukunColors.deepTide,
+                    color: context.tones.strong,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -154,7 +155,7 @@ class ResourcePickerField extends StatelessWidget {
                       Text(
                         'সহায়ক উপকরণ (ঐচ্ছিক)',
                         style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: SukunColors.muted),
+                            ?.copyWith(color: context.tones.muted),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -162,7 +163,7 @@ class ResourcePickerField extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: SukunColors.nightNavy,
+                          color: context.tones.ink,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -172,7 +173,7 @@ class ResourcePickerField extends StatelessWidget {
                 const SizedBox(width: 8),
                 Icon(
                   Icons.keyboard_arrow_down_rounded,
-                  color: SukunColors.deepTide,
+                  color: context.tones.strong,
                 ),
               ],
             ),
@@ -317,7 +318,7 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
     return FractionallySizedBox(
       heightFactor: .92,
       child: Material(
-        color: const Color(0xFFF7FBFD),
+        color: context.tones.card,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -327,7 +328,7 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
               width: 42,
               height: 4,
               decoration: BoxDecoration(
-                color: SukunColors.border,
+                color: context.tones.hairline,
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
@@ -346,17 +347,17 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
                             Text(
                               'উপকরণ লাইব্রেরি',
                               style: TextStyle(
-                                color: SukunColors.deepTide,
+                                color: context.tones.strong,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: .8,
                                 fontSize: 12,
                               ),
                             ),
                             const SizedBox(height: 5),
-                            const Text(
+                            Text(
                               'উপকরণ বাছুন',
                               style: TextStyle(
-                                color: SukunColors.nightNavy,
+                                color: context.tones.ink,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 24,
                               ),
@@ -368,9 +369,9 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
                       IconButton(
                         tooltip: 'বন্ধ করুন',
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close_rounded,
-                          color: SukunColors.nightNavy,
+                          color: context.tones.ink,
                         ),
                       ),
                     ],
@@ -479,13 +480,13 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
   }
 
   Widget _multiSelectBar(BuildContext context) => Material(
-    color: Colors.white,
+    color: context.tones.card,
     child: SafeArea(
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         decoration: BoxDecoration(
-          border: Border(top: BorderSide(color: SukunColors.border)),
+          border: Border(top: BorderSide(color: context.tones.hairline)),
         ),
         child: Row(
           children: [
@@ -495,8 +496,8 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
                     ? 'কিছু বাছাই হয়নি'
                     : '${_bn(_picked.length)}টি বাছাই'
                           '${_room <= 0 ? ' · আর যোগ করা যাবে না' : ''}',
-                style: const TextStyle(
-                  color: SukunColors.nightNavy,
+                style: TextStyle(
+                  color: context.tones.ink,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -565,13 +566,13 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
     List<_PickerSection> sections,
     int columns,
   ) => [
-    const SliverPadding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 10),
+    SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
       sliver: SliverToBoxAdapter(
         child: Text(
           'বিষয় অনুযায়ী দেখুন',
           style: TextStyle(
-            color: SukunColors.nightNavy,
+            color: context.tones.ink,
             fontWeight: FontWeight.w700,
             fontSize: 15,
           ),
@@ -630,11 +631,11 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
         .toList(growable: false);
     return [
       SliverPadding(
-        padding: EdgeInsets.fromLTRB(16, 14, 16, 0),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
         sliver: SliverToBoxAdapter(
           child: Card(
-            color: SukunColors.mist,
-            child: Padding(
+            color: context.tones.tint,
+            child: const Padding(
               padding: EdgeInsets.all(14),
               child: Text(
                 'সুকুন লাইফ অফিসিয়াল টেমপ্লেট · শুধুমাত্র Admin Draft। '
@@ -1159,7 +1160,7 @@ class _SectionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = picked > 0;
     return Material(
-      color: Colors.white,
+      color: context.tones.card,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -1169,7 +1170,7 @@ class _SectionTile extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: active ? SukunColors.sukunBlue : SukunColors.border,
+              color: active ? SukunColors.sukunBlue : context.tones.hairline,
               width: active ? 1.5 : 1,
             ),
           ),
@@ -1183,10 +1184,10 @@ class _SectionTile extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: SukunColors.mist,
+                        color: context.tones.tint,
                         borderRadius: BorderRadius.circular(15),
                       ),
-                      child: Icon(section.icon, color: SukunColors.deepTide),
+                      child: Icon(section.icon, color: context.tones.strong),
                     ),
                     const SizedBox(height: 8),
                     Flexible(
@@ -1196,7 +1197,7 @@ class _SectionTile extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: SukunColors.nightNavy,
+                          color: context.tones.ink,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1205,7 +1206,7 @@ class _SectionTile extends StatelessWidget {
                     Text(
                       '${_bn(section.count)}টি',
                       style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: SukunColors.muted),
+                          ?.copyWith(color: context.tones.muted),
                     ),
                   ],
                 ),
@@ -1263,19 +1264,16 @@ class _OpenSectionBar extends StatelessWidget {
           key: const Key('resource-section-back'),
           tooltip: 'সব বিভাগ',
           onPressed: onBack,
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: SukunColors.nightNavy,
-          ),
+          icon: Icon(Icons.arrow_back_rounded, color: context.tones.ink),
         ),
         Container(
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: SukunColors.mist,
+            color: context.tones.tint,
             borderRadius: BorderRadius.circular(11),
           ),
-          child: Icon(section.icon, color: SukunColors.deepTide, size: 19),
+          child: Icon(section.icon, color: context.tones.strong, size: 19),
         ),
         const SizedBox(width: 10),
         Expanded(
@@ -1284,14 +1282,14 @@ class _OpenSectionBar extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: SukunColors.nightNavy,
+              color: context.tones.ink,
               fontWeight: FontWeight.w700,
             ),
           ),
         ),
         Text(
           '${_bn(section.count)}টি',
-          style: const TextStyle(color: SukunColors.muted),
+          style: TextStyle(color: context.tones.muted),
         ),
       ],
     ),
@@ -1335,7 +1333,7 @@ class _ItemTile extends StatelessWidget {
       selected: highlighted,
       enabled: enabled,
       child: Material(
-        color: highlighted ? SukunColors.mist : Colors.white,
+        color: highlighted ? context.tones.tint : context.tones.card,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           onTap: enabled ? onTap : null,
@@ -1345,7 +1343,9 @@ class _ItemTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: highlighted ? SukunColors.sukunBlue : SukunColors.border,
+                color: highlighted
+                    ? SukunColors.sukunBlue
+                    : context.tones.hairline,
                 width: highlighted ? 1.5 : 1,
               ),
             ),
@@ -1359,16 +1359,18 @@ class _ItemTile extends StatelessWidget {
                       width: 38,
                       height: 38,
                       decoration: BoxDecoration(
-                        color: highlighted ? Colors.white : SukunColors.mist,
+                        color: highlighted
+                            ? context.tones.card
+                            : context.tones.tint,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(icon, color: SukunColors.deepTide, size: 20),
+                      child: Icon(icon, color: context.tones.strong, size: 20),
                     ),
                     const Spacer(),
                     if (locked)
-                      const Icon(
+                      Icon(
                         Icons.lock_outline_rounded,
-                        color: SukunColors.muted,
+                        color: context.tones.muted,
                         size: 20,
                       )
                     else if (state == _TileState.linked)
@@ -1384,7 +1386,7 @@ class _ItemTile extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.titleSmall?.copyWith(
-                      color: SukunColors.nightNavy,
+                      color: context.tones.ink,
                       fontWeight: FontWeight.w700,
                       height: 1.3,
                     ),
@@ -1401,7 +1403,7 @@ class _ItemTile extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: SukunColors.muted,
+                    color: context.tones.muted,
                     height: 1.25,
                   ),
                 ),
@@ -1426,10 +1428,10 @@ class _CheckMark extends StatelessWidget {
     width: 24,
     height: 24,
     decoration: BoxDecoration(
-      color: checked ? SukunColors.sukunBlue : Colors.white,
+      color: checked ? SukunColors.sukunBlue : context.tones.card,
       shape: BoxShape.circle,
       border: Border.all(
-        color: checked ? SukunColors.sukunBlue : SukunColors.border,
+        color: checked ? SukunColors.sukunBlue : context.tones.hairline,
         width: 1.5,
       ),
     ),
@@ -1447,10 +1449,10 @@ class _LinkedMark extends StatelessWidget {
     width: 24,
     height: 24,
     decoration: BoxDecoration(
-      color: SukunColors.softBlue,
+      color: context.tones.tintSoft,
       shape: BoxShape.circle,
     ),
-    child: Icon(Icons.link_rounded, size: 15, color: SukunColors.deepTide),
+    child: Icon(Icons.link_rounded, size: 15, color: context.tones.strong),
   );
 }
 
@@ -1469,7 +1471,7 @@ class _CategoryHeader extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: SukunColors.nightNavy,
+              color: context.tones.ink,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1477,7 +1479,7 @@ class _CategoryHeader extends StatelessWidget {
         Text(
           '$countটি উপকরণ',
           style: Theme.of(context).textTheme.bodySmall
-              ?.copyWith(color: SukunColors.muted),
+              ?.copyWith(color: context.tones.muted),
         ),
       ],
     ),
@@ -1528,7 +1530,7 @@ class _PickerCard extends StatelessWidget {
     return Opacity(
       opacity: 1,
       child: Material(
-        color: selected ? SukunColors.mist : Colors.white,
+        color: selected ? context.tones.tint : context.tones.card,
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           onTap: onTap,
@@ -1538,7 +1540,9 @@ class _PickerCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: selected ? SukunColors.sukunBlue : SukunColors.border,
+                color: selected
+                    ? SukunColors.sukunBlue
+                    : context.tones.hairline,
                 width: selected ? 1.5 : 1,
               ),
             ),
@@ -1549,10 +1553,10 @@ class _PickerCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: SukunColors.mist,
+                    color: context.tones.tint,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(icon, color: SukunColors.deepTide),
+                  child: Icon(icon, color: context.tones.strong),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1564,7 +1568,7 @@ class _PickerCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: SukunColors.nightNavy,
+                          color: context.tones.ink,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1575,7 +1579,7 @@ class _PickerCard extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: SukunColors.muted),
+                              ?.copyWith(color: context.tones.muted),
                         ),
                       ],
                     ],
@@ -1629,11 +1633,7 @@ class _EmptyResources extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 20),
     child: Column(
       children: [
-        const Icon(
-          Icons.search_off_rounded,
-          size: 42,
-          color: SukunColors.muted,
-        ),
+        Icon(Icons.search_off_rounded, size: 42, color: context.tones.muted),
         const SizedBox(height: 12),
         Text(
           'কোনো উপকরণ পাওয়া যায়নি',

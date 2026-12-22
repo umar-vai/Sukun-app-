@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
@@ -207,12 +207,12 @@ class _CareTemplatesAdminScreenState
                     ),
                     children: [
                       if (!catalog.editable)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: SukunSpace.md),
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: SukunSpace.md),
                           child: SukunSurface(
                             tone: SukunSurfaceTone.warning,
-                            padding: const EdgeInsets.all(SukunSpace.md),
-                            child: const Text(
+                            padding: EdgeInsets.all(SukunSpace.md),
+                            child: Text(
                               'অফলাইন কপি দেখানো হচ্ছে। এডিট করতে ইন্টারনেট লাগবে।',
                             ),
                           ),
@@ -370,7 +370,7 @@ class _CountBadge extends StatelessWidget {
               toBanglaDigits('$value'),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: SukunColors.deepTide,
+                color: context.tones.strong,
               ),
             ),
             const SizedBox(width: 10),

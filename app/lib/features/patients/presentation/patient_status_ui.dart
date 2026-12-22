@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patients/domain/patient.dart';
 
@@ -35,14 +35,14 @@ class PatientInitialAvatar extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: SukunColors.mist,
+      color: context.tones.tint,
       borderRadius: BorderRadius.circular(size * 0.32),
     ),
     child: ExcludeSemantics(
       child: Text(
         nameInitial(name),
         style: Theme.of(context).textTheme.titleMedium?.copyWith(
-          color: SukunColors.deepTide,
+          color: context.tones.strong,
           fontWeight: FontWeight.w700,
           fontSize: size * 0.4,
         ),

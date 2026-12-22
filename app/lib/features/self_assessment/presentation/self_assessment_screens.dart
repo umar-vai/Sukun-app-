@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -362,7 +363,7 @@ class _SelfAssessmentTestScreenState
                     : Icons.check_circle_outline_rounded,
                 color: result.flaggedDimensions.contains(dimension.key)
                     ? scheme.error
-                    : scheme.primary,
+                    : context.accentText,
               ),
               title: Text(dimension.labelBn),
               trailing: Text(
@@ -475,14 +476,13 @@ class _DisclaimerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return SukunSurface(
       tone: SukunSurfaceTone.soft,
       padding: const EdgeInsets.all(14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: scheme.primary, size: 20),
+          Icon(Icons.info_outline_rounded, color: context.accentText, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -537,7 +537,7 @@ class _NavCard extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, color: scheme.primary),
+                Icon(icon, color: context.accentText),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

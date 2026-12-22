@@ -3,6 +3,7 @@ import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patient_care/presentation/patient_scaffold.dart';
@@ -127,7 +128,7 @@ class _RangeToggle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(5),
     decoration: BoxDecoration(
-      color: SukunColors.softBlue,
+      color: context.tones.tintSoft,
       borderRadius: BorderRadius.circular(18),
     ),
     child: Row(
@@ -144,7 +145,9 @@ class _RangeToggle extends StatelessWidget {
                   curve: Curves.ease,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
-                    color: value == days ? Colors.white : Colors.transparent,
+                    color: value == days
+                        ? context.tones.raised
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: value == days
                         ? [
@@ -162,8 +165,8 @@ class _RangeToggle extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: value == days
-                          ? SukunColors.deepTide
-                          : SukunColors.muted,
+                          ? context.tones.strong
+                          : context.tones.muted,
                     ),
                   ),
                 ),

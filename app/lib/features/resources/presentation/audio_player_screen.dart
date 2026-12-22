@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/media/audio_playback_controller.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -443,7 +444,7 @@ class _PlayerBodyState extends ConsumerState<_PlayerBody> {
                       '${speed}x',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                       ),
                     ),
                   ],
@@ -459,7 +460,7 @@ class _PlayerBodyState extends ConsumerState<_PlayerBody> {
           icon: Icon(
             Icons.bedtime_outlined,
             color: controller.sleepDeadline == null
-                ? SukunColors.muted
+                ? context.tones.muted
                 : SukunColors.sukunBlue,
           ),
           onSelected: controller.setSleepTimer,
@@ -485,7 +486,7 @@ class _PlayerBodyState extends ConsumerState<_PlayerBody> {
                   _runPlaybackAction(context, controller.toggleRepeatOne),
               icon: Icon(
                 Icons.repeat_one_rounded,
-                color: repeating ? SukunColors.sukunBlue : SukunColors.muted,
+                color: repeating ? SukunColors.sukunBlue : context.tones.muted,
               ),
             );
           },
@@ -579,7 +580,7 @@ class AudioPlaybackPlatformBadge extends StatelessWidget {
   const AudioPlaybackPlatformBadge({super.key});
 
   @override
-  Widget build(BuildContext context) => SukunStatusPill(
+  Widget build(BuildContext context) => const SukunStatusPill(
     label: kIsWeb ? 'ব্রাউজারে অডিও' : 'পেছনেও চলবে',
     tone: SukunStatusTone.brand,
     icon: Icons.headphones_rounded,
@@ -608,7 +609,9 @@ Future<void> _runPlaybackAction(
   } on AudioPlaybackException {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('অডিও চালু করা যাচ্ছে না। আবার চেষ্টা করুন।')),
+      const SnackBar(
+        content: Text('অডিও চালু করা যাচ্ছে না। আবার চেষ্টা করুন।'),
+      ),
     );
   } on Exception {
     if (!context.mounted) return;

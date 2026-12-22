@@ -7,6 +7,7 @@ import 'package:sukun_life/core/widgets/dua_hands_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/brand_logo.dart';
 import 'package:sukun_life/app/router/shared_user_navigation.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
@@ -1064,7 +1065,7 @@ class _UnifiedNextTasks extends StatelessWidget {
                       Text(
                         hasPlan ? 'আজকের পরিকল্পনা' : 'আজকের আমল',
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: SukunColors.muted,
+                          color: context.tones.muted,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1083,7 +1084,7 @@ class _UnifiedNextTasks extends StatelessWidget {
                           '${banglaDigits(day.tasks.length)}টির মধ্যে '
                           '${banglaDigits(day.completedCount)}টি সম্পন্ন',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: SukunColors.muted,
+                            color: context.tones.muted,
                           ),
                         ),
                       ],
@@ -1106,7 +1107,7 @@ class _UnifiedNextTasks extends StatelessWidget {
                     ? 'রুটিন থেকে পরবর্তী আমল দেখুন।'
                     : 'এই মুহূর্তে কোনো বাকি আমল নেই।',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: SukunColors.muted,
+                  color: context.tones.muted,
                 ),
               ),
             const SizedBox(height: 14),
@@ -1193,7 +1194,7 @@ class _NextActionRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: SukunColors.muted,
+                    color: context.tones.muted,
                   ),
                 ),
               ],
@@ -1241,7 +1242,7 @@ class _LaterActionRow extends StatelessWidget {
             height: 16,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: SukunColors.border, width: 2),
+              border: Border.all(color: context.tones.hairline, width: 2),
             ),
           ),
           const SizedBox(width: 12),
@@ -1257,7 +1258,7 @@ class _LaterActionRow extends StatelessWidget {
             Text(
               banglaClock(due),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: SukunColors.muted,
+                color: context.tones.muted,
               ),
             ),
         ],
@@ -1318,18 +1319,18 @@ class _TodayAllDone extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: SukunColors.successSoft,
+        color: context.tones.successSoft,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_rounded, color: SukunColors.success),
+          Icon(Icons.check_circle_rounded, color: context.tones.success),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'আজকের সব কাজ সম্পন্ন। আলহামদুলিল্লাহ!',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: SukunColors.success,
+                color: context.tones.success,
                 fontWeight: FontWeight.w600,
               ),
             ),

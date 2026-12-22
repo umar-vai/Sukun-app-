@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 
 const sukunPagePadding = EdgeInsets.symmetric(horizontal: 20);
@@ -35,7 +36,7 @@ Future<bool> showSukunDecisionDialog({
               Text(
                 message,
                 style: Theme.of(context).textTheme.bodyMedium
-                    ?.copyWith(color: SukunColors.muted),
+                    ?.copyWith(color: context.tones.muted),
               ),
               const SizedBox(height: 22),
               Row(
@@ -324,7 +325,7 @@ class SukunPageIntro extends StatelessWidget {
                 if (trailing != null) ...[
                   const SizedBox(width: 14),
                   IconTheme.merge(
-                    data: IconThemeData(color: SukunColors.deepTide),
+                    data: IconThemeData(color: context.tones.strong),
                     child: trailing!,
                   ),
                 ],
@@ -388,7 +389,7 @@ class SukunSectionHeader extends StatelessWidget {
               Text(
                 note!,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: SukunColors.muted),
+                    ?.copyWith(color: context.tones.muted),
               ),
             ],
           ],
@@ -468,13 +469,19 @@ class SukunStatusPill extends StatelessWidget {
         Theme.of(context).colorScheme.primaryContainer,
         Theme.of(context).colorScheme.onPrimaryContainer,
       ),
-      SukunStatusTone.success => (SukunColors.successSoft, SukunColors.success),
-      SukunStatusTone.warning => (
-        SukunColors.warningSoft,
-        const Color(0xFF7A5A10),
+      SukunStatusTone.success => (
+        context.tones.successSoft,
+        context.tones.success,
       ),
-      SukunStatusTone.danger => (SukunColors.errorSoft, SukunColors.error),
-      SukunStatusTone.neutral => (const Color(0xFFF0F4F6), SukunColors.muted),
+      SukunStatusTone.warning => (
+        context.tones.warningSoft,
+        context.tones.warning,
+      ),
+      SukunStatusTone.danger => (context.tones.errorSoft, context.tones.error),
+      SukunStatusTone.neutral => (
+        context.tones.neutralSoft,
+        context.tones.muted,
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
@@ -730,7 +737,7 @@ class SukunChoiceField<T> extends StatelessWidget {
                         Text(
                           label,
                           style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: SukunColors.muted),
+                              ?.copyWith(color: context.tones.muted),
                         ),
                         const SizedBox(height: 4),
                         Text(
@@ -752,7 +759,7 @@ class SukunChoiceField<T> extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: SukunColors.muted),
+                                ?.copyWith(color: context.tones.muted),
                           ),
                         ],
                       ],
@@ -761,7 +768,7 @@ class SukunChoiceField<T> extends StatelessWidget {
                   const SizedBox(width: 8),
                   Icon(
                     Icons.keyboard_arrow_down_rounded,
-                    color: SukunColors.deepTide,
+                    color: context.tones.strong,
                   ),
                 ],
               ),
@@ -834,7 +841,7 @@ class _SukunChoiceSheet<T> extends StatelessWidget {
                               Text(
                                 option.description!,
                                 style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: SukunColors.muted),
+                                    ?.copyWith(color: context.tones.muted),
                               ),
                             ],
                           ],
@@ -852,7 +859,7 @@ class _SukunChoiceSheet<T> extends StatelessWidget {
                           border: Border.all(
                             color: selected
                                 ? SukunColors.sukunBlue
-                                : SukunColors.border,
+                                : context.tones.hairline,
                             width: 2,
                           ),
                         ),
@@ -991,7 +998,7 @@ class _SukunNavItem extends StatelessWidget {
         : scheme.primaryContainer;
     final activeIcon = navyEmphasis ? Colors.white : scheme.onPrimaryContainer;
     final activeLabel = navyEmphasis
-        ? SukunColors.deepTide
+        ? context.tones.strong
         : scheme.onPrimaryContainer;
     return Semantics(
       selected: selected,

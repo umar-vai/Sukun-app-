@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
@@ -211,7 +212,7 @@ class DuaAzkarBrowseSection extends StatelessWidget {
           padding: const EdgeInsets.only(top: 8, bottom: 10),
           child: Row(
             children: [
-              Icon(_icon(group.slug), color: scheme.primary, size: 22),
+              Icon(_icon(group.slug), color: context.accentText, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -365,7 +366,7 @@ class DuaAzkarBrowseSection extends StatelessWidget {
                     color: scheme.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(13),
                   ),
-                  child: Icon(icon, color: scheme.primary),
+                  child: Icon(icon, color: context.accentText),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

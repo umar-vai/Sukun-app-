@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -603,7 +604,7 @@ class _ReviewSummary extends StatelessWidget {
           Text(
             '$readyCountটি প্রস্তুত · $reviewCountটি যাচাই দরকার',
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: SukunColors.muted),
+                ?.copyWith(color: context.tones.muted),
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -667,7 +668,7 @@ class _NoSuggestionsForFilter extends StatelessWidget {
       child: Text(
         'এই তালিকায় কোনো প্রস্তাব নেই।',
         style: Theme.of(context).textTheme.bodyMedium
-            ?.copyWith(color: SukunColors.muted),
+            ?.copyWith(color: context.tones.muted),
       ),
     ),
   );
@@ -695,7 +696,7 @@ class _ImportDock extends StatelessWidget {
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: SukunColors.border),
+          border: Border.all(color: context.tones.hairline),
         ),
         child: Row(
           children: [
@@ -717,7 +718,7 @@ class _ImportDock extends StatelessWidget {
                     Text(
                       'যোগ করা করণীয় খসড়া হিসেবেই থাকবে।',
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: SukunColors.muted),
+                          ?.copyWith(color: context.tones.muted),
                     ),
                   ],
                 ),
@@ -914,13 +915,13 @@ class _SafetyNotice extends StatelessWidget {
       tone: SukunSurfaceTone.warning,
       showBorder: false,
       radius: 18,
-      padding: EdgeInsets.all(18),
+      padding: const EdgeInsets.all(18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.verified_user_outlined, color: SukunColors.deepTide),
-          SizedBox(width: 12),
-          Expanded(
+          Icon(Icons.verified_user_outlined, color: context.tones.strong),
+          const SizedBox(width: 12),
+          const Expanded(
             child: Text(
               'এগুলো শুধু প্রস্তাব, চিকিৎসা বা শরয়ি সিদ্ধান্ত নয়। মূল প্রেসক্রিপশনের সাথে মিলিয়ে নিন। যোগ করার পরেও আপনি অনুমোদন ও চালু না করা পর্যন্ত রোগী কিছু দেখবেন না।',
             ),
@@ -984,18 +985,18 @@ class _SuggestedActionCard extends StatelessWidget {
                     ? 'তথ্য অসম্পূর্ণ'
                     : 'AI নিশ্চয়তা ${(draft.source.confidence * 100).round()}% · যাচাই হয়নি',
                 style: draft.hasIncompleteMetadata
-                    ? TextStyle(color: SukunColors.deepTide)
+                    ? TextStyle(color: context.tones.strong)
                     : null,
               ),
               if (!draft.canImport)
                 Text(
                   'কতদিন পরপর তা দরকার',
-                  style: TextStyle(color: SukunColors.deepTide),
+                  style: TextStyle(color: context.tones.strong),
                 )
               else if (draft.source.needsReview)
                 Text(
                   'যাচাই দরকার',
-                  style: TextStyle(color: SukunColors.deepTide),
+                  style: TextStyle(color: context.tones.strong),
                 ),
               if (draft.imported) const Text('যোগ হয়েছে'),
             ],
@@ -1008,7 +1009,7 @@ class _SuggestedActionCard extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: SukunColors.mist,
+                  color: context.tones.tint,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Text(
@@ -1022,7 +1023,7 @@ class _SuggestedActionCard extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 14),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: SukunColors.warningSoft,
+                  color: context.tones.warningSoft,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Column(
@@ -1275,7 +1276,7 @@ class _SuggestedActionCard extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 draft.resourceDiscovery.note!,
-                style: TextStyle(color: SukunColors.deepTide),
+                style: TextStyle(color: context.tones.strong),
               ),
             ],
             if (draft.resourceMatches.isNotEmpty) ...[
@@ -1352,12 +1353,12 @@ class _SuggestedActionCard extends StatelessWidget {
                     label: Text('${link.title} খুলুন'),
                   ),
                 ),
-              const Text(
+              Text(
                 'যাচাইকৃত এই সূরার রেফারেন্স পরিকল্পনা অনুমোদনের পর অ্যাডমিন ও '
                 'রোগীর জন্য কুরআন রিডার খুলবে। এটা কোনো CMS উপকরণ বা পূর্ণ '
                 'তিলাওয়াতের রেকর্ডিং নয়। প্রেসক্রিপশনে স্পষ্টভাবে শোনার কথা '
                 'থাকলে তবেই আলাদা করে প্রকাশিত অডিও বাছুন।',
-                style: TextStyle(fontSize: 12, color: SukunColors.muted),
+                style: TextStyle(fontSize: 12, color: context.tones.muted),
               ),
               const SizedBox(height: 10),
             ],
@@ -1439,7 +1440,7 @@ class _GenerationUnavailable extends StatelessWidget {
                 Icon(
                   Icons.edit_note_outlined,
                   size: 48,
-                  color: SukunColors.deepTide,
+                  color: context.tones.strong,
                 ),
                 const SizedBox(height: 16),
                 Text(

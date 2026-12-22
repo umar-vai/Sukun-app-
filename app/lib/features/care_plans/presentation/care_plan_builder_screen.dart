@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/features/care_plans/data/care_template_repository.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -487,7 +488,7 @@ class _PlanSummary extends StatelessWidget {
                       'সংস্করণ ${plan.version} · ${_formatDate(plan.startDate)} – '
                       '${plan.endDate == null ? 'শেষ তারিখ নির্ধারিত নয়' : _formatDate(plan.endDate!)}',
                       style: textTheme.bodySmall?.copyWith(
-                        color: SukunColors.muted,
+                        color: context.tones.muted,
                       ),
                     ),
                   ],
@@ -506,7 +507,7 @@ class _PlanSummary extends StatelessWidget {
             const SizedBox(height: SukunSpace.md),
             Text(
               'সব করণীয় যাচাই ও অনুমোদনের পর পরিকল্পনাটি চালু করা হলে রোগী দেখতে পাবেন।',
-              style: textTheme.bodySmall?.copyWith(color: SukunColors.muted),
+              style: textTheme.bodySmall?.copyWith(color: context.tones.muted),
             ),
           ],
         ],
@@ -591,7 +592,7 @@ class _PlanBottomBar extends StatelessWidget {
                   : '$unresolvedCountটি করণীয় যাচাই ও অনুমোদন বাকি।',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF7A5A10),
+                color: context.tones.warning,
                 fontWeight: FontWeight.w600,
               ),
             )

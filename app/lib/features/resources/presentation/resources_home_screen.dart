@@ -8,7 +8,7 @@ import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/resources/presentation/quran_continue_card.dart';
 import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -221,10 +221,10 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             sliver: SliverList.list(
               children: [
-                SukunPageIntro(
+                const SukunPageIntro(
                   title: 'ইসলামিক পাঠ ও অডিও',
                   subtitle: 'কুরআন, হাদিস, দোয়া ও রুকইয়াহ',
-                  trailing: const SukunIconBadge(
+                  trailing: SukunIconBadge(
                     icon: Icons.auto_stories_outlined,
                     size: 54,
                   ),
@@ -261,10 +261,12 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
                       children: [
                         Icon(
                           Icons.info_outline_rounded,
-                          color: SukunColors.deepTide,
+                          color: context.tones.strong,
                         ),
-                        SizedBox(width: 10),
-                        Expanded(child: Text('এখন কিছু দেখানো যাচ্ছে না।')),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text('এখন কিছু দেখানো যাচ্ছে না।'),
+                        ),
                       ],
                     ),
                   )
@@ -321,7 +323,7 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
       ],
     ),
     const SizedBox(height: SukunSpace.sectionLarge),
-    SukunSectionHeader(title: 'বিষয় অনুযায়ী দেখুন'),
+    const SukunSectionHeader(title: 'বিষয় অনুযায়ী দেখুন'),
     const SizedBox(height: 10),
     LayoutBuilder(
       builder: (context, constraints) {
@@ -407,7 +409,7 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
               ),
               const SizedBox(height: 10),
               if (matches.isEmpty)
-                AppEmptyState(
+                const AppEmptyState(
                   title: 'কোনো পাঠ পাওয়া যায়নি',
                   message: 'অন্য শব্দ বা বানানে আবার খুঁজুন।',
                 )
@@ -474,7 +476,7 @@ class _SectionCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: SukunColors.muted,
+                    color: context.tones.muted,
                   ),
                 ),
               ],
@@ -609,10 +611,7 @@ class ResourceCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+              Icon(Icons.chevron_right_rounded, color: context.accentText),
             ],
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
 import 'package:sukun_life/features/resources/domain/resource_search.dart';
 
@@ -73,7 +74,7 @@ class LiveSearchSuggestionList<T> extends StatelessWidget {
                                 ? Icons.folder_open_rounded
                                 : Icons.north_west_rounded),
                         size: 20,
-                        color: scheme.primary,
+                        color: context.accentText,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -85,7 +86,7 @@ class LiveSearchSuggestionList<T> extends StatelessWidget {
                           ),
                           highlight: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: scheme.primary,
+                            color: context.accentText,
                           ),
                         ),
                       ),
@@ -114,14 +115,14 @@ class LiveSearchSuggestionList<T> extends StatelessWidget {
                       Icon(
                         Icons.search_rounded,
                         size: 20,
-                        color: scheme.primary,
+                        color: context.accentText,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           '“$query” সম্পর্কিত সব $totalMatchesটি ফলাফল দেখুন',
                           style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.primary,
+                            color: context.accentText,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

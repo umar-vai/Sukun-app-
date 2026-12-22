@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -359,7 +360,6 @@ class _NavigationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return SukunPressable(
       pressedScale: SukunPressable.cardScale,
       builder: (context, onHighlightChanged) => Card(
@@ -372,7 +372,7 @@ class _NavigationCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
             child: Row(
               children: [
-                Icon(icon, color: scheme.primary, size: 28),
+                Icon(icon, color: context.accentText, size: 28),
                 const SizedBox(width: 15),
                 Expanded(
                   child: Column(

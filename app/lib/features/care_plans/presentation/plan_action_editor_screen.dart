@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -334,10 +334,10 @@ class _PlanActionEditorScreenState
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
                 radius: 15,
-                backgroundColor: SukunColors.mist,
+                backgroundColor: context.tones.tint,
                 child: Text(
                   '${index + 1}',
-                  style: TextStyle(color: SukunColors.deepTide),
+                  style: TextStyle(color: context.tones.strong),
                 ),
               ),
               title: Text(
@@ -514,7 +514,9 @@ class _PlanActionEditorScreenState
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('করণীয়টি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।')),
+        const SnackBar(
+          content: Text('করণীয়টি সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।'),
+        ),
       );
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -554,7 +556,7 @@ class _PlanActionEditorScreenState
             return const AppLoadingState(label: 'করণীয় আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return AppErrorState(
+            return const AppErrorState(
               message: 'করণীয়টি আনা যাচ্ছে না। আবার চেষ্টা করুন।',
             );
           }
@@ -943,13 +945,13 @@ class _EditorStepHeading extends StatelessWidget {
         height: 28,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: SukunColors.mist,
+          color: context.tones.tint,
           shape: BoxShape.circle,
         ),
         child: Text(
           number,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: SukunColors.deepTide,
+            color: context.tones.strong,
             fontWeight: FontWeight.w700,
           ),
         ),

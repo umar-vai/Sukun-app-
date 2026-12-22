@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/errors/friendly_failures.dart';
 import 'package:sukun_life/l10n/app_localizations.dart';
@@ -151,10 +152,10 @@ class AppErrorState extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SukunIconBadge(
+                SukunIconBadge(
                   icon: Icons.cloud_off_rounded,
-                  color: SukunColors.error,
-                  backgroundColor: SukunColors.errorSoft,
+                  color: context.tones.error,
+                  backgroundColor: context.tones.errorSoft,
                   size: 58,
                 ),
                 const SizedBox(height: 16),
@@ -172,7 +173,7 @@ class AppErrorState extends StatelessWidget {
                   showSafeMessage ? message : FriendlyFailures.generic(context),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: SukunColors.muted),
+                      ?.copyWith(color: context.tones.muted),
                 ),
                 if (onRetry != null) ...[
                   const SizedBox(height: 18),
@@ -242,7 +243,7 @@ class AppEmptyState extends StatelessWidget {
                   message,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: SukunColors.muted),
+                      ?.copyWith(color: context.tones.muted),
                 ),
               ],
             ),

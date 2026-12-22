@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
@@ -229,7 +229,7 @@ class _GhuslCalendarScreenState extends State<GhuslCalendarScreen> {
           child: Text(
             name,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: SukunColors.muted,
+              color: context.tones.muted,
             ),
           ),
         ),
@@ -266,7 +266,7 @@ class _GhuslCalendarScreenState extends State<GhuslCalendarScreen> {
             color: color,
             borderRadius: BorderRadius.circular(12),
             border: isToday && color == null
-                ? Border.all(color: SukunColors.deepTide, width: 1.5)
+                ? Border.all(color: context.tones.strong, width: 1.5)
                 : null,
           ),
           child: Text(
@@ -275,7 +275,7 @@ class _GhuslCalendarScreenState extends State<GhuslCalendarScreen> {
               color: color != null
                   ? Colors.white
                   : disabled
-                  ? SukunColors.muted.withValues(alpha: 0.45)
+                  ? context.tones.muted.withValues(alpha: 0.45)
                   : null,
               fontWeight: color != null || isToday
                   ? FontWeight.w700
@@ -312,7 +312,7 @@ class _KindTile extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(SukunRadius.tile),
         side: BorderSide(
-          color: selected ? color : SukunColors.border,
+          color: selected ? color : context.tones.hairline,
           width: selected ? 2 : 1,
         ),
       ),
