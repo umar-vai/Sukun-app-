@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "template_id": "a05",
+  "crm_revision": 2,
+  "updated_at": "2026-12-21T09:00:00+06:00",
+  "updated_by": {
+    "crm_staff_id": "CRM-S-17",
+    "display_name": "Raqi Example"
+  },
+  "category": "amal",
+  "action_type": "amal",
+  "title": "উদাহরণ আমল",
+  "instruction": "প্রতিদিন {বার} বার পড়বেন।",
+  "notification_title": null,
+  "parameters": [
+    { "name": "count", "placeholder": "{বার}", "type": "integer", "required": true }
+  ],
+  "resource_refs": [
+    { "kind": "content_slug", "ref": "srg2024-dua-009" },
+    { "kind": "quran_surah", "ref": "quran:112" }
+  ],
+  "requires_resource": false,
+  "sort_order": 50,
+  "active": true
+}

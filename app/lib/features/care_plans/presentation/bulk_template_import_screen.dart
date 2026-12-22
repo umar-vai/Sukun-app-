@@ -228,6 +228,7 @@ class _BulkTemplateImportScreenState extends State<BulkTemplateImportScreen> {
       _catalog = CareTemplateCatalog(
         templates: List.unmodifiable(list),
         editable: true,
+        managedByCrm: _catalog.managedByCrm,
       );
       // A ticked row restarts from the edited template.
       final key = 't:${saved.id}';

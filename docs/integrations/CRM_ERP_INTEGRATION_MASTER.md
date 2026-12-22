@@ -14,6 +14,16 @@ mastered in SukunLife and mirrored to the CRM; CRM finalised prescriptions flow
 in, app progress flows back. The two databases are never merged and the CRM
 never gets table access: only the signed API below.
 
+**Revised 2026-12-14 (owner):** after a one-time seed through `GET /templates`, the CRM becomes the
+master of amal templates. CRM changes go live in the app at once through `PUT /templates/{id}`, and
+the CRM may choose resource links from `GET /resources`. Raqis work only in the CRM; the app is for
+members and patients, with Super Admin kept for resources and announcements (the app's admin
+patient and plan tools stay in the code; using the CRM for them is an operating rule). Member who
+becomes a patient keeps a separate patient ID. Raqis enter exact reminder times. Referral rules
+come later. Details: `API_CONTRACT_V2_BOOKING_REFERRAL.md` sections 5 and 5A, and
+`CRM_BOOKING_REFERRAL_PLAN_2026_12.md`. The earlier sentence "official templates are mastered in
+SukunLife and mirrored to the CRM" is superseded from the cutover date.
+
 ## 2. Audit findings (Phase 0, from the real schema and code)
 
 | Area | Finding | Consequence |
@@ -109,3 +119,6 @@ the earlier migrations.
 | Flutter family UI (phase 3) | Running in a separate session on branch `claude/family-flutter-ui` (owner approved) | Review its draft PR |
 | Push "care plan updated" after an import | The existing send-notification path is called from the admin app | Decide whether the gateway may call it |
 | Live CRM verification | No CRM access | CRM team test run |
+| App to CRM appointment booking | Agreed in the December 2026 meeting; needs the CRM appointment API | See `CRM_BOOKING_REFERRAL_PLAN_2026_12.md` and `API_CONTRACT_V2_BOOKING_REFERRAL.md` |
+| Referral program | Business rules not decided | Decisions D6 and D7 in the plan |
+| CRM as template master | Owner decided 2026-12-14 (section 1 revision). Not built: `PUT /templates/{id}`, `GET /resources`, read-only template editor, revision check in prescription import | Cutover date (D11) |

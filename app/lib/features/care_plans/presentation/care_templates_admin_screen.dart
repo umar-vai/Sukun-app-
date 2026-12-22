@@ -11,6 +11,10 @@ import 'package:sukun_life/features/care_plans/domain/content_resource_option.da
 import 'package:sukun_life/features/care_plans/domain/official_prescription_template_catalog.dart';
 import 'package:sukun_life/features/care_plans/presentation/care_template_editor_screen.dart';
 
+/// Shown when the CRM is the template master (read-only editor).
+const careTemplatesManagedByCrmMessage =
+    'টেমপ্লেট এখন CRM থেকে পরিচালিত হয়। পরিবর্তন CRM-এ করুন।';
+
 /// The permanent home of the Sukun Life official templates (owner request
 /// 2026-11-12). A Super Admin edits, adds and removes templates here; every
 /// import uses the saved version. Removing hides a template (audited,
@@ -68,6 +72,7 @@ class _CareTemplatesAdminScreenState
       _catalog = CareTemplateCatalog(
         templates: List.unmodifiable(list),
         editable: catalog.editable,
+        managedByCrm: catalog.managedByCrm,
       );
     });
   }
@@ -77,6 +82,10 @@ class _CareTemplatesAdminScreenState
     String? category,
   }) async {
     final catalog = _catalog;
+    if (catalog != null && catalog.managedByCrm) {
+      _toast(careTemplatesManagedByCrmMessage);
+      return;
+    }
     if (catalog == null || !catalog.editable) {
       _toast('এখন টেমপ্লেট এডিট করা যাচ্ছে না। সংযোগ দেখে আবার চেষ্টা করুন।');
       return;
@@ -207,13 +216,15 @@ class _CareTemplatesAdminScreenState
                     ),
                     children: [
                       if (!catalog.editable)
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: SukunSpace.md),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: SukunSpace.md),
                           child: SukunSurface(
                             tone: SukunSurfaceTone.warning,
-                            padding: EdgeInsets.all(SukunSpace.md),
+                            padding: const EdgeInsets.all(SukunSpace.md),
                             child: Text(
-                              'অফলাইন কপি দেখানো হচ্ছে। এডিট করতে ইন্টারনেট লাগবে।',
+                              catalog.managedByCrm
+                                  ? careTemplatesManagedByCrmMessage
+                                  : 'অফলাইন কপি দেখানো হচ্ছে। এডিট করতে ইন্টারনেট লাগবে।',
                             ),
                           ),
                         ),

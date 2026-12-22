@@ -4,7 +4,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// The template list for the bulk picker and whether it can be edited.
 final class CareTemplateCatalog {
-  const CareTemplateCatalog({required this.templates, required this.editable});
+  const CareTemplateCatalog({
+    required this.templates,
+    required this.editable,
+    this.managedByCrm = false,
+  });
 
   /// The built-in copy, used offline or before the table is reachable.
   static const builtIn = CareTemplateCatalog(
@@ -15,8 +19,13 @@ final class CareTemplateCatalog {
   /// Includes inactive ones; the picker hides those.
   final List<OfficialPrescriptionTemplate> templates;
 
-  /// True only when the list came from the database.
+  /// True only when the list came from the database and the app is still
+  /// the template master.
   final bool editable;
+
+  /// True after the cutover: raqis edit templates in the CRM and the app
+  /// shows them read-only (owner decision 2026-12-14).
+  final bool managedByCrm;
 }
 
 abstract interface class CareTemplateRepository {
@@ -46,12 +55,26 @@ final class SupabaseCareTemplateRepository implements CareTemplateRepository {
         for (final row in rows) OfficialPrescriptionTemplate.fromJson(row),
       ];
       if (templates.isEmpty) return CareTemplateCatalog.builtIn;
+      final managedByCrm = await _managedByCrm();
       return CareTemplateCatalog(
         templates: List.unmodifiable(templates),
-        editable: true,
+        editable: !managedByCrm,
+        managedByCrm: managedByCrm,
       );
     } catch (_) {
       return CareTemplateCatalog.builtIn;
+    }
+  }
+
+  /// The server also refuses writes while the CRM is master; this only keeps
+  /// the editor from offering a save that would fail. A database without the
+  /// function (older deployment) means the app is still master.
+  Future<bool> _managedByCrm() async {
+    try {
+      final value = await _client.rpc('care_templates_managed_by_crm');
+      return value == true;
+    } catch (_) {
+      return false;
     }
   }
 

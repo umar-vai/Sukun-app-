@@ -1,0 +1,48 @@
+name: CRM Progress Outbox Dispatch
+
+# Sends queued patient progress events from Production to the CRM webhook
+# (crm-integration /outbox/dispatch). Off until the owner turns it on with the
+# repository variable SUKUN_CRM_OUTBOX_READY = true, after the CRM webhook URL
+# and keys are set on the Production function.
+
+on:
+  schedule:
+    # GitHub-hosted: approximate five-minute cadence, not an exact-time SLA.
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sukun-crm-outbox-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: >-
+      github.repository == 'umar-vai/Sukun-app-' &&
+      vars.SUKUN_CRM_OUTBOX_READY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      DISPATCH_SECRET: ${{ secrets.CRM_DISPATCH_SECRET_PROD }}
+      DISPATCH_URL: https://vydfafumxptanpkmtrpr.supabase.co/functions/v1/crm-integration/outbox/dispatch
+    steps:
+      - name: Refuse execution without the dispatch secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "${#DISPATCH_SECRET}" -ge 32
+      - name: Deliver queued progress events (counts only, no patient data)
+        shell: bash
+        run: |
+          set -euo pipefail
+          response="$(mktemp)"
+          trap 'rm -f "$response"' EXIT
+          status="$(curl --silent --show-error --retry 2 --max-time 60 \
+            -H "Authorization: Bearer $DISPATCH_SECRET" \
+            -X POST "$DISPATCH_URL" -o "$response" -w '%{http_code}')"
+          test "$status" = 200
+          jq -e '(.delivered|type=="number") and (.failed|type=="number")' "$response" >/dev/null
+          jq '{delivered,failed}' "$response"

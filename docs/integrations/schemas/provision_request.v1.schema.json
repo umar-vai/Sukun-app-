@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sukunlife.app/schemas/integrations/provision_request.v1.json",
+  "title": "POST /patients/provision request (v1, live)",
+  "description": "Creates the app patient and login if crm_patient_id is not mapped yet, maps the ids, and issues a temporary password. Safe to repeat. Matching is by crm_patient_id only, never by name or phone. phone is required when a new login is created (no existing crm_family_id). Accepted phone spellings: 01XXXXXXXXX, 8801XXXXXXXXX, +8801XXXXXXXXX, with spaces or dashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["request_id", "crm_patient_id", "full_name"],
+  "properties": {
+    "request_id": { "type": "string", "format": "uuid", "description": "Your idempotency id for this provisioning. Reuse it when retrying the same call." },
+    "crm_patient_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "full_name": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "phone": { "type": ["string", "null"], "pattern": "^[+0-9\\s()-]{10,20}$" },
+    "crm_customer_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "crm_family_id": { "type": "string", "minLength": 1, "maxLength": 128, "description": "If this family already exists in the app, the new profile joins it and gets no login of its own." },
+    "relationship_label": { "type": "string", "minLength": 1, "maxLength": 60 }
+  }
+}

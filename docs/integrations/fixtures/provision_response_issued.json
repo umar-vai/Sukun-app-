@@ -1,0 +1,11 @@
+{
+  "patient_id": "5b2e8c1d-4f3a-4b6c-9d7e-1a2b3c4d5e6f",
+  "created": true,
+  "patient_code": "SL-2026-7KQ2PX",
+  "credentials": {
+    "status": "issued",
+    "login_id": "SL-2026-7KQ2PX",
+    "temporary_password": "EXAMPLE-not-real-1",
+    "must_change_password": true
+  }
+}

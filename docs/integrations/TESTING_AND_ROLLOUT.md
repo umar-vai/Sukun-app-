@@ -61,6 +61,46 @@ staging schema was confirmed unchanged (47 migrations, no `care_templates`, no `
 - Production must be checked the same way before applying: the 5 drifted migrations suggest
   environments differ, 
 
+## Staging deployment (2026-12-15)
+
+- The staging project `qacklgqvxvjjzsimjoip` was paused; it was restored through the Management API.
+- A rolled-back dry run of the 26 repository migrations staging lacked (`20261015133300` to
+  `20261120130000`, matched by name because staging recorded its own versions) passed: 51 templates,
+  `integration_inbox` present inside the transaction, nothing kept afterwards. They were then applied
+  one per transaction and recorded in `supabase_migrations.schema_migrations` with the repository
+  versions. Staging now matches what Production has for the CRM integration. The three later
+  migrations (`20261122090000`, `20261123090000`, `20261123120000`) are not applied, as on Production.
+- Integration actor: auth user `crm-integration-actor@staging.sukunlife.invalid`
+  (`818da192-3de3-41b0-b0e1-53db5affb750`), role `raqi`, no password, cannot sign in. Set as
+  `CRM_INTEGRATION_ACTOR_USER_ID`.
+- `crm-integration` deployed (version 1) as one bundled file (esbuild of the four modules, the
+  import map replaced by `npm:@supabase/supabase-js@2.117.2`), `verify_jwt` off as in `config.toml`.
+  Without keys it answers `503 server_not_configured`, as designed.
+- `CRM_INTEGRATION_KEYS` (key id `crm-stg-1`) and `CRM_DISPATCH_SECRET` are entered by the owner in
+  the Supabase secret form so the values never pass through an AI session. Progress webhook secrets
+  wait for the CRM URL.
+- 2026-12-15, after the owner set both secrets in the dashboard: a correctly signed GET to the function
+  root passed signature and actor checks (`404 not_found`, the root has no route); a wrong signature got
+  `401 unauthorized`; `integration_export_template_catalog` returns 51 of 51 templates. Not exercised
+  yet: the sub-routes over HTTP (this session's network cannot reach the staging host, and the invoke
+  tool calls only the function root), patient provisioning with a real Auth user, and
+  `/outbox/dispatch`. The CRM developer's first Postman run covers the sub-routes.
+
+## Staging: CRM template master (2026-12-15)
+
+- `20261215090000_crm_template_master` applied on staging after a rolled-back dry run (51 templates,
+  flag `app`), recorded in `supabase_migrations.schema_migrations`.
+- Staging flag set to `templates_master = crm` so the CRM developer can test
+  `PUT /templates/{id}` and `GET /resources`. Production stays `app` until the owner's cutover.
+- `crm-integration` redeployed as version 5 (bundle incl. `templates.ts`), `verify_jwt` set back to
+  false; an unsigned call answers `401 unauthorized`.
+- Rolled-back SQL smoke on staging with the integration actor: a new `crm-smoke-1` template was
+  `applied`, the same `crm_revision` again was `stale`, `integration_export_resources` listed 292
+  rows (114 surahs, the fixture slug `srg2024-dua-009` present). Nothing was kept.
+- Not exercised over HTTP from this session (network), same as above: the CRM developer's Postman run
+  covers the two routes.
+- Rollback on any environment: `update private.integration_flags set value = 'app' where key = 'templates_master';`
+
 ## Production apply file
 
 `docs/integrations/production_apply.sql` (built by `scripts/integrations/build_apply.sh`) applies the five

@@ -13,6 +13,19 @@ Treat this project as the current production backend for the standalone Sukun Li
 
 ## Current deployed production state
 
+### 2026-12-15: CRM template master and CRM go live (prepared, NOT applied)
+
+- Migration `supabase/migrations/20261215090000_crm_template_master.sql`, live on staging
+  only. Production scripts: `docs/integrations/production_template_master_dryrun.sql` (rolled
+  back) and `docs/integrations/production_template_master_apply.sql` (one transaction,
+  pre-flight and post-checks, refuses a second run), built by
+  `scripts/integrations/build_template_master_apply.sh`. Leaves `templates_master = app`, so the
+  deployed app and template editor behave as before.
+- Service account SQL: `docs/integrations/production_crm_actor.sql`. Progress dispatch:
+  `.github/workflows/crm-outbox-dispatch.yml`, off until `SUKUN_CRM_OUTBOX_READY = true`.
+- Steps and rollback: `docs/integrations/PRODUCTION_CRM_GO_LIVE_CHECKLIST.md`. Production keys
+  were generated and given to the owner outside Git.
+
 ### 2026-11-23: library links on care templates (NOT yet applied)
 
 - Owner request: add as many related library items as fit to every care
