@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -293,7 +294,7 @@ class _AdminSelfAssessmentEditScreenState
     SelfAssessmentTest test,
     SelfAssessmentQuestion? question,
   ) async {
-    final draft = await showDialog<_QuestionDraft>(
+    final draft = await showSukunDialog<_QuestionDraft>(
       context: context,
       builder: (_) => _QuestionDialog(
         test: test,
@@ -319,7 +320,7 @@ class _AdminSelfAssessmentEditScreenState
     SelfAssessmentTest test,
     SelfAssessmentBand? band,
   ) async {
-    final draft = await showDialog<_BandDraft>(
+    final draft = await showSukunDialog<_BandDraft>(
       context: context,
       builder: (_) => _BandDialog(band: band),
     );
@@ -900,7 +901,7 @@ class _BandDialogState extends State<_BandDialog> {
 }
 
 Future<bool> _confirm(BuildContext context, String message) async =>
-    await showDialog<bool>(
+    await showSukunDialog<bool>(
       context: context,
       builder: (dialog) => AlertDialog(
         content: Text(message),

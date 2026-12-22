@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patient_care/presentation/patient_scaffold.dart';
@@ -125,40 +128,46 @@ class _RangeToggle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(5),
     decoration: BoxDecoration(
-      color: SukunColors.softBlue,
+      color: context.tones.tintSoft,
       borderRadius: BorderRadius.circular(18),
     ),
     child: Row(
       children: [
         for (final days in const [7, 30])
           Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => onChanged(days),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: value == days ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: value == days
-                      ? [
-                          BoxShadow(
-                            color: SukunColors.nightNavy.withValues(
-                              alpha: 0.07,
-                            ),
-                            blurRadius: 12,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Text(
-                  '$days দিন',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            child: SukunPressable(
+              builder: (context, onHighlightChanged) => InkWell(
+                onHighlightChanged: onHighlightChanged,
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => onChanged(days),
+                child: AnimatedContainer(
+                  duration: SukunMotion.fast,
+                  curve: Curves.ease,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
                     color: value == days
-                        ? SukunColors.deepTide
-                        : SukunColors.muted,
+                        ? context.tones.raised
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: value == days
+                        ? [
+                            BoxShadow(
+                              color: SukunColors.nightNavy.withValues(
+                                alpha: 0.07,
+                              ),
+                              blurRadius: 12,
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Text(
+                    '$days দিন',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: value == days
+                          ? context.tones.strong
+                          : context.tones.muted,
+                    ),
                   ),
                 ),
               ),

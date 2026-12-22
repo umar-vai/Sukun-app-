@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -128,6 +130,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
 
   Future<void> _snooze(PatientTask task) async {
     final minutes = await showModalBottomSheet<int>(
+      sheetAnimationStyle: SukunMotion.sheet,
       context: context,
       useSafeArea: true,
       builder: (context) => Padding(
@@ -182,7 +185,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
   }
 
   Future<void> _skip(PatientTask task) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSukunDialog<bool>(
       context: context,
       builder: (context) => Dialog(
         child: Padding(
@@ -191,10 +194,10 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SukunIconBadge(
+              SukunIconBadge(
                 icon: Icons.skip_next_rounded,
-                color: SukunColors.error,
-                backgroundColor: SukunColors.errorSoft,
+                color: context.tones.error,
+                backgroundColor: context.tones.errorSoft,
               ),
               const SizedBox(height: 16),
               Text(
@@ -494,11 +497,11 @@ class _TaskCard extends StatelessWidget {
                     ? Icons.notifications_active_outlined
                     : Icons.circle_outlined,
                 color: task.status == PatientTaskStatus.completed
-                    ? SukunColors.success
-                    : SukunColors.deepTide,
+                    ? context.tones.success
+                    : context.tones.strong,
                 backgroundColor: task.status == PatientTaskStatus.completed
-                    ? SukunColors.successSoft
-                    : Colors.white,
+                    ? context.tones.successSoft
+                    : context.tones.card,
               ),
               const SizedBox(width: 12),
               Expanded(

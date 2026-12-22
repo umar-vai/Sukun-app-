@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/content_admin/data/content_admin_providers.dart';
@@ -915,12 +915,12 @@ class _ResourceTypeCard extends StatelessWidget {
               Text(
                 _kindCardDescription(kind),
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: SukunColors.muted),
+                    ?.copyWith(color: context.tones.muted),
               ),
             ],
           ),
         ),
-        Icon(Icons.chevron_right_rounded, color: SukunColors.deepTide),
+        Icon(Icons.chevron_right_rounded, color: context.tones.strong),
       ],
     ),
   );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/features/media_library/presentation/audio_library_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -124,7 +125,7 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
             appBar: AppBar(title: const Text('পাঠ')),
-            body: AppLoadingState(label: 'পাঠ আনা হচ্ছে…'),
+            body: const AppLoadingState(label: 'পাঠ আনা হচ্ছে…'),
           );
         }
         if (snapshot.hasError) {
@@ -140,7 +141,7 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
         if (resource == null) {
           return Scaffold(
             appBar: AppBar(title: const Text('পাঠ')),
-            body: AppEmptyState(
+            body: const AppEmptyState(
               title: 'পাঠটি পাওয়া যায়নি',
               message:
                   'এই পাঠটি এখনো প্রকাশিত হয়নি অথবা আপনার জন্য দেওয়া হয়নি।',
@@ -338,7 +339,7 @@ class _Section extends StatelessWidget {
               Text(
                 label.toUpperCase(),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: context.accentText,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1,
                 ),

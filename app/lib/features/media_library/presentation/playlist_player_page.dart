@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:sukun_life/core/media/audio_playback_controller.dart';
@@ -34,6 +35,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
 
   Future<void> _showRules(AudioPlaybackController controller) async {
     await showModalBottomSheet<void>(
+      sheetAnimationStyle: SukunMotion.sheet,
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -247,6 +249,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
                               builder: (context, snapshot) {
                                 final speed = snapshot.data ?? 1.0;
                                 return PopupMenuButton<double>(
+                                  popUpAnimationStyle: SukunMotion.menu,
                                   key: const ValueKey('playlist-speed'),
                                   tooltip: 'শোনার গতি',
                                   onSelected: (v) =>
@@ -277,6 +280,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
                               },
                             ),
                             PopupMenuButton<int>(
+                              popUpAnimationStyle: SukunMotion.menu,
                               key: const ValueKey('playlist-timer'),
                               tooltip: 'স্লিপ টাইমার',
                               icon: Icon(

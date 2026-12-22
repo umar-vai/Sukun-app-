@@ -2,12 +2,13 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
@@ -83,13 +84,13 @@ class _AdminAnnouncementsScreenState
             SukunSurface(
               tone: SukunSurfaceTone.soft,
               showBorder: false,
-              padding: EdgeInsets.all(14),
+              padding: const EdgeInsets.all(14),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.info_outline_rounded, color: SukunColors.deepTide),
-                  SizedBox(width: 10),
-                  Expanded(
+                  Icon(Icons.info_outline_rounded, color: context.tones.strong),
+                  const SizedBox(width: 10),
+                  const Expanded(
                     child: Text(
                       'এখানে প্রকাশিত নোটিশ সব Guest, Member ও Patient দেখতে পাবেন। '
                       'এ পর্যায়ে ফোনে দূরবর্তী Push Delivery সক্রিয় নয়। '
@@ -312,7 +313,7 @@ class _AdminAnnouncementEditorScreenState
       countdownEndsAt: draft.countdownEndsAt,
       linkUrl: draft.linkUrl,
     );
-    showDialog<void>(
+    showSukunDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
         clipBehavior: Clip.antiAlias,
@@ -554,7 +555,7 @@ class _AdminAnnouncementEditorScreenState
                   padding: const EdgeInsets.only(bottom: 10),
                   child: Text(
                     _error!,
-                    style: const TextStyle(color: SukunColors.error),
+                    style: TextStyle(color: context.tones.error),
                   ),
                 ),
               if (_busy)

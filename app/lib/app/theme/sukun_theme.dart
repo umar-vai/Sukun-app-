@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
 import 'package:sukun_life/app/theme/bengali_font_settings.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
@@ -8,6 +11,23 @@ import 'package:sukun_life/app/theme/sukun_palette_theme.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 
 abstract final class SukunTheme {
+  /// Installed apps keep their platform's own transition and back gesture.
+  /// The website uses one short transition on every device.
+  static final PageTransitionsTheme _pageTransitions = kIsWeb
+      ? PageTransitionsTheme(
+          builders: {
+            for (final platform in TargetPlatform.values)
+              platform: const SukunPageTransitionsBuilder(),
+          },
+        )
+      : const PageTransitionsTheme();
+
+  /// Hovering past an icon should not flash its label. Flutter shows the next
+  /// tooltip at once while one is already open.
+  static const TooltipThemeData _tooltips = TooltipThemeData(
+    waitDuration: Duration(milliseconds: 400),
+  );
+
   static ThemeData light({
     BengaliFontChoice bengaliFont = BengaliFontChoice.liAdorNoirrit,
     double bengaliScale = 1.0,
@@ -47,6 +67,8 @@ abstract final class SukunTheme {
 
     final normalTheme = base.copyWith(
       textTheme: textTheme,
+      pageTransitionsTheme: _pageTransitions,
+      tooltipTheme: _tooltips,
       appBarTheme: AppBarTheme(
         backgroundColor: SukunColors.canvas,
         foregroundColor: SukunColors.nightNavy,
@@ -72,39 +94,39 @@ abstract final class SukunTheme {
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          // Deep Tide keeps white button text at WCAG AA contrast.
-          backgroundColor: SukunColors.deepTide,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(48, 52),
-          elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(SukunRadius.control),
+        style: sukunPressableButton(
+          FilledButton.styleFrom(
+            // Deep Tide keeps white button text at WCAG AA contrast.
+            backgroundColor: SukunColors.deepTide,
+            foregroundColor: Colors.white,
+            minimumSize: const Size(48, 52),
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            textStyle: textTheme.labelLarge,
           ),
-          textStyle: textTheme.labelLarge,
+          radius: SukunRadius.control,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: SukunColors.deepTide,
-          backgroundColor: Colors.white,
-          minimumSize: const Size(48, 52),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          side: BorderSide(color: SukunColors.border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(SukunRadius.control),
+        style: sukunPressableButton(
+          OutlinedButton.styleFrom(
+            foregroundColor: SukunColors.deepTide,
+            backgroundColor: Colors.white,
+            minimumSize: const Size(48, 52),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            side: BorderSide(color: SukunColors.border),
+            textStyle: textTheme.labelLarge,
           ),
-          textStyle: textTheme.labelLarge,
+          radius: SukunRadius.control,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: SukunColors.deepTide,
-          textStyle: textTheme.labelLarge,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+        style: sukunPressableButton(
+          TextButton.styleFrom(
+            foregroundColor: SukunColors.deepTide,
+            textStyle: textTheme.labelLarge,
           ),
+          radius: SukunRadius.control,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -172,13 +194,13 @@ abstract final class SukunTheme {
         backgroundColor: SukunColors.deepTide,
         foregroundColor: Colors.white,
         elevation: 3,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(SukunRadius.tile)),
         ),
       ),
       listTileTheme: ListTileThemeData(
         iconColor: SukunColors.deepTide,
-        contentPadding: EdgeInsets.symmetric(horizontal: SukunSpace.lg),
+        contentPadding: const EdgeInsets.symmetric(horizontal: SukunSpace.lg),
         titleTextStyle: textTheme.titleSmall?.copyWith(
           fontWeight: FontWeight.w600,
         ),
@@ -267,6 +289,7 @@ abstract final class SukunTheme {
     final surfaceLow = palette.darkContainer;
     final outline = palette.darkOutline;
     const lightText = Color(0xFFF2F7FA);
+    final tones = SukunTones.forBrightness(Brightness.dark);
     final base = ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -278,8 +301,13 @@ abstract final class SukunTheme {
         secondary: palette.darkAccent,
         surface: surface,
         onSurface: lightText,
+        onSurfaceVariant: tones.muted,
         surfaceContainerLow: surfaceLow,
+        error: tones.error,
+        onError: const Color(0xFF4A1410),
         outline: outline,
+        // Without this, hairlines fall back to the near-white text colour.
+        outlineVariant: outline,
       ),
       scaffoldBackgroundColor: background,
     );
@@ -294,6 +322,8 @@ abstract final class SukunTheme {
         );
     final normalTheme = base.copyWith(
       textTheme: textTheme,
+      pageTransitionsTheme: _pageTransitions,
+      tooltipTheme: _tooltips,
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: lightText,
@@ -306,8 +336,55 @@ abstract final class SukunTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
-      dialogTheme: DialogThemeData(backgroundColor: surface),
-      bottomSheetTheme: BottomSheetThemeData(backgroundColor: surface),
+      filledButtonTheme: FilledButtonThemeData(
+        style: sukunPressableButton(
+          FilledButton.styleFrom(
+            minimumSize: const Size(48, 52),
+            elevation: 0,
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            textStyle: textTheme.labelLarge,
+          ),
+          radius: SukunRadius.control,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: sukunPressableButton(
+          OutlinedButton.styleFrom(
+            foregroundColor: palette.darkAccent,
+            minimumSize: const Size(48, 52),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+            side: BorderSide(color: outline),
+            textStyle: textTheme.labelLarge,
+          ),
+          radius: SukunRadius.control,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: sukunPressableButton(
+          TextButton.styleFrom(
+            foregroundColor: palette.darkAccent,
+            textStyle: textTheme.labelLarge,
+          ),
+          radius: SukunRadius.control,
+        ),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(SukunRadius.hero)),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        modalBackgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(SukunRadius.sheet),
+          ),
+        ),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceLow,

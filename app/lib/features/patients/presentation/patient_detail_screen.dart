@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/home/presentation/staff_access.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/features/care_plans/data/care_template_repository.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -450,7 +453,7 @@ class _DetailTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: SukunColors.mist,
+        color: context.tones.tint,
         borderRadius: BorderRadius.circular(SukunRadius.control + 2),
       ),
       child: Row(
@@ -460,42 +463,49 @@ class _DetailTabs extends StatelessWidget {
               child: Semantics(
                 selected: tab == selected,
                 button: true,
-                child: InkWell(
-                  key: Key('patient-detail-tab-${tab.name}'),
-                  borderRadius: BorderRadius.circular(SukunRadius.control - 2),
-                  onTap: () => onSelected(tab),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    constraints: const BoxConstraints(minHeight: 42),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: tab == selected ? Colors.white : null,
-                      borderRadius: BorderRadius.circular(
-                        SukunRadius.control - 2,
-                      ),
-                      boxShadow: tab == selected
-                          ? [
-                              BoxShadow(
-                                color: SukunColors.nightNavy.withValues(
-                                  alpha: 0.10,
-                                ),
-                                blurRadius: 3,
-                                offset: const Offset(0, 1),
-                              ),
-                            ]
-                          : null,
+                child: SukunPressable(
+                  builder: (context, onHighlightChanged) => InkWell(
+                    onHighlightChanged: onHighlightChanged,
+                    key: Key('patient-detail-tab-${tab.name}'),
+                    borderRadius: BorderRadius.circular(
+                      SukunRadius.control - 2,
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        labels[tab]!,
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: tab == selected
-                              ? SukunColors.nightNavy
-                              : SukunColors.muted,
-                          fontWeight: FontWeight.w600,
+                    onTap: () => onSelected(tab),
+                    child: AnimatedContainer(
+                      duration: SukunMotion.fast,
+                      curve: Curves.ease,
+                      constraints: const BoxConstraints(minHeight: 42),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: tab == selected ? context.tones.raised : null,
+                        borderRadius: BorderRadius.circular(
+                          SukunRadius.control - 2,
+                        ),
+                        boxShadow: tab == selected
+                            ? [
+                                BoxShadow(
+                                  color: SukunColors.nightNavy.withValues(
+                                    alpha: 0.10,
+                                  ),
+                                  blurRadius: 3,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          labels[tab]!,
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: tab == selected
+                                    ? context.tones.ink
+                                    : context.tones.muted,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                     ),
@@ -649,7 +659,7 @@ class _PatientHeader extends StatelessWidget {
               Text(
                 patient.patientCode,
                 style: textTheme.bodyMedium?.copyWith(
-                  color: SukunColors.deepTide,
+                  color: context.tones.strong,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -666,16 +676,16 @@ class _PatientHeader extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.phone_outlined,
                         size: 16,
-                        color: SukunColors.muted,
+                        color: context.tones.muted,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         patient.phone ?? 'ফোন নম্বর নেই',
                         style: textTheme.bodySmall?.copyWith(
-                          color: SukunColors.muted,
+                          color: context.tones.muted,
                         ),
                       ),
                     ],
@@ -754,7 +764,7 @@ class _PatientProgressCardState extends ConsumerState<_PatientProgressCard> {
                         value: progress.completionRate,
                         strokeWidth: 7,
                         strokeCap: StrokeCap.round,
-                        backgroundColor: SukunColors.mist,
+                        backgroundColor: context.tones.tint,
                       ),
                     ),
                     Text(
@@ -781,7 +791,7 @@ class _PatientProgressCardState extends ConsumerState<_PatientProgressCard> {
                     Text(
                       '${banglaDigits(percentage)}% সম্পন্ন',
                       style: textTheme.bodySmall?.copyWith(
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -789,7 +799,7 @@ class _PatientProgressCardState extends ConsumerState<_PatientProgressCard> {
                     Text(
                       '${banglaDigits(progress.completed)}টি সম্পন্ন · ${banglaDigits(progress.skipped)}টি বাদ · ${banglaDigits(progress.remaining)}টি বাকি',
                       style: textTheme.bodySmall?.copyWith(
-                        color: SukunColors.muted,
+                        color: context.tones.muted,
                       ),
                     ),
                   ],
@@ -851,7 +861,7 @@ class _PrescriptionCard extends StatelessWidget {
           Text(
             'সংরক্ষিত ${_formatDate(prescription.createdAt)}',
             style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: SukunColors.muted),
+                ?.copyWith(color: context.tones.muted),
           ),
           const SizedBox(height: SukunSpace.md),
           OutlinedButton.icon(
@@ -884,8 +894,8 @@ class _CarePlanCard extends StatelessWidget {
                 ? Icons.assignment_turned_in_outlined
                 : Icons.assignment_outlined,
             backgroundColor: plan.status == CarePlanStatus.active
-                ? SukunColors.successSoft
-                : SukunColors.softBlue,
+                ? context.tones.successSoft
+                : context.tones.tintSoft,
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -897,7 +907,7 @@ class _CarePlanCard extends StatelessWidget {
                 Text(
                   'সংস্করণ ${plan.version} · শুরু ${_formatDate(plan.startDate)}',
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: SukunColors.muted),
+                      ?.copyWith(color: context.tones.muted),
                 ),
               ],
             ),

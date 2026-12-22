@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
@@ -231,7 +231,7 @@ class _CareTemplateEditorScreenState extends State<CareTemplateEditorScreen> {
       padding: const EdgeInsets.only(top: SukunSpace.lg, bottom: 6),
       child: Text(
         text,
-        style: theme.textTheme.labelLarge?.copyWith(color: SukunColors.muted),
+        style: theme.textTheme.labelLarge?.copyWith(color: context.tones.muted),
       ),
     );
     return Scaffold(

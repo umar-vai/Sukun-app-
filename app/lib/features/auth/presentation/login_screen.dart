@@ -7,6 +7,7 @@ import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:sukun_life/core/widgets/brand_logo.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/features/auth/domain/auth_inputs.dart';
 import 'package:sukun_life/features/auth/presentation/google_oauth_button.dart';
 import 'package:sukun_life/core/errors/friendly_failures.dart';
@@ -127,7 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     key: const Key('login-brand-hero'),
                     padding: const EdgeInsets.symmetric(vertical: 28),
                     decoration: BoxDecoration(
-                      color: SukunColors.mist,
+                      color: context.tones.tint,
                       borderRadius: BorderRadius.circular(32),
                     ),
                     child: Center(
@@ -172,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           Text(
                             copy?.signInIdentifierHelp ?? 'রোগী নম্বর, ফোন নম্বর বা অ্যাডমিনের ইমেইল দিন।',
                             style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(color: SukunColors.muted),
+                                ?.copyWith(color: context.tones.muted),
                           ),
                           const SizedBox(height: 20),
                           TextFormField(
@@ -301,7 +302,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Icon(
                         Icons.shield_outlined,
                         size: 17,
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                       ),
                       const SizedBox(width: 7),
                       Flexible(

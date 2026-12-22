@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/resources/domain/resource_search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/content_admin/data/content_admin_providers.dart';
@@ -78,6 +79,7 @@ class _AdminContentListScreenState
     var kind = _selectedKind;
     if (kind == AdminResourceKind.bookPdf) {
       kind = await showModalBottomSheet<AdminResourceKind>(
+        sheetAnimationStyle: SukunMotion.sheet,
         context: context,
         showDragHandle: true,
         builder: (sheet) => SafeArea(
@@ -427,7 +429,7 @@ class _KindCard extends StatelessWidget {
               Text(
                 count == null ? ' ' : '$countটি',
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: SukunColors.muted),
+                    ?.copyWith(color: context.tones.muted),
               ),
             ],
           ),
@@ -492,6 +494,7 @@ class _ContentCard extends StatelessWidget {
             )
           else
             PopupMenuButton<_ItemAction>(
+              popUpAnimationStyle: SukunMotion.menu,
               key: ValueKey('content-actions-${item.id}'),
               enabled: onAction != null,
               tooltip: 'আরও',

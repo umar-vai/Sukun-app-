@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Public Quran reader source, shared by routine and future admin selectors.
@@ -20,6 +21,7 @@ Future<CanonicalQuranAyahChoice?> showCanonicalQuranAyahPicker({
   required BuildContext context,
   Set<String> excludedReferences = const {},
 }) => showModalBottomSheet<CanonicalQuranAyahChoice>(
+  sheetAnimationStyle: SukunMotion.sheet,
   context: context,
   isScrollControlled: true,
   useSafeArea: true,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/personal_routines/domain/routine_calendar.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
@@ -149,9 +150,10 @@ class TodayRoutinePanel extends StatelessWidget {
               final ring = SizedBox.square(
                 dimension: 104,
                 child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: summary.fraction),
-                  duration: const Duration(milliseconds: 650),
-                  curve: Curves.easeOutCubic,
+                  // Only a real change moves the ring, not every visit.
+                  tween: Tween(end: summary.fraction),
+                  duration: const Duration(milliseconds: 280),
+                  curve: SukunMotion.easeOut,
                   builder: (context, animated, _) => Semantics(
                     label: 'আজকের রুটিন $percentage শতাংশ সম্পন্ন',
                     child: Stack(
@@ -322,12 +324,32 @@ class _TodayActionTile extends StatelessWidget {
             key: Key('today-toggle-${action['id']}'),
             tooltip: done ? 'সম্পন্ন চিহ্ন সরান' : 'আজ সম্পন্ন হয়েছে',
             onPressed: busy ? null : onToggleDone,
-            icon: Icon(
-              done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-              color: done
-                  ? Theme.of(context).routineAccent
-                  : Theme.of(context).routineStrong,
-              size: 30,
+            icon: AnimatedSwitcher(
+              duration: SukunMotion.fast,
+              reverseDuration: Duration.zero,
+              switchInCurve: SukunMotion.easeOut,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SukunMotion.reduced(context)
+                    ? child
+                    : ScaleTransition(
+                        scale: Tween<double>(
+                          begin: 0.9,
+                          end: 1,
+                        ).animate(animation),
+                        child: child,
+                      ),
+              ),
+              child: Icon(
+                done
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked,
+                key: ValueKey(done),
+                color: done
+                    ? Theme.of(context).routineAccent
+                    : Theme.of(context).routineStrong,
+                size: 30,
+              ),
             ),
           ),
           const SizedBox(width: 6),

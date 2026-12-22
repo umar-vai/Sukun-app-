@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/core/notifications/power_settings_gateway.dart';
 
@@ -15,6 +16,7 @@ bool get _isAndroidDevice =>
 Future<void> showReliableDeliveryGuide(BuildContext context) async {
   if (!_isAndroidDevice) return;
   await showModalBottomSheet<void>(
+    sheetAnimationStyle: SukunMotion.sheet,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

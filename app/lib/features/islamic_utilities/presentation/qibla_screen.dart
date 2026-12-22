@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
@@ -46,7 +47,7 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
             return const AppLoadingState(label: 'কিবলার দিক নির্ণয় হচ্ছে');
           }
           if (snapshot.hasError) {
-            return AppErrorState(
+            return const AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
             );
           }
@@ -161,9 +162,9 @@ class _QiblaView extends StatelessWidget {
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        CustomPaint(
-                          size: const Size.square(274),
-                          painter: const _CompassDialPainter(),
+                        const CustomPaint(
+                          size: Size.square(274),
+                          painter: _CompassDialPainter(),
                         ),
                         Transform.rotate(
                           angle: relative * math.pi / 180,
@@ -223,16 +224,16 @@ class _QiblaView extends StatelessWidget {
           tone: SukunSurfaceTone.soft,
           showBorder: false,
           radius: 18,
-          padding: EdgeInsets.all(17),
+          padding: const EdgeInsets.all(17),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Icon(
                 Icons.tips_and_updates_outlined,
-                color: SukunColors.deepTide,
+                color: context.tones.strong,
               ),
-              SizedBox(width: 10),
-              Expanded(
+              const SizedBox(width: 10),
+              const Expanded(
                 child: Text(
                   'ফোন সমতলে ধরুন এবং ধাতব বা চুম্বকীয় জিনিস থেকে দূরে রাখুন। কম্পাস সেন্সর না থাকলেও হিসাব করা দিকটি দেখা যাবে।',
                 ),
@@ -257,7 +258,7 @@ class _CalibrationCard extends StatelessWidget {
         Icons.check_circle_outline,
         'কম্পাস প্রস্তুত',
         'নীল তীরটি সোজা সামনে না আসা পর্যন্ত ঘুরুন।',
-        SukunColors.success,
+        context.tones.success,
       ),
       CompassCalibrationState.needsCalibration => (
         Icons.screen_rotation_alt_outlined,
@@ -269,7 +270,7 @@ class _CalibrationCard extends StatelessWidget {
         Icons.explore_off_outlined,
         'কম্পাস সেন্সর নেই',
         'দেখানো দিকটি অন্য একটি বিশ্বস্ত কম্পাস (another trusted compass) দিয়ে মিলিয়ে নিন।',
-        SukunColors.error,
+        context.tones.error,
       ),
     };
     final tone = switch (reading.calibrationState) {

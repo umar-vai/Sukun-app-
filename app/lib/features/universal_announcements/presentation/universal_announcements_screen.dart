@@ -9,6 +9,7 @@ import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/features/universal_announcements/data/announcement_repository.dart';
 import 'package:sukun_life/features/universal_announcements/data/universal_notice_push.dart';
 import 'package:sukun_life/core/notifications/public_notice_tap_qa_diagnostics.dart';
@@ -152,27 +153,27 @@ class UniversalNoticePanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          color: SukunColors.mist,
+          color: context.tones.tint,
           padding: const EdgeInsets.fromLTRB(18, 10, 8, 10),
           child: Row(
             children: [
-              Icon(Icons.campaign_outlined, color: SukunColors.deepTide),
+              Icon(Icons.campaign_outlined, color: context.tones.strong),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   isPreview
                       ? 'প্রকাশের আগে নোটিশ দেখুন'
                       : 'সুকুন লাইফ • গুরুত্বপূর্ণ নোটিশ',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: SukunColors.nightNavy,
+                    color: context.tones.ink,
                   ),
                 ),
               ),
               IconButton(
                 tooltip: 'নোটিশ বন্ধ করুন',
                 onPressed: onClose,
-                icon: Icon(Icons.close_rounded, color: SukunColors.deepTide),
+                icon: Icon(Icons.close_rounded, color: context.tones.strong),
               ),
             ],
           ),
@@ -303,12 +304,12 @@ class _UniversalNoticeCountdownState extends State<UniversalNoticeCountdown> {
         key: const Key('universal-notice-countdown'),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: SukunColors.mist,
+          color: context.tones.tint,
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
           children: [
-            Icon(Icons.timer_outlined, color: SukunColors.deepTide),
+            Icon(Icons.timer_outlined, color: context.tones.strong),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -317,7 +318,7 @@ class _UniversalNoticeCountdownState extends State<UniversalNoticeCountdown> {
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontFeatures: const [FontFeature.tabularFigures()],
                   fontWeight: FontWeight.bold,
-                  color: SukunColors.nightNavy,
+                  color: context.tones.ink,
                 ),
               ),
             ),
@@ -527,7 +528,9 @@ class _NoticeList extends ConsumerWidget {
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodySmall
-                                          ?.copyWith(color: SukunColors.muted),
+                                          ?.copyWith(
+                                            color: context.tones.muted,
+                                          ),
                                     ),
                                   ],
                                 ),

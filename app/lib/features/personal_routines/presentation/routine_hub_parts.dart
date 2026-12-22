@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
@@ -94,42 +97,50 @@ class RoutineHubTabs extends StatelessWidget {
               child: Semantics(
                 selected: tab == selected,
                 button: true,
-                child: InkWell(
-                  key: Key('routine-hub-tab-${tab.name}'),
-                  borderRadius: BorderRadius.circular(SukunRadius.control - 2),
-                  onTap: () => onSelected(tab),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    constraints: const BoxConstraints(minHeight: 42),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: tab == selected
-                          ? (night ? const Color(0xFF3A5568) : Colors.white)
-                          : null,
-                      borderRadius: BorderRadius.circular(
-                        SukunRadius.control - 2,
-                      ),
-                      boxShadow: tab == selected
-                          ? [
-                              BoxShadow(
-                                color: SukunColors.nightNavy.withValues(
-                                  alpha: 0.10,
-                                ),
-                                blurRadius: 3,
-                                offset: const Offset(0, 1),
-                              ),
-                            ]
-                          : null,
+                child: SukunPressable(
+                  builder: (context, onHighlightChanged) => InkWell(
+                    onHighlightChanged: onHighlightChanged,
+                    key: Key('routine-hub-tab-${tab.name}'),
+                    borderRadius: BorderRadius.circular(
+                      SukunRadius.control - 2,
                     ),
-                    child: Text(
-                      routineHubTabLabel(tab),
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    onTap: () => onSelected(tab),
+                    child: AnimatedContainer(
+                      duration: SukunMotion.fast,
+                      curve: Curves.ease,
+                      constraints: const BoxConstraints(minHeight: 42),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: tab == selected
-                            ? (night ? scheme.onSurface : SukunColors.nightNavy)
-                            : (night
-                                  ? const Color(0xFFB4C7D4)
-                                  : SukunColors.muted),
-                        fontWeight: FontWeight.w600,
+                            ? (night ? const Color(0xFF3A5568) : Colors.white)
+                            : null,
+                        borderRadius: BorderRadius.circular(
+                          SukunRadius.control - 2,
+                        ),
+                        boxShadow: tab == selected
+                            ? [
+                                BoxShadow(
+                                  color: SukunColors.nightNavy.withValues(
+                                    alpha: 0.10,
+                                  ),
+                                  blurRadius: 3,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Text(
+                        routineHubTabLabel(tab),
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: tab == selected
+                              ? (night
+                                    ? scheme.onSurface
+                                    : SukunColors.nightNavy)
+                              : (night
+                                    ? const Color(0xFFB4C7D4)
+                                    : SukunColors.muted),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -254,6 +265,7 @@ class RoutineCard extends StatelessWidget {
                   ),
                 ),
                 PopupMenuButton<String>(
+                  popUpAnimationStyle: SukunMotion.menu,
                   key: Key('routine-menu-${routine['id']}'),
                   tooltip: 'রুটিনের আরও কাজ',
                   enabled: !busy,
@@ -276,7 +288,7 @@ class RoutineCard extends StatelessWidget {
             ),
           ),
           for (final action in actions) ...[
-            const Divider(height: 1, indent: 16, color: Color(0xFFEEF4F9)),
+            const Divider(height: 1, indent: 16),
             _RoutineActionRow(
               action: action,
               outcome: outcomes[action['id']],
@@ -354,7 +366,7 @@ class _RoutineActionRow extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: SukunColors.muted),
+                        ?.copyWith(color: context.tones.muted),
                   ),
                 ],
               ),
@@ -362,6 +374,7 @@ class _RoutineActionRow extends StatelessWidget {
             const SizedBox(width: 8),
             SukunStatusPill(label: outcomeLabel, tone: outcomeTone),
             PopupMenuButton<String>(
+              popUpAnimationStyle: SukunMotion.menu,
               key: Key('routine-action-menu-${action['id']}'),
               tooltip: 'করণীয়ের আরও কাজ',
               enabled: !busy,

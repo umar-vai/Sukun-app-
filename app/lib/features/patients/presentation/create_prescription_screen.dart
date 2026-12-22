@@ -1,8 +1,11 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
@@ -285,7 +288,7 @@ class _CreatePrescriptionScreenState
       if (actions.isNotEmpty) {
         // Stop the progress animation while awaiting Admin confirmation.
         setState(() => _submitting = false);
-        final open = await showDialog<bool>(
+        final open = await showSukunDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: const Text('আগের Draft-এ করণীয় রয়েছে'),
@@ -317,7 +320,7 @@ class _CreatePrescriptionScreenState
       }
       // A live spinner prevents dialog transitions from ever settling.
       setState(() => _submitting = false);
-      final approved = await showDialog<bool>(
+      final approved = await showSukunDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('খালি Draft আর্কাইভ করবেন?'),
@@ -405,7 +408,7 @@ class _CreatePrescriptionScreenState
                       Icon(
                         Icons.verified_user_outlined,
                         size: 18,
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                       ),
                       const SizedBox(width: SukunSpace.sm),
                       Expanded(
@@ -413,7 +416,7 @@ class _CreatePrescriptionScreenState
                           'মূল লেখা হুবহু রাখুন। AI শুধু যাচাইযোগ্য খসড়া বানায়; ডোজ, '
                           'কতবার, নির্দিষ্ট সময় বা শরয়ি বিধান নিজে থেকে বসায় না।',
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: SukunColors.muted),
+                              ?.copyWith(color: context.tones.muted),
                         ),
                       ),
                     ],
@@ -639,37 +642,43 @@ class _SourceModeButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? SukunColors.mist : Colors.white,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
+    return SukunPressable(
+      pressedScale: SukunPressable.cardScale,
+      builder: (context, onHighlightChanged) => Material(
+        color: selected
+            ? Theme.of(context).colorScheme.primaryContainer
+            : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: selected
-                  ? SukunColors.sukunBlue
-                  : Theme.of(context).dividerColor,
-              width: selected ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                icon,
+        child: InkWell(
+          onHighlightChanged: onHighlightChanged,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
                 color: selected
-                    ? SukunColors.deepTide
-                    : Theme.of(context).colorScheme.onSurfaceVariant,
+                    ? SukunColors.sukunBlue
+                    : Theme.of(context).dividerColor,
+                width: selected ? 1.5 : 1,
               ),
-              const SizedBox(height: 10),
-              Text(title, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 4),
-              Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-            ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  icon,
+                  color: selected
+                      ? Theme.of(context).colorScheme.onPrimaryContainer
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 10),
+                Text(title, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 4),
+                Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
           ),
         ),
       ),
@@ -700,7 +709,7 @@ class _DocumentPicker extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(Icons.description_outlined, color: SukunColors.deepTide),
+            Icon(Icons.description_outlined, color: context.tones.strong),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -735,7 +744,7 @@ class _DocumentPicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
       decoration: BoxDecoration(
-        color: SukunColors.mist,
+        color: context.tones.tint,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: SukunColors.sukunBlue.withValues(alpha: .25)),
       ),
@@ -744,7 +753,7 @@ class _DocumentPicker extends StatelessWidget {
           Icon(
             Icons.document_scanner_outlined,
             size: 42,
-            color: SukunColors.deepTide,
+            color: context.tones.strong,
           ),
           const SizedBox(height: 12),
           Text(

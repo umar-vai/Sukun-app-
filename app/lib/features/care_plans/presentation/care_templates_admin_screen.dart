@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
@@ -113,7 +114,7 @@ class _CareTemplatesAdminScreenState
     bool active,
   ) async {
     if (!active) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showSukunDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text('"${template.title}" সরাবেন?'),
@@ -380,7 +381,7 @@ class _CountBadge extends StatelessWidget {
               toBanglaDigits('$value'),
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w700,
-                color: SukunColors.deepTide,
+                color: context.tones.strong,
               ),
             ),
             const SizedBox(width: 10),
