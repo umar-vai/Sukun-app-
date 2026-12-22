@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/notifications/notification_inbox_providers.dart';
 import 'package:sukun_life/core/notifications/notification_inbox_repository.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -145,7 +145,7 @@ class _PatientNotificationsScreenState
                             message.opened
                                 ? Icons.mark_email_read_outlined
                                 : Icons.mark_email_unread_outlined,
-                            color: SukunColors.deepTide,
+                            color: context.tones.strong,
                           ),
                           const SizedBox(width: 12),
                           Expanded(

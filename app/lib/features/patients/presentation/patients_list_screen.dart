@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -103,7 +103,7 @@ class _PatientsListScreenState extends ConsumerState<PatientsListScreen> {
                     Text(
                       'রোগী খুঁজে তথ্য দেখুন অথবা নতুন রোগী যোগ করুন।',
                       style: textTheme.bodyMedium?.copyWith(
-                        color: SukunColors.muted,
+                        color: context.tones.muted,
                       ),
                     ),
                     const SizedBox(height: SukunSpace.lg),
@@ -174,7 +174,7 @@ class _PatientsListScreenState extends ConsumerState<PatientsListScreen> {
                                 'এই অবস্থায় কোনো রোগী নেই।',
                                 textAlign: TextAlign.center,
                                 style: textTheme.bodyMedium?.copyWith(
-                                  color: SukunColors.muted,
+                                  color: context.tones.muted,
                                 ),
                               ),
                             ),
@@ -277,7 +277,7 @@ class _PatientRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: textTheme.bodySmall?.copyWith(
-                    color: SukunColors.muted,
+                    color: context.tones.muted,
                   ),
                 ),
               ],

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
@@ -145,7 +145,7 @@ class _AdminAllUsersScreenState extends State<AdminAllUsersScreen> {
                                 ? 'ফলাফল · ${people.length}'
                                 : 'রোগী · ${people.length}',
                             style: theme.textTheme.titleSmall?.copyWith(
-                              color: SukunColors.muted,
+                              color: context.tones.muted,
                             ),
                           ),
                         ),
@@ -211,7 +211,7 @@ class _Message extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 48),
     child: Column(
       children: [
-        Icon(icon, size: 44, color: SukunColors.muted),
+        Icon(icon, size: 44, color: context.tones.muted),
         const SizedBox(height: SukunSpace.md),
         Text(text, style: Theme.of(context).textTheme.titleMedium),
         ?action,
@@ -278,7 +278,9 @@ class AdminUserDirectoryTile extends StatelessWidget {
           detail.isNotEmpty ? detail : _joinedAndShortId(user, id),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall?.copyWith(color: SukunColors.muted),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: context.tones.muted,
+          ),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,

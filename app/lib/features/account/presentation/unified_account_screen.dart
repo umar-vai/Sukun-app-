@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/patients/presentation/patient_status_ui.dart';
@@ -206,7 +206,7 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
-                                  color: SukunColors.muted,
+                                  color: context.tones.muted,
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -308,7 +308,7 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
                       key: const Key('account-sign-out'),
                       onPressed: _signingOut ? null : _confirmSignOut,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: SukunColors.error,
+                        foregroundColor: context.tones.error,
                       ),
                       icon: _signingOut
                           ? const SizedBox(
@@ -376,8 +376,7 @@ class _AccountPanel extends StatelessWidget {
         child: Column(
           children: [
             for (var i = 0; i < entries.length; i++) ...[
-              if (i != 0)
-                const Divider(height: 1, indent: 68, color: Color(0xFFEEF4F9)),
+              if (i != 0) const Divider(height: 1, indent: 68),
               ListTile(
                 key: entries[i].key,
                 contentPadding: const EdgeInsets.symmetric(

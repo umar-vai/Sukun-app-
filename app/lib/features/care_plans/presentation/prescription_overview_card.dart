@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/prescription_overview.dart';
@@ -145,7 +145,7 @@ class _PrescriptionOverviewCardState extends State<PrescriptionOverviewCard> {
                     Text(
                       'সুকুনের প্রেসক্রিপশনের বাইরে নিজের জন্য চালু করা রিমাইন্ডার।',
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: SukunColors.muted),
+                          ?.copyWith(color: context.tones.muted),
                     ),
                     const SizedBox(height: SukunSpace.md),
                     _Sections(sections: data.selfSections),
@@ -176,7 +176,7 @@ class _Sections extends StatelessWidget {
             section.title,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w700,
-              color: theme.colorScheme.primary,
+              color: context.accentText,
             ),
           ),
           const SizedBox(height: 4),

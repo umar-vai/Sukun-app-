@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -63,7 +63,7 @@ class _CarePlanPreviewScreenState extends ConsumerState<CarePlanPreviewScreen> {
           ),
         ],
       ),
-      backgroundColor: SukunColors.mist,
+      backgroundColor: context.tones.tint,
       body: FutureBuilder<(CarePlan, List<PlanAction>)>(
         future: _preview,
         builder: (context, snapshot) {
@@ -71,7 +71,7 @@ class _CarePlanPreviewScreenState extends ConsumerState<CarePlanPreviewScreen> {
             return const AppLoadingState(label: 'প্রিভিউ তৈরি হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return AppErrorState(
+            return const AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
             );
           }

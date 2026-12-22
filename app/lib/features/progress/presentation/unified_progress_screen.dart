@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -137,7 +137,9 @@ class _UnifiedProgressScreenState extends ConsumerState<UnifiedProgressScreen> {
               const SizedBox(height: 4),
               Text(
                 'যে করণীয়গুলো সম্পন্ন বা বাদ দিয়েছেন, সেগুলোর ব্যক্তিগত ইতিহাস।',
-                style: textTheme.bodySmall?.copyWith(color: SukunColors.muted),
+                style: textTheme.bodySmall?.copyWith(
+                  color: context.tones.muted,
+                ),
               ),
               const SizedBox(height: SukunSpace.lg),
               _RoutineSummary(
@@ -249,7 +251,7 @@ class _RoutineSummary extends StatelessWidget {
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: SukunColors.muted,
+              color: context.tones.muted,
             ),
           ),
         ],
@@ -287,11 +289,11 @@ class _RoutineSummary extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 18),
-              stat(banglaDigits(done), 'সম্পন্ন', SukunColors.success),
+              stat(banglaDigits(done), 'সম্পন্ন', context.tones.success),
               stat(
                 banglaDigits(skipped),
                 'বাদ দিয়েছেন',
-                const Color(0xFF8A5A00),
+                context.tones.warning,
               ),
             ],
           ),
@@ -301,7 +303,7 @@ class _RoutineSummary extends StatelessWidget {
                 ? 'এখনো কাজের রেকর্ড নেই'
                 : 'চিহ্নিত ${banglaDigits(total)}টি কাজের মধ্যে ${banglaDigits(done)}টি সম্পন্ন',
             style: theme.textTheme.bodySmall?.copyWith(
-              color: SukunColors.muted,
+              color: context.tones.muted,
             ),
           ),
         ],
@@ -342,7 +344,7 @@ class _DayHistory extends StatelessWidget {
                         : Icons.remove_circle_outline_rounded,
                     size: 20,
                     color: record['outcome'] == 'done'
-                        ? SukunColors.success
+                        ? context.tones.success
                         : const Color(0xFFB7791F),
                   ),
                   const SizedBox(width: 10),

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
 import 'package:sukun_life/app/theme/bengali_font_settings.dart';
@@ -62,13 +63,17 @@ Future<void> showReaderSettingsSheet(
   barrierColor: Colors.black54,
   transitionDuration: const Duration(milliseconds: 280),
   transitionBuilder: (context, animation, secondaryAnimation, child) =>
-      SlideTransition(
-        position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero)
-            .animate(
-              CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-            ),
-        child: child,
-      ),
+      SukunMotion.reduced(context)
+      ? FadeTransition(opacity: animation, child: child)
+      : SlideTransition(
+          position: animation.drive(
+            Tween<Offset>(
+              begin: const Offset(1, 0),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: SukunMotion.drawer)),
+          ),
+          child: child,
+        ),
   pageBuilder: (context, animation, secondaryAnimation) => Align(
     alignment: Alignment.centerRight,
     child: SizedBox(

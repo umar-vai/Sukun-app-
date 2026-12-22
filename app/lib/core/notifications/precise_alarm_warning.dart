@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/notifications/notification_providers.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
@@ -100,16 +100,16 @@ class _PreciseAlarmWarningState extends ConsumerState<PreciseAlarmWarning>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.alarm_off_outlined, color: SukunColors.nightNavy),
-              SizedBox(width: 10),
+              Icon(Icons.alarm_off_outlined, color: context.tones.ink),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   'নোটিফিকেশন দেরিতে আসতে পারে। ঠিক সময়ে নামাজ ও আমলের '
                   'নোটিফিকেশন পেতে "অ্যালার্ম ও রিমাইন্ডার" অনুমতি চালু করুন।',
-                  style: TextStyle(color: SukunColors.nightNavy),
+                  style: TextStyle(color: context.tones.ink),
                 ),
               ),
             ],

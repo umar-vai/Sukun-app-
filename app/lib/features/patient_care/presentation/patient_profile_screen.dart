@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/notifications/notification_coordinator.dart';
 import 'package:sukun_life/core/notifications/notification_providers.dart';
@@ -178,11 +178,11 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                         SukunIconBadge(
                           icon: Icons.notifications_active_outlined,
                           color: enabled
-                              ? SukunColors.success
-                              : SukunColors.deepTide,
+                              ? context.tones.success
+                              : context.tones.strong,
                           backgroundColor: enabled
-                              ? Colors.white
-                              : SukunColors.softBlue,
+                              ? context.tones.card
+                              : context.tones.tintSoft,
                         ),
                         const SizedBox(width: 12),
                         const Expanded(
@@ -204,7 +204,7 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen> {
                           : 'শুধু আপনার অনুমোদিত পরিকল্পনার নির্ধারিত কাজের সময় মনে করিয়ে দেওয়া হবে।',
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    const Text(
                       kIsWeb ? 'ব্রাউজার বন্ধ থাকলে রিমাইন্ডার নাও আসতে পারে।' : 'পরে মনে করিয়ে দেওয়ার সময়ও আপনি ঠিক করতে পারবেন। ফোনের বিরক্ত করবেন না সেটিংস চালু থাকলে শব্দ নাও হতে পারে।',
                     ),
                     const SizedBox(height: 14),

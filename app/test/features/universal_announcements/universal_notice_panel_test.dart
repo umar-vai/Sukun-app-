@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sukun_life/features/universal_announcements/data/announcement_repository.dart';
 import 'package:sukun_life/features/universal_announcements/presentation/universal_announcements_screen.dart';
+
+import '../../support/contrast.dart';
 
 const _publicId = 'a1b2c3d4-a123-4fff-8aaa-123456789abc';
 const _pixelPng =
@@ -59,14 +60,11 @@ void main() {
       ),
     );
     await tester.pump();
-    final header = tester.widget<Text>(
-      find.text('সুকুন লাইফ • গুরুত্বপূর্ণ নোটিশ'),
-    );
-    expect(header.style?.color, SukunColors.nightNavy);
-    final countdown = tester.widget<Text>(
+    expectReadable(tester, find.text('সুকুন লাইফ • গুরুত্বপূর্ণ নোটিশ'));
+    expectReadable(
+      tester,
       find.byKey(const Key('universal-notice-countdown-time')),
     );
-    expect(countdown.style?.color, SukunColors.nightNavy);
   });
 
   testWidgets('expired or changed countdown never shows negative seconds', (

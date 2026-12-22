@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
@@ -98,7 +98,7 @@ class _CreateCarePlanScreenState extends ConsumerState<CreateCarePlanScreen> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text(
             'পরিকল্পনা তৈরি করা যায়নি। তথ্যগুলো দেখে আবার চেষ্টা করুন।',
           ),
@@ -144,7 +144,7 @@ class _CreateCarePlanScreenState extends ConsumerState<CreateCarePlanScreen> {
                           'ছাড়াও খসড়া তৈরি করতে পারেন।',
                           key: const Key('create-plan-prescriptions-error'),
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: SukunColors.error),
+                              ?.copyWith(color: context.tones.error),
                         ),
                         const SizedBox(height: SukunSpace.md),
                       ],
@@ -169,10 +169,10 @@ class _CreateCarePlanScreenState extends ConsumerState<CreateCarePlanScreen> {
                             children: [
                               Icon(
                                 Icons.copy_all_outlined,
-                                color: SukunColors.deepTide,
+                                color: context.tones.strong,
                               ),
-                              SizedBox(width: 12),
-                              Expanded(
+                              const SizedBox(width: 12),
+                              const Expanded(
                                 child: Text(
                                   'করণীয় ও উপকরণের সংযোগ নতুন খসড়ায় কপি হবে। কপি হওয়া প্রতিটি করণীয় “যাচাই বাকি” থাকবে এবং চালুর আগে আবার অনুমোদন করতে হবে।',
                                 ),
@@ -331,7 +331,7 @@ class _DateTile extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: SukunColors.muted),
+                ?.copyWith(color: context.tones.muted),
           ),
           const SizedBox(height: 4),
           Text(

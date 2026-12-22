@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
 import 'package:sukun_life/features/media_library/presentation/audio_library_actions.dart';
 
@@ -44,7 +44,7 @@ class LinkedResourceButtons extends StatelessWidget {
                     child: Text(
                       resource.usageNote!.trim(),
                       style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: SukunColors.muted),
+                          ?.copyWith(color: context.tones.muted),
                     ),
                   ),
               ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
 
@@ -42,7 +43,7 @@ class _AdminRoutineTemplatesScreenState
 
   Future<String?> _askTitle(String heading) async {
     final controller = TextEditingController();
-    final result = await showDialog<String>(
+    final result = await showSukunDialog<String>(
       context: context,
       builder: (dialog) => AlertDialog(
         title: Text(heading),

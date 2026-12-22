@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/core/widgets/dua_hands_icon.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/brand_logo.dart';
 import 'package:sukun_life/app/router/shared_user_navigation.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
@@ -725,49 +728,56 @@ class HomePrayerTimeChip extends StatelessWidget {
       'isha' => Icons.nightlight_round,
       _ => Icons.schedule_outlined,
     };
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(13),
-      child: Container(
-        key: Key('home-prayer-chip-${entry.id}'),
-        width: width,
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
-        decoration: BoxDecoration(
-          color: highlighted ? SukunColors.deepTide : Colors.transparent,
-          borderRadius: BorderRadius.circular(13),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _prayerLabel(entry.id),
-              key: Key('home-prayer-label-${entry.id}'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: foreground,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 4),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                MaterialLocalizations.of(context)
-                    .formatTimeOfDay(TimeOfDay.fromDateTime(entry.time)),
-                key: Key('home-prayer-time-${entry.id}'),
+    return SukunPressable(
+      builder: (context, onHighlightChanged) => InkWell(
+        onHighlightChanged: onHighlightChanged,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(13),
+        child: Container(
+          key: Key('home-prayer-chip-${entry.id}'),
+          width: width,
+          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+          decoration: BoxDecoration(
+            color: highlighted ? SukunColors.deepTide : Colors.transparent,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _prayerLabel(entry.id),
+                key: Key('home-prayer-label-${entry.id}'),
                 maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: foreground,
                   fontSize: 11,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-            ),
-            const SizedBox(height: 5),
-            Icon(icon, color: highlighted ? Colors.white70 : accent, size: 17),
-          ],
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  MaterialLocalizations.of(context)
+                      .formatTimeOfDay(TimeOfDay.fromDateTime(entry.time)),
+                  key: Key('home-prayer-time-${entry.id}'),
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 5),
+              Icon(
+                icon,
+                color: highlighted ? Colors.white70 : accent,
+                size: 17,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -873,53 +883,56 @@ class _HomeGreeting extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Material(
-          color: onDark
-              ? Colors.white.withValues(alpha: 0.14)
-              : theme.colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: BorderSide(
-              color: onDark
-                  ? Colors.white.withValues(alpha: 0.22)
-                  : theme.colorScheme.outlineVariant,
+        SukunPressable(
+          builder: (context, onHighlightChanged) => Material(
+            color: onDark
+                ? Colors.white.withValues(alpha: 0.14)
+                : theme.colorScheme.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(
+                color: onDark
+                    ? Colors.white.withValues(alpha: 0.22)
+                    : theme.colorScheme.outlineVariant,
+              ),
             ),
-          ),
-          child: InkWell(
-            key: const Key('universal-announcements-shortcut'),
-            borderRadius: BorderRadius.circular(16),
-            onTap: onNotices,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Badge(
-                    key: const Key('notice-count-badge'),
-                    isLabelVisible: noticeCount > 0,
-                    backgroundColor: SukunColors.error,
-                    textColor: Colors.white,
-                    offset: const Offset(7, -6),
-                    label: Text(noticeCount > 9 ? '9+' : '$noticeCount'),
-                    child: Icon(
-                      Icons.notifications_none_rounded,
-                      size: 22,
-                      color: onDark
-                          ? Colors.white
-                          : theme.colorScheme.secondary,
+            child: InkWell(
+              onHighlightChanged: onHighlightChanged,
+              key: const Key('universal-announcements-shortcut'),
+              borderRadius: BorderRadius.circular(16),
+              onTap: onNotices,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 14, 10),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Badge(
+                      key: const Key('notice-count-badge'),
+                      isLabelVisible: noticeCount > 0,
+                      backgroundColor: SukunColors.error,
+                      textColor: Colors.white,
+                      offset: const Offset(7, -6),
+                      label: Text(noticeCount > 9 ? '9+' : '$noticeCount'),
+                      child: Icon(
+                        Icons.notifications_none_rounded,
+                        size: 22,
+                        color: onDark
+                            ? Colors.white
+                            : theme.colorScheme.secondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'নোটিশ',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: onDark
-                          ? Colors.white
-                          : theme.colorScheme.secondary,
-                      fontWeight: FontWeight.w700,
+                    const SizedBox(width: 6),
+                    Text(
+                      'নোটিশ',
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: onDark
+                            ? Colors.white
+                            : theme.colorScheme.secondary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -944,37 +957,40 @@ class _HomeResourceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
+    return SukunPressable(
+      builder: (context, onHighlightChanged) => Material(
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+        child: InkWell(
+          onHighlightChanged: onHighlightChanged,
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: theme.colorScheme.outlineVariant.withValues(alpha: 0.7),
+              ),
             ),
-          ),
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-          child: Column(
-            children: [
-              SukunIconBadge(icon: icon, size: 40),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+            child: Column(
+              children: [
+                SukunIconBadge(icon: icon, size: 40),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1049,7 +1065,7 @@ class _UnifiedNextTasks extends StatelessWidget {
                       Text(
                         hasPlan ? 'আজকের পরিকল্পনা' : 'আজকের আমল',
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: SukunColors.muted,
+                          color: context.tones.muted,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1068,7 +1084,7 @@ class _UnifiedNextTasks extends StatelessWidget {
                           '${banglaDigits(day.tasks.length)}টির মধ্যে '
                           '${banglaDigits(day.completedCount)}টি সম্পন্ন',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: SukunColors.muted,
+                            color: context.tones.muted,
                           ),
                         ),
                       ],
@@ -1091,7 +1107,7 @@ class _UnifiedNextTasks extends StatelessWidget {
                     ? 'রুটিন থেকে পরবর্তী আমল দেখুন।'
                     : 'এই মুহূর্তে কোনো বাকি আমল নেই।',
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: SukunColors.muted,
+                  color: context.tones.muted,
                 ),
               ),
             const SizedBox(height: 14),
@@ -1178,7 +1194,7 @@ class _NextActionRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: SukunColors.muted,
+                    color: context.tones.muted,
                   ),
                 ),
               ],
@@ -1226,7 +1242,7 @@ class _LaterActionRow extends StatelessWidget {
             height: 16,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: SukunColors.border, width: 2),
+              border: Border.all(color: context.tones.hairline, width: 2),
             ),
           ),
           const SizedBox(width: 12),
@@ -1242,7 +1258,7 @@ class _LaterActionRow extends StatelessWidget {
             Text(
               banglaClock(due),
               style: theme.textTheme.bodySmall?.copyWith(
-                color: SukunColors.muted,
+                color: context.tones.muted,
               ),
             ),
         ],
@@ -1264,9 +1280,11 @@ class _ProgressRing extends StatelessWidget {
       width: 64,
       height: 64,
       child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: ratio.clamp(0.0, 1.0)),
-        duration: const Duration(milliseconds: 700),
-        curve: Curves.easeOutCubic,
+        // No begin value: opening Home shows today's progress at once, and
+        // only a real change moves the ring.
+        tween: Tween(end: ratio.clamp(0.0, 1.0)),
+        duration: const Duration(milliseconds: 280),
+        curve: SukunMotion.easeOut,
         builder: (context, value, _) => Stack(
           alignment: Alignment.center,
           children: [
@@ -1301,18 +1319,18 @@ class _TodayAllDone extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: SukunColors.successSoft,
+        color: context.tones.successSoft,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         children: [
-          const Icon(Icons.check_circle_rounded, color: SukunColors.success),
+          Icon(Icons.check_circle_rounded, color: context.tones.success),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               'আজকের সব কাজ সম্পন্ন। আলহামদুলিল্লাহ!',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: SukunColors.success,
+                color: context.tones.success,
                 fontWeight: FontWeight.w600,
               ),
             ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/challenges/data/forty_day_challenge_repository.dart';
 import 'package:sukun_life/features/challenges/domain/forty_day_challenge_content.dart';
@@ -85,7 +86,7 @@ class _FortyDayChallengeScreenState
     return ListTile(
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      leading: Icon(icon, color: context.accentText),
       title: Text(link.title),
       trailing: const Icon(Icons.open_in_new, size: 18),
       onTap: () => _openResource(link),

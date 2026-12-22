@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -89,7 +90,7 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
   Future<String?> _nameDialog({String? initial}) async {
     final input = TextEditingController(text: initial);
     try {
-      return await showDialog<String>(
+      return await showSukunDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: Text(initial == null ? 'নতুন প্লেলিস্ট' : 'নাম পরিবর্তন'),
@@ -402,7 +403,7 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
                     ),
                     TextButton.icon(
                       onPressed: () async {
-                        final confirmed = await showDialog<bool>(
+                        final confirmed = await showSukunDialog<bool>(
                           context: context,
                           builder: (ctx) => AlertDialog(
                             title: const Text('প্লেলিস্ট মুছবেন?'),

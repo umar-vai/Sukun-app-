@@ -10,6 +10,10 @@ abstract final class SukunPaletteTheme {
 
     final brightness = theme.brightness;
     final accent = palette.primary(brightness);
+    // The strong tone is too deep for text on dark surfaces.
+    final accentText = brightness == Brightness.dark
+        ? palette.colors.darkAccent
+        : accent;
     final container = palette.container(brightness);
     final onContainer = palette.onContainer(brightness);
     final scheme = theme.colorScheme.copyWith(
@@ -17,8 +21,8 @@ abstract final class SukunPaletteTheme {
       onPrimary: Colors.white,
       primaryContainer: container,
       onPrimaryContainer: onContainer,
-      secondary: accent,
-      onSecondary: Colors.white,
+      secondary: accentText,
+      onSecondary: brightness == Brightness.dark ? Colors.black : Colors.white,
       secondaryContainer: container,
       onSecondaryContainer: onContainer,
       surfaceTint: accent,
@@ -26,12 +30,15 @@ abstract final class SukunPaletteTheme {
     final enabledAccent = WidgetStateProperty.resolveWith<Color?>(
       (states) => states.contains(WidgetState.disabled) ? null : accent,
     );
+    final enabledAccentText = WidgetStateProperty.resolveWith<Color?>(
+      (states) => states.contains(WidgetState.disabled) ? null : accentText,
+    );
     final enabledWhite = WidgetStateProperty.resolveWith<Color?>(
       (states) => states.contains(WidgetState.disabled) ? null : Colors.white,
     );
     final focusedBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: accent, width: 2),
+      borderSide: BorderSide(color: accentText, width: 2),
     );
 
     return theme.copyWith(
@@ -45,11 +52,11 @@ abstract final class SukunPaletteTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: (theme.outlinedButtonTheme.style ?? OutlinedButton.styleFrom())
-            .copyWith(foregroundColor: enabledAccent),
+            .copyWith(foregroundColor: enabledAccentText),
       ),
       textButtonTheme: TextButtonThemeData(
         style: (theme.textButtonTheme.style ?? TextButton.styleFrom()).copyWith(
-          foregroundColor: enabledAccent,
+          foregroundColor: enabledAccentText,
         ),
       ),
       floatingActionButtonTheme: theme.floatingActionButtonTheme.copyWith(
@@ -60,12 +67,12 @@ abstract final class SukunPaletteTheme {
         focusedBorder: focusedBorder,
       ),
       progressIndicatorTheme: theme.progressIndicatorTheme.copyWith(
-        color: accent,
+        color: accentText,
         linearTrackColor: container,
       ),
       chipTheme: theme.chipTheme.copyWith(
         selectedColor: container,
-        checkmarkColor: accent,
+        checkmarkColor: accentText,
       ),
     );
   }

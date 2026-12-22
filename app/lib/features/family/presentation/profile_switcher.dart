@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/family/data/family_providers.dart';
 import 'package:sukun_life/features/family/domain/family_profile.dart';
@@ -84,7 +86,7 @@ class ProfileAvatar extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.clip,
           style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: SukunColors.deepTide,
+            color: context.tones.strong,
             fontWeight: FontWeight.w700,
             fontSize: size * 0.36,
             height: 1.1,
@@ -97,6 +99,7 @@ class ProfileAvatar extends StatelessWidget {
 
 Future<void> showProfileSwitcherSheet(BuildContext context) {
   return showModalBottomSheet<void>(
+    sheetAnimationStyle: SukunMotion.sheet,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
@@ -129,7 +132,7 @@ class _ProfileSheet extends ConsumerWidget {
           Text(
             profileSwitchLabelBn,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: SukunColors.muted,
+              color: context.tones.muted,
             ),
           ),
           const SizedBox(height: 16),
@@ -149,7 +152,7 @@ class _ProfileSheet extends ConsumerWidget {
           const SizedBox(height: 6),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: SukunColors.mist,
+              color: context.tones.tint,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Padding(
@@ -160,7 +163,7 @@ class _ProfileSheet extends ConsumerWidget {
                   Icon(
                     Icons.info_outline_rounded,
                     size: 20,
-                    color: SukunColors.deepTide,
+                    color: context.tones.strong,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -168,7 +171,7 @@ class _ProfileSheet extends ConsumerWidget {
                       familyDisclosureBn,
                       key: const Key('family-disclosure'),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: SukunColors.nightNavy,
+                        color: context.tones.ink,
                       ),
                     ),
                   ),
@@ -227,7 +230,7 @@ class _ProfileRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: SukunColors.muted,
+                        color: context.tones.muted,
                       ),
                     ),
                   ],

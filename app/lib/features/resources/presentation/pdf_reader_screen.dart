@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfrx/pdfrx.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/media/bengali_pdf_font_resolver.dart';
@@ -174,7 +174,7 @@ class _PdfReaderScreenState extends ConsumerState<PdfReaderScreen> {
                         uri,
                         _controller,
                         PdfViewerParams(
-                          backgroundColor: SukunColors.mist,
+                          backgroundColor: context.tones.tint,
                           onViewerReady: (document, controller) {
                             if (!mounted) return;
                             setState(() {

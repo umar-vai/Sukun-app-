@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
@@ -201,7 +201,7 @@ class _LiveRemindersCardState extends State<LiveRemindersCard> {
               '${toBanglaDigits('${items.length}')}টির মধ্যে '
               '${toBanglaDigits('$on')}টি চালু · সুইচ চাপলেই সাথে সাথে সেভ হয়',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: SukunColors.muted,
+                color: context.tones.muted,
               ),
             ),
           ),
@@ -221,7 +221,7 @@ class _LiveRemindersCardState extends State<LiveRemindersCard> {
                     : Icons.notifications_off_outlined,
                 color: items[i].enabled
                     ? theme.colorScheme.primary
-                    : SukunColors.muted,
+                    : context.tones.muted,
               ),
               title: Text(
                 items[i].title,

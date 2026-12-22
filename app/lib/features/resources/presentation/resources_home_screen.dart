@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/resources/presentation/quran_continue_card.dart';
 import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -164,7 +166,7 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
   }
 
   Future<void> _openBookAudioLinks() async {
-    await showDialog<void>(
+    await showSukunDialog<void>(
       context: context,
       builder: (context) => const BookAudioExternalLinksDialog(),
     );
@@ -219,10 +221,10 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
             sliver: SliverList.list(
               children: [
-                SukunPageIntro(
+                const SukunPageIntro(
                   title: 'ইসলামিক পাঠ ও অডিও',
                   subtitle: 'কুরআন, হাদিস, দোয়া ও রুকইয়াহ',
-                  trailing: const SukunIconBadge(
+                  trailing: SukunIconBadge(
                     icon: Icons.auto_stories_outlined,
                     size: 54,
                   ),
@@ -259,10 +261,12 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
                       children: [
                         Icon(
                           Icons.info_outline_rounded,
-                          color: SukunColors.deepTide,
+                          color: context.tones.strong,
                         ),
-                        SizedBox(width: 10),
-                        Expanded(child: Text('এখন কিছু দেখানো যাচ্ছে না।')),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text('এখন কিছু দেখানো যাচ্ছে না।'),
+                        ),
                       ],
                     ),
                   )
@@ -319,7 +323,7 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
       ],
     ),
     const SizedBox(height: SukunSpace.sectionLarge),
-    SukunSectionHeader(title: 'বিষয় অনুযায়ী দেখুন'),
+    const SukunSectionHeader(title: 'বিষয় অনুযায়ী দেখুন'),
     const SizedBox(height: 10),
     LayoutBuilder(
       builder: (context, constraints) {
@@ -405,7 +409,7 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
               ),
               const SizedBox(height: 10),
               if (matches.isEmpty)
-                AppEmptyState(
+                const AppEmptyState(
                   title: 'কোনো পাঠ পাওয়া যায়নি',
                   message: 'অন্য শব্দ বা বানানে আবার খুঁজুন।',
                 )
@@ -472,7 +476,7 @@ class _SectionCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: SukunColors.muted,
+                    color: context.tones.muted,
                   ),
                 ),
               ],
@@ -498,46 +502,49 @@ class _QuickLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
+    return SukunPressable(
+      builder: (context, onHighlightChanged) => Material(
+        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: SizedBox(
-          height: 96,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
-            child: Column(
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    icon,
-                    size: 20,
-                    color: theme.colorScheme.secondary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      height: 1.25,
+        child: InkWell(
+          onHighlightChanged: onHighlightChanged,
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: SizedBox(
+            height: 96,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+              child: Column(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      icon,
+                      size: 20,
+                      color: theme.colorScheme.secondary,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -604,10 +611,7 @@ class ResourceCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+              Icon(Icons.chevron_right_rounded, color: context.accentText),
             ],
           ),
         ],

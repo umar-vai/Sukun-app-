@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/media_library/data/offline_library.dart';
@@ -150,6 +151,7 @@ class _OfflineDownloadActionState extends ConsumerState<OfflineDownloadAction> {
             '/my-media?download=${Uri.encodeQueryComponent(widget.resourceId)}';
         if (widget.menuOnly) {
           return PopupMenuButton<String>(
+            popUpAnimationStyle: SukunMotion.menu,
             key: Key('audio-menu-${widget.resourceId}'),
             tooltip: downloaded ? 'অডিওর অপশন · ডাউনলোড হয়েছে' : 'অডিওর অপশন',
             icon: Icon(

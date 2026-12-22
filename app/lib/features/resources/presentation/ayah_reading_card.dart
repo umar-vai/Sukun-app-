@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
 import 'package:sukun_life/core/widgets/reader_settings_sheet.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
@@ -44,7 +44,7 @@ class AyahReadingCard extends StatelessWidget {
           Text(
             'আরবি',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: SukunColors.deepTide,
+              color: context.tones.strong,
               fontWeight: FontWeight.w700,
             ),
           ),

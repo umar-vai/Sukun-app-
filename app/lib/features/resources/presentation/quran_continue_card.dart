@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/resources/data/quran_last_read_store.dart';
 
@@ -58,7 +59,7 @@ class _QuranContinueCardState extends State<QuranContinueCard> {
                   Text(
                     'Continue Reading',
                     style: textTheme.labelMedium?.copyWith(
-                      color: SukunColors.deepTide,
+                      color: context.tones.strong,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -74,7 +75,7 @@ class _QuranContinueCardState extends State<QuranContinueCard> {
                   Text(
                     'আয়াত ${lastRead.ayah} থেকে',
                     style: textTheme.bodySmall?.copyWith(
-                      color: SukunColors.muted,
+                      color: context.tones.muted,
                     ),
                   ),
                 ],

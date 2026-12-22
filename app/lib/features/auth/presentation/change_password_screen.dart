@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/auth/domain/auth_inputs.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/l10n/app_localizations.dart';
 
 class ChangePasswordScreen extends ConsumerStatefulWidget {
@@ -196,10 +196,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     tone: SukunSurfaceTone.soft,
                     showBorder: false,
                     radius: 18,
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     child: Row(
                       children: [
-                        Icon(Icons.info_outline, color: SukunColors.deepTide),
+                        Icon(Icons.info_outline, color: context.tones.strong),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(

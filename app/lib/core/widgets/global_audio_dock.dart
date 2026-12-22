@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/router/app_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/media/audio_playback_controller.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
@@ -92,37 +94,41 @@ class _GlobalAudioDockState extends ConsumerState<GlobalAudioDock> {
                     final player = controller.player;
                     final playing = player.playing;
                     final isSequence = controller.isQuranSequence;
-                    return AudioDockCard(
-                      title: controller.currentTitle ?? 'অডিও',
-                      verseLabel: controller.currentVerseKey == null
-                          ? null
-                          : (isSequence
-                                ? '${controller.currentVerseKey} · '
-                                      '${controller.currentVerseIndex + 1}/'
-                                      '${controller.quranVerseCount}'
-                                : controller.currentVerseKey),
-                      playing: playing,
-                      isSequence: isSequence,
-                      position: snapshot.data ?? Duration.zero,
-                      duration: player.duration ?? Duration.zero,
-                      speed: player.speed,
-                      expanded: _expanded,
-                      onToggleExpanded: () =>
-                          setState(() => _expanded = !_expanded),
-                      onPlayPause: playing
-                          ? () => unawaited(controller.pause())
-                          : controller.resumeCurrent,
-                      onSeek: (target) => unawaited(controller.seek(target)),
-                      onPrevious: () => unawaited(controller.previous()),
-                      onNext: () => unawaited(controller.next()),
-                      onSpeed: () => unawaited(
-                        controller.setSpeed(
-                          nextAudioPlaybackSpeed(player.speed),
+                    return SukunEntrance(
+                      // Rises from the navigation bar, so it is clear where it came from.
+                      rise: 24,
+                      child: AudioDockCard(
+                        title: controller.currentTitle ?? 'অডিও',
+                        verseLabel: controller.currentVerseKey == null
+                            ? null
+                            : (isSequence
+                                  ? '${controller.currentVerseKey} · '
+                                        '${controller.currentVerseIndex + 1}/'
+                                        '${controller.quranVerseCount}'
+                                  : controller.currentVerseKey),
+                        playing: playing,
+                        isSequence: isSequence,
+                        position: snapshot.data ?? Duration.zero,
+                        duration: player.duration ?? Duration.zero,
+                        speed: player.speed,
+                        expanded: _expanded,
+                        onToggleExpanded: () =>
+                            setState(() => _expanded = !_expanded),
+                        onPlayPause: playing
+                            ? () => unawaited(controller.pause())
+                            : controller.resumeCurrent,
+                        onSeek: (target) => unawaited(controller.seek(target)),
+                        onPrevious: () => unawaited(controller.previous()),
+                        onNext: () => unawaited(controller.next()),
+                        onSpeed: () => unawaited(
+                          controller.setSpeed(
+                            nextAudioPlaybackSpeed(player.speed),
+                          ),
                         ),
+                        onClose: () => unawaited(controller.stopAndClear()),
+                        onOpenLibrary: () =>
+                            ref.read(appRouterProvider).push('/my-media'),
                       ),
-                      onClose: () => unawaited(controller.stopAndClear()),
-                      onOpenLibrary: () =>
-                          ref.read(appRouterProvider).push('/my-media'),
                     );
                   },
                 );
@@ -369,8 +375,8 @@ class AudioDockCard extends StatelessWidget {
           children: [
             header,
             AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
+              duration: SukunMotion.movement(context, SukunMotion.standard),
+              curve: SukunMotion.easeOut,
               alignment: Alignment.topCenter,
               child: expanded ? panel : const SizedBox(width: double.infinity),
             ),
@@ -454,7 +460,7 @@ class _AudioDockSpeedChip extends StatelessWidget {
           width: 48,
           child: Center(
             child: Material(
-              color: SukunColors.mist,
+              color: context.tones.tint,
               borderRadius: BorderRadius.circular(SukunRadius.chip),
               child: InkWell(
                 key: const Key('audio-dock-speed'),
@@ -470,7 +476,7 @@ class _AudioDockSpeedChip extends StatelessWidget {
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
-                      color: SukunColors.deepTide,
+                      color: context.tones.strong,
                     ),
                   ),
                 ),

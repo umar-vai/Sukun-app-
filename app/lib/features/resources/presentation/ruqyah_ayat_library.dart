@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
@@ -364,7 +366,7 @@ class _RuqyahAyatLibraryState extends State<RuqyahAyatLibrary> {
                       Icon(
                         Icons.menu_book_outlined,
                         size: 52,
-                        color: Theme.of(context).colorScheme.primary,
+                        color: context.accentText,
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -390,56 +392,60 @@ class _RuqyahAyatLibraryState extends State<RuqyahAyatLibrary> {
                         ),
                         itemBuilder: (context, index) {
                           final section = ruqyahSections[index];
-                          return Card(
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => _RuqyahSectionReader(
-                                    data: data,
-                                    groups: groups,
-                                    initialSection: index,
+                          return SukunPressable(
+                            pressedScale: SukunPressable.cardScale,
+                            builder: (context, onHighlightChanged) => Card(
+                              clipBehavior: Clip.antiAlias,
+                              child: InkWell(
+                                onHighlightChanged: onHighlightChanged,
+                                onTap: () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => _RuqyahSectionReader(
+                                      data: data,
+                                      groups: groups,
+                                      initialSection: index,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    CircleAvatar(child: Text('${index + 1}')),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            section.title,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            '${section.subtitle} · ${groups[index].length}টি',
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall,
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 14,
+                                    vertical: 12,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      CircleAvatar(child: Text('${index + 1}')),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              section.title,
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              '${section.subtitle} · ${groups[index].length}টি',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodySmall,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    const Icon(Icons.chevron_right),
-                                  ],
+                                      const Icon(Icons.chevron_right),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

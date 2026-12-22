@@ -3,7 +3,7 @@ import 'package:sukun_life/features/resources/domain/ruqyah_audio_topics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:go_router/go_router.dart';
-import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -35,7 +35,7 @@ class QuranBrowserScreen extends ConsumerWidget {
             return const AppLoadingState(label: 'Loading Surahs');
           }
           if (snapshot.hasError) {
-            return AppErrorState(
+            return const AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
             );
           }
@@ -104,7 +104,7 @@ class QuranBrowserScreen extends ConsumerWidget {
                           context.push('/resources/quran/${surah.surahNumber}'),
                       child: Row(
                         children: [
-                          SukunIconBadge(
+                          const SukunIconBadge(
                             icon: Icons.auto_stories_outlined,
                             size: 46,
                           ),
@@ -125,7 +125,7 @@ class QuranBrowserScreen extends ConsumerWidget {
                                 Text(
                                   '${surah.surahNumber} · ${surah.name} · ${surah.ayahCount} আয়াত',
                                   style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(color: SukunColors.muted),
+                                      ?.copyWith(color: context.tones.muted),
                                 ),
                               ],
                             ),
@@ -191,7 +191,7 @@ class QuranCollectionsScreen extends ConsumerWidget {
             return const AppLoadingState(label: 'সংকলন আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return AppErrorState(
+            return const AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
             );
           }
@@ -262,7 +262,7 @@ class QuranCollectionsScreen extends ConsumerWidget {
                                         ? 'যাচাইকৃত আয়াত প্রকাশের অপেক্ষায়'
                                         : 'আয়াত দেখুন',
                                     style: Theme.of(context).textTheme.bodySmall
-                                        ?.copyWith(color: SukunColors.muted),
+                                        ?.copyWith(color: context.tones.muted),
                                   ),
                                 ],
                               ),
@@ -272,7 +272,7 @@ class QuranCollectionsScreen extends ConsumerWidget {
                                   ? Icons.arrow_forward_ios_rounded
                                   : Icons.hourglass_empty_rounded,
                               size: 16,
-                              color: SukunColors.muted,
+                              color: context.tones.muted,
                             ),
                           ],
                         ),
@@ -338,7 +338,7 @@ class QuranCollectionDetailScreen extends ConsumerWidget {
             return const AppLoadingState(label: 'সংকলন আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return AppErrorState(
+            return const AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
             );
           }
@@ -407,7 +407,7 @@ class _HadithBrowserScreenState extends ConsumerState<HadithBrowserScreen> {
             return const AppLoadingState(label: 'হাদিসের বিষয় আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return AppErrorState(
+            return const AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
             );
           }
@@ -611,7 +611,7 @@ class _TaxonomyBrowserScreenState extends ConsumerState<TaxonomyBrowserScreen> {
                   return const AppLoadingState(label: 'পাঠ আনা হচ্ছে');
                 }
                 if (snapshot.hasError) {
-                  return AppErrorState(
+                  return const AppErrorState(
                     message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
                   );
                 }
@@ -678,7 +678,9 @@ class _ResourceFutureList extends StatelessWidget {
       return const AppLoadingState(label: 'পাঠ আনা হচ্ছে…');
     }
     if (snapshot.hasError) {
-      return AppErrorState(message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।');
+      return const AppErrorState(
+        message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+      );
     }
     final resources = snapshot.data ?? const <ContentResource>[];
     if (resources.isEmpty) {
@@ -721,13 +723,13 @@ class _ResourceListTile extends StatelessWidget {
                   height: 46,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: SukunColors.softBlue,
+                    color: context.tones.tintSoft,
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Text(
                     leadingLabel!,
                     style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(color: SukunColors.deepTide),
+                        ?.copyWith(color: context.tones.strong),
                   ),
                 ),
           const SizedBox(width: 14),

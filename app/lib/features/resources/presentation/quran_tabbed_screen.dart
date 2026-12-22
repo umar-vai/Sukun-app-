@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/resources/presentation/quran_continue_card.dart';
 import 'package:sukun_life/features/resources/data/quran_last_read_store.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/features/media_library/presentation/audio_library_actions.dart';
 import 'package:sukun_life/app/theme/bengali_font_settings.dart';
 import 'package:go_router/go_router.dart';
@@ -277,13 +279,13 @@ class QuranSurahList extends StatelessWidget {
                   height: 42,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: SukunColors.mist,
+                    color: context.tones.tint,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Text(
                     '${chapter['id'] ?? ''}',
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: SukunColors.deepTide,
+                      color: context.tones.strong,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -302,7 +304,7 @@ class QuranSurahList extends StatelessWidget {
                       Text(
                         '${chapter['verses_count'] ?? '—'} আয়াত',
                         style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: SukunColors.muted),
+                            ?.copyWith(color: context.tones.muted),
                       ),
                     ],
                   ),
@@ -317,7 +319,7 @@ class QuranSurahList extends StatelessWidget {
                         settings,
                         fontSize: 20,
                         defaultHeight: 1.4,
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                       ),
                     ),
                   ),
@@ -463,21 +465,32 @@ class _QuranApiSurahScreenState extends ConsumerState<QuranApiSurahScreen> {
           Scrollable.ensureVisible(
             target,
             alignment: 0.22,
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOut,
+            duration: SukunMotion.movement(
+              context,
+              const Duration(milliseconds: 280),
+            ),
+            curve: SukunMotion.easeInOut,
           );
         } else if (_scroll.hasClients && _verses.isNotEmpty) {
           final index = _verses.indexWhere((v) => v['verse_key'] == playingKey);
           if (index >= 0) {
             final approximate =
                 _scroll.position.maxScrollExtent * index / _verses.length;
-            unawaited(
-              _scroll.animateTo(
-                approximate.clamp(0.0, _scroll.position.maxScrollExtent),
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOut,
-              ),
+            final offset = approximate.clamp(
+              0.0,
+              _scroll.position.maxScrollExtent,
             );
+            if (SukunMotion.reduced(context)) {
+              _scroll.jumpTo(offset);
+            } else {
+              unawaited(
+                _scroll.animateTo(
+                  offset,
+                  duration: const Duration(milliseconds: 280),
+                  curve: SukunMotion.easeInOut,
+                ),
+              );
+            }
           }
         }
       });
@@ -890,13 +903,13 @@ class _QuranApiSurahScreenState extends ConsumerState<QuranApiSurahScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: SukunColors.mist,
+                      color: context.tones.tint,
                       borderRadius: BorderRadius.circular(SukunRadius.chip),
                     ),
                     child: Text(
                       key,
                       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: SukunColors.deepTide,
+                        color: context.tones.strong,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -911,12 +924,12 @@ class _QuranApiSurahScreenState extends ConsumerState<QuranApiSurahScreen> {
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
                       color: _lastReadKey == key
-                          ? SukunColors.deepTide
+                          ? context.tones.strong
                           : scheme.onSurfaceVariant,
                     ),
                   ),
                   if (highlighted)
-                    Icon(Icons.equalizer_rounded, color: scheme.primary),
+                    Icon(Icons.equalizer_rounded, color: context.accentText),
                   if (audioUrl != null)
                     IconButton(
                       tooltip: highlighted && !controller.isQuranSequence
