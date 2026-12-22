@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -218,7 +219,7 @@ class _AiActionReviewScreenState extends ConsumerState<AiActionReviewScreen> {
       }
       final markdown = ResourceMaterialPacket.draftMarkdown(actions);
       if (!mounted) return;
-      await showDialog<void>(
+      await showSukunDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('উপকরণের খসড়া (অ্যাডমিন যাচাই)'),
@@ -689,7 +690,7 @@ class _ImportDock extends StatelessWidget {
       elevation: 8,
       shadowColor: Colors.black.withValues(alpha: .12),
       borderRadius: BorderRadius.circular(20),
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       child: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(

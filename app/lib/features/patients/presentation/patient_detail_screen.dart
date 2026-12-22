@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/home/presentation/staff_access.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -460,42 +462,49 @@ class _DetailTabs extends StatelessWidget {
               child: Semantics(
                 selected: tab == selected,
                 button: true,
-                child: InkWell(
-                  key: Key('patient-detail-tab-${tab.name}'),
-                  borderRadius: BorderRadius.circular(SukunRadius.control - 2),
-                  onTap: () => onSelected(tab),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    constraints: const BoxConstraints(minHeight: 42),
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: tab == selected ? Colors.white : null,
-                      borderRadius: BorderRadius.circular(
-                        SukunRadius.control - 2,
-                      ),
-                      boxShadow: tab == selected
-                          ? [
-                              BoxShadow(
-                                color: SukunColors.nightNavy.withValues(
-                                  alpha: 0.10,
-                                ),
-                                blurRadius: 3,
-                                offset: const Offset(0, 1),
-                              ),
-                            ]
-                          : null,
+                child: SukunPressable(
+                  builder: (context, onHighlightChanged) => InkWell(
+                    onHighlightChanged: onHighlightChanged,
+                    key: Key('patient-detail-tab-${tab.name}'),
+                    borderRadius: BorderRadius.circular(
+                      SukunRadius.control - 2,
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        labels[tab]!,
-                        maxLines: 1,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: tab == selected
-                              ? SukunColors.nightNavy
-                              : SukunColors.muted,
-                          fontWeight: FontWeight.w600,
+                    onTap: () => onSelected(tab),
+                    child: AnimatedContainer(
+                      duration: SukunMotion.fast,
+                      curve: Curves.ease,
+                      constraints: const BoxConstraints(minHeight: 42),
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: tab == selected ? Colors.white : null,
+                        borderRadius: BorderRadius.circular(
+                          SukunRadius.control - 2,
+                        ),
+                        boxShadow: tab == selected
+                            ? [
+                                BoxShadow(
+                                  color: SukunColors.nightNavy.withValues(
+                                    alpha: 0.10,
+                                  ),
+                                  blurRadius: 3,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          labels[tab]!,
+                          maxLines: 1,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: tab == selected
+                                    ? SukunColors.nightNavy
+                                    : SukunColors.muted,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ),
                     ),

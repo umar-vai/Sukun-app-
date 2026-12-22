@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -97,6 +98,7 @@ class ProfileAvatar extends StatelessWidget {
 
 Future<void> showProfileSwitcherSheet(BuildContext context) {
   return showModalBottomSheet<void>(
+    sheetAnimationStyle: SukunMotion.sheet,
     context: context,
     isScrollControlled: true,
     showDragHandle: true,

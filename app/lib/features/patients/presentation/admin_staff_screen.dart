@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -68,6 +69,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
 
   Future<void> _add() async {
     final added = await showModalBottomSheet<bool>(
+      sheetAnimationStyle: SukunMotion.sheet,
       context: context,
       isScrollControlled: true,
       builder: (_) => _AddRaqiSheet(repository: _repository),
@@ -80,7 +82,7 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
 
   Future<void> _remove(Map<String, dynamic> member) async {
     final name = _label(member);
-    final ok = await showDialog<bool>(
+    final ok = await showSukunDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('$name-কে সরাবেন?'),

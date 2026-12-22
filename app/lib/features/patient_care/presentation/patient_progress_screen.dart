@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -132,33 +134,37 @@ class _RangeToggle extends StatelessWidget {
       children: [
         for (final days in const [7, 30])
           Expanded(
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => onChanged(days),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: value == days ? Colors.white : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: value == days
-                      ? [
-                          BoxShadow(
-                            color: SukunColors.nightNavy.withValues(
-                              alpha: 0.07,
+            child: SukunPressable(
+              builder: (context, onHighlightChanged) => InkWell(
+                onHighlightChanged: onHighlightChanged,
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => onChanged(days),
+                child: AnimatedContainer(
+                  duration: SukunMotion.fast,
+                  curve: Curves.ease,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    color: value == days ? Colors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: value == days
+                        ? [
+                            BoxShadow(
+                              color: SukunColors.nightNavy.withValues(
+                                alpha: 0.07,
+                              ),
+                              blurRadius: 12,
                             ),
-                            blurRadius: 12,
-                          ),
-                        ]
-                      : null,
-                ),
-                child: Text(
-                  '$days দিন',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: value == days
-                        ? SukunColors.deepTide
-                        : SukunColors.muted,
+                          ]
+                        : null,
+                  ),
+                  child: Text(
+                    '$days দিন',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: value == days
+                          ? SukunColors.deepTide
+                          : SukunColors.muted,
+                    ),
                   ),
                 ),
               ),

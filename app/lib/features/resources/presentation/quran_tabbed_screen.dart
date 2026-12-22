@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/resources/presentation/quran_continue_card.dart';
 import 'package:sukun_life/features/resources/data/quran_last_read_store.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -463,21 +464,32 @@ class _QuranApiSurahScreenState extends ConsumerState<QuranApiSurahScreen> {
           Scrollable.ensureVisible(
             target,
             alignment: 0.22,
-            duration: const Duration(milliseconds: 350),
-            curve: Curves.easeOut,
+            duration: SukunMotion.movement(
+              context,
+              const Duration(milliseconds: 280),
+            ),
+            curve: SukunMotion.easeInOut,
           );
         } else if (_scroll.hasClients && _verses.isNotEmpty) {
           final index = _verses.indexWhere((v) => v['verse_key'] == playingKey);
           if (index >= 0) {
             final approximate =
                 _scroll.position.maxScrollExtent * index / _verses.length;
-            unawaited(
-              _scroll.animateTo(
-                approximate.clamp(0.0, _scroll.position.maxScrollExtent),
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOut,
-              ),
+            final offset = approximate.clamp(
+              0.0,
+              _scroll.position.maxScrollExtent,
             );
+            if (SukunMotion.reduced(context)) {
+              _scroll.jumpTo(offset);
+            } else {
+              unawaited(
+                _scroll.animateTo(
+                  offset,
+                  duration: const Duration(milliseconds: 280),
+                  curve: SukunMotion.easeInOut,
+                ),
+              );
+            }
           }
         }
       });

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
@@ -256,34 +257,37 @@ class _AdminToolTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
+    return SukunPressable(
+      builder: (context, onHighlightChanged) => Material(
+        color: theme.colorScheme.surfaceContainerLow,
         borderRadius: BorderRadius.circular(16),
-        onTap: tool.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            children: [
-              SukunIconBadge(
-                icon: tool.icon,
-                size: 36,
-                backgroundColor: theme.colorScheme.surface,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  tool.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
+        child: InkWell(
+          onHighlightChanged: onHighlightChanged,
+          borderRadius: BorderRadius.circular(16),
+          onTap: tool.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                SukunIconBadge(
+                  icon: tool.icon,
+                  size: 36,
+                  backgroundColor: theme.colorScheme.surface,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    tool.label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

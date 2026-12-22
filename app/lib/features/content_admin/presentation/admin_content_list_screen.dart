@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/resources/domain/resource_search.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -78,6 +79,7 @@ class _AdminContentListScreenState
     var kind = _selectedKind;
     if (kind == AdminResourceKind.bookPdf) {
       kind = await showModalBottomSheet<AdminResourceKind>(
+        sheetAnimationStyle: SukunMotion.sheet,
         context: context,
         showDragHandle: true,
         builder: (sheet) => SafeArea(
@@ -492,6 +494,7 @@ class _ContentCard extends StatelessWidget {
             )
           else
             PopupMenuButton<_ItemAction>(
+              popUpAnimationStyle: SukunMotion.menu,
               key: ValueKey('content-actions-${item.id}'),
               enabled: onAction != null,
               tooltip: 'আরও',

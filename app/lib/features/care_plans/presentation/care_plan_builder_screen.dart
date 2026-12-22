@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/home/presentation/staff_access.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -734,6 +735,7 @@ class _ActionCard extends StatelessWidget {
                 icon: const Icon(Icons.edit_outlined),
               ),
               PopupMenuButton<String>(
+                popUpAnimationStyle: SukunMotion.menu,
                 tooltip: 'আরও কাজ',
                 onSelected: (value) {
                   if (value == 'duplicate') {

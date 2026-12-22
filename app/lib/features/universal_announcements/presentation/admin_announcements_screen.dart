@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -312,7 +313,7 @@ class _AdminAnnouncementEditorScreenState
       countdownEndsAt: draft.countdownEndsAt,
       linkUrl: draft.linkUrl,
     );
-    showDialog<void>(
+    showSukunDialog<void>(
       context: context,
       builder: (dialogContext) => Dialog(
         clipBehavior: Clip.antiAlias,

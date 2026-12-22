@@ -376,8 +376,7 @@ class _AccountPanel extends StatelessWidget {
         child: Column(
           children: [
             for (var i = 0; i < entries.length; i++) ...[
-              if (i != 0)
-                const Divider(height: 1, indent: 68, color: Color(0xFFEEF4F9)),
+              if (i != 0) const Divider(height: 1, indent: 68),
               ListTile(
                 key: entries[i].key,
                 contentPadding: const EdgeInsets.symmetric(

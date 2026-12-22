@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -253,6 +254,7 @@ class _BulkTemplateImportScreenState extends State<BulkTemplateImportScreen> {
         )
         .title;
     final result = await showModalBottomSheet<_CustomDraft>(
+      sheetAnimationStyle: SukunMotion.sheet,
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -1318,7 +1320,8 @@ class _BulkRow extends StatelessWidget {
     final selected = item != null;
     final problem = item?.problem;
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 180),
+      duration: SukunMotion.fast,
+      curve: Curves.ease,
       decoration: BoxDecoration(
         color: selected
             ? theme.colorScheme.primaryContainer.withValues(alpha: 0.45)
@@ -1581,7 +1584,7 @@ class _QuickNumbers extends StatelessWidget {
     final controller = TextEditingController(
       text: selected == null ? '' : '$selected',
     );
-    final value = await showDialog<int>(
+    final value = await showSukunDialog<int>(
       context: context,
       builder: (dialog) => AlertDialog(
         title: Text(label),

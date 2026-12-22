@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
@@ -194,7 +195,7 @@ class _PlanActionEditorScreenState
     };
     Map<String, int>? values;
     try {
-      values = await showDialog<Map<String, int>>(
+      values = await showSukunDialog<Map<String, int>>(
         context: context,
         builder: (dialog) => AlertDialog(
           title: Text(template.title),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
 import 'package:sukun_life/features/care_plans/domain/official_prescription_template_catalog.dart';
@@ -23,6 +24,7 @@ Future<String?> showResourcePickerSheet({
   bool includeOfficialTemplates = false,
 }) {
   return showModalBottomSheet<String>(
+    sheetAnimationStyle: SukunMotion.sheet,
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
@@ -47,6 +49,7 @@ Future<List<String>?> showResourceMultiPickerSheet({
   PickCanonicalQuranReference? onPickCanonicalQuran,
 }) {
   return showModalBottomSheet<List<String>>(
+    sheetAnimationStyle: SukunMotion.sheet,
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
@@ -113,7 +116,8 @@ class ResourcePickerField extends StatelessWidget {
                 }
               },
         child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 180),
+          duration: SukunMotion.fast,
+          curve: Curves.ease,
           opacity: enabled ? 1 : .55,
           child: Ink(
             padding: const EdgeInsets.all(16),
@@ -1417,7 +1421,8 @@ class _CheckMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedContainer(
-    duration: const Duration(milliseconds: 150),
+    duration: SukunMotion.fast,
+    curve: Curves.ease,
     width: 24,
     height: 24,
     decoration: BoxDecoration(

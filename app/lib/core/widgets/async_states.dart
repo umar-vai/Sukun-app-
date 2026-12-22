@@ -83,7 +83,8 @@ class _SukunLoadingMarkState extends State<_SukunLoadingMark>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1200),
+    // A quicker turn makes the same wait feel shorter.
+    duration: const Duration(milliseconds: 800),
   )..repeat();
 
   @override
@@ -101,7 +102,8 @@ class _SukunLoadingMarkState extends State<_SukunLoadingMark>
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          color: SukunColors.softBlue,
+          // Stronger than the soft card behind it, or only the dot shows.
+          color: SukunColors.sukunBlue.withValues(alpha: 0.22),
           width: widget.size < 36 ? 4 : 5,
         ),
       ),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
@@ -128,6 +129,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
 
   Future<void> _snooze(PatientTask task) async {
     final minutes = await showModalBottomSheet<int>(
+      sheetAnimationStyle: SukunMotion.sheet,
       context: context,
       useSafeArea: true,
       builder: (context) => Padding(
@@ -182,7 +184,7 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
   }
 
   Future<void> _skip(PatientTask task) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showSukunDialog<bool>(
       context: context,
       builder: (context) => Dialog(
         child: Padding(

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
+import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 
@@ -14,7 +16,7 @@ Future<bool> showSukunDecisionDialog({
   bool showCancel = true,
   bool barrierDismissible = true,
 }) async {
-  final result = await showDialog<bool>(
+  final result = await showSukunDialog<bool>(
     context: context,
     barrierDismissible: barrierDismissible,
     builder: (dialogContext) => Dialog(
@@ -122,15 +124,7 @@ class SukunSurface extends StatelessWidget {
           )
         : child;
     final paddedContent = Padding(padding: padding, child: themedChild);
-    final content = onTap == null
-        ? Material(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(radius),
-            clipBehavior: Clip.antiAlias,
-            child: paddedContent,
-          )
-        : _SurfaceInk(onTap: onTap!, radius: radius, child: paddedContent);
-    return DecoratedBox(
+    Widget surface(Widget content) => DecoratedBox(
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(radius),
@@ -164,17 +158,41 @@ class SukunSurface extends StatelessWidget {
       ),
       child: content,
     );
+    final tap = onTap;
+    if (tap == null) {
+      return surface(
+        Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(radius),
+          clipBehavior: Clip.antiAlias,
+          child: paddedContent,
+        ),
+      );
+    }
+    return SukunPressable(
+      pressedScale: SukunPressable.cardScale,
+      builder: (context, onHighlightChanged) => surface(
+        _SurfaceInk(
+          onTap: tap,
+          onHighlightChanged: onHighlightChanged,
+          radius: radius,
+          child: paddedContent,
+        ),
+      ),
+    );
   }
 }
 
 class _SurfaceInk extends StatelessWidget {
   const _SurfaceInk({
     required this.onTap,
+    required this.onHighlightChanged,
     required this.radius,
     required this.child,
   });
 
   final VoidCallback onTap;
+  final ValueChanged<bool> onHighlightChanged;
   final double radius;
   final Widget child;
 
@@ -183,7 +201,11 @@ class _SurfaceInk extends StatelessWidget {
     color: Colors.transparent,
     borderRadius: BorderRadius.circular(radius),
     clipBehavior: Clip.antiAlias,
-    child: InkWell(onTap: onTap, child: child),
+    child: InkWell(
+      onTap: onTap,
+      onHighlightChanged: onHighlightChanged,
+      child: child,
+    ),
   );
 }
 
@@ -503,30 +525,34 @@ class SukunFilterPill extends StatelessWidget {
     final selectedFill = night
         ? theme.colorScheme.primary
         : SukunColors.nightNavy;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected
-              ? selectedFill
-              : (night ? theme.colorScheme.surface : Colors.white),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
+    return SukunPressable(
+      builder: (context, onHighlightChanged) => InkWell(
+        onHighlightChanged: onHighlightChanged,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: AnimatedContainer(
+          duration: SukunMotion.fast,
+          curve: Curves.ease,
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+          decoration: BoxDecoration(
             color: selected
                 ? selectedFill
-                : (night ? theme.colorScheme.outline : SukunColors.border),
+                : (night ? theme.colorScheme.surface : Colors.white),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected
+                  ? selectedFill
+                  : (night ? theme.colorScheme.outline : SukunColors.border),
+            ),
           ),
-        ),
-        child: Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: selected
-                ? (night ? theme.colorScheme.onPrimary : Colors.white)
-                : (night ? theme.colorScheme.onSurface : SukunColors.muted),
-            fontWeight: FontWeight.w600,
+          child: Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: selected
+                  ? (night ? theme.colorScheme.onPrimary : Colors.white)
+                  : (night ? theme.colorScheme.onSurface : SukunColors.muted),
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -657,77 +683,88 @@ class SukunChoiceField<T> extends StatelessWidget {
     return Semantics(
       button: true,
       label: '$label, ${selected?.title ?? placeholder}',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: !enabled
-            ? null
-            : () async {
-                final result = await showModalBottomSheet<T>(
-                  context: context,
-                  useSafeArea: true,
-                  isScrollControlled: true,
-                  builder: (context) => _SukunChoiceSheet<T>(
-                    title: sheetTitle ?? label,
-                    options: options,
-                    value: value,
-                  ),
-                );
-                if (result != null) onChanged(result);
-              },
-        child: AnimatedOpacity(
-          duration: const Duration(milliseconds: 180),
-          opacity: enabled ? 1 : 0.55,
-          child: Ink(
-            padding: const EdgeInsets.all(17),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: SukunColors.border),
-            ),
-            child: Row(
-              children: [
-                if (selected?.icon != null) ...[
-                  SukunIconBadge(icon: selected!.icon!, size: 42),
-                  const SizedBox(width: 13),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        label,
-                        style: Theme.of(context).textTheme.labelSmall
-                            ?.copyWith(color: SukunColors.muted),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        selected?.title ?? placeholder,
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: selected == null
-                              ? Theme.of(context).colorScheme.onSurfaceVariant
-                              : Theme.of(context).colorScheme.onSurface,
-                        ),
-                      ),
-                      if ((selected?.description ?? helperText)
-                          case final text?) ...[
-                        const SizedBox(height: 4),
+      child: SukunPressable(
+        pressedScale: SukunPressable.cardScale,
+        builder: (context, onHighlightChanged) => InkWell(
+          onHighlightChanged: onHighlightChanged,
+          borderRadius: BorderRadius.circular(18),
+          onTap: !enabled
+              ? null
+              : () async {
+                  final result = await showModalBottomSheet<T>(
+                    sheetAnimationStyle: SukunMotion.sheet,
+                    context: context,
+                    useSafeArea: true,
+                    isScrollControlled: true,
+                    builder: (context) => _SukunChoiceSheet<T>(
+                      title: sheetTitle ?? label,
+                      options: options,
+                      value: value,
+                    ),
+                  );
+                  if (result != null) onChanged(result);
+                },
+          child: AnimatedOpacity(
+            duration: SukunMotion.fast,
+            curve: Curves.ease,
+            opacity: enabled ? 1 : 0.55,
+            child: Ink(
+              padding: const EdgeInsets.all(17),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+              ),
+              child: Row(
+                children: [
+                  if (selected?.icon != null) ...[
+                    SukunIconBadge(icon: selected!.icon!, size: 42),
+                    const SizedBox(width: 13),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          text,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall
+                          label,
+                          style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(color: SukunColors.muted),
                         ),
+                        const SizedBox(height: 4),
+                        Text(
+                          selected?.title ?? placeholder,
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                color: selected == null
+                                    ? Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant
+                                    : Theme.of(context).colorScheme.onSurface,
+                              ),
+                        ),
+                        if ((selected?.description ?? helperText)
+                            case final text?) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            text,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: SukunColors.muted),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: SukunColors.deepTide,
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: SukunColors.deepTide,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -804,8 +841,7 @@ class _SukunChoiceSheet<T> extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
+                      Container(
                         width: 24,
                         height: 24,
                         decoration: BoxDecoration(
@@ -963,54 +999,57 @@ class _SukunNavItem extends StatelessWidget {
       label: destination.badgeCount > 0
           ? '${destination.label}, ${destination.badgeCount}টি নতুন'
           : destination.label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                width: selected ? 54 : 40,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: selected ? activeBackground : Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                alignment: Alignment.center,
-                child: Badge(
-                  isLabelVisible: destination.badgeCount > 0,
-                  backgroundColor: SukunColors.error,
-                  textColor: Colors.white,
-                  label: Text(
-                    destination.badgeCount > 9
-                        ? '9+'
-                        : '${destination.badgeCount}',
+      child: SukunPressable(
+        builder: (context, onHighlightChanged) => InkWell(
+          onHighlightChanged: onHighlightChanged,
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AnimatedContainer(
+                  duration: SukunMotion.fast,
+                  curve: Curves.ease,
+                  width: 54,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: selected ? activeBackground : Colors.transparent,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Icon(
-                    selected ? destination.selectedIcon : destination.icon,
-                    size: 22,
-                    color: selected ? activeIcon : scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 3),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  destination.label,
-                  maxLines: 1,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: selected ? activeLabel : scheme.onSurfaceVariant,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  alignment: Alignment.center,
+                  child: Badge(
+                    isLabelVisible: destination.badgeCount > 0,
+                    backgroundColor: SukunColors.error,
+                    textColor: Colors.white,
+                    label: Text(
+                      destination.badgeCount > 9
+                          ? '9+'
+                          : '${destination.badgeCount}',
+                    ),
+                    child: Icon(
+                      selected ? destination.selectedIcon : destination.icon,
+                      size: 22,
+                      color: selected ? activeIcon : scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    destination.label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: selected ? activeLabel : scheme.onSurfaceVariant,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1050,7 +1089,8 @@ class SukunStepper extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
+                      duration: SukunMotion.standard,
+                      curve: Curves.ease,
                       height: 4,
                       decoration: BoxDecoration(
                         color: i <= current

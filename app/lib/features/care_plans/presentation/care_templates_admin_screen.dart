@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
@@ -104,7 +105,7 @@ class _CareTemplatesAdminScreenState
     bool active,
   ) async {
     if (!active) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showSukunDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text('"${template.title}" সরাবেন?'),

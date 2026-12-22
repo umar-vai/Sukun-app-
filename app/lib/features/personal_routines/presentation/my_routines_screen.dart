@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
@@ -74,7 +75,11 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
       if (target != null && target.mounted) {
         Scrollable.ensureVisible(
           target,
-          duration: const Duration(milliseconds: 300),
+          duration: SukunMotion.movement(
+            target,
+            const Duration(milliseconds: 280),
+          ),
+          curve: SukunMotion.easeInOut,
         );
       }
     });
@@ -170,7 +175,7 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
 
   Future<void> _createRoutine() async {
     final controller = TextEditingController(text: 'আমার নতুন রুটিন');
-    final title = await showDialog<String>(
+    final title = await showSukunDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('নতুন রুটিন'),
@@ -360,7 +365,7 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
     }
 
     String? formError;
-    final result = await showDialog<bool>(
+    final result = await showSukunDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (context, update) => AlertDialog(

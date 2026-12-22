@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/router/app_router.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
@@ -226,38 +227,41 @@ class _UniversalNoticeAutoPopupState
                                         MediaQuery.sizeOf(context).height *
                                         0.84,
                                   ),
-                                  child: Material(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .surface,
-                                    elevation: 14,
-                                    borderRadius: BorderRadius.circular(22),
-                                    clipBehavior: Clip.antiAlias,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          height: 5,
-                                          color: const Color(0xFFE6B53D),
-                                        ),
-                                        Flexible(
-                                          child: UniversalNoticePanel(
-                                            notice: notice,
-                                            image: notice.imagePath == null
-                                                ? null
-                                                : NetworkImage(
-                                                    ref
-                                                        .read(
-                                                          announcementRepositoryProvider,
-                                                        )
-                                                        .imageUrl(
-                                                          notice.imagePath!,
-                                                        ),
-                                                  ),
-                                            onClose: _close,
+                                  child: SukunEntrance(
+                                    scaleFrom: 0.96,
+                                    child: Material(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .surface,
+                                      elevation: 14,
+                                      borderRadius: BorderRadius.circular(22),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Container(
+                                            height: 5,
+                                            color: const Color(0xFFE6B53D),
                                           ),
-                                        ),
-                                      ],
+                                          Flexible(
+                                            child: UniversalNoticePanel(
+                                              notice: notice,
+                                              image: notice.imagePath == null
+                                                  ? null
+                                                  : NetworkImage(
+                                                      ref
+                                                          .read(
+                                                            announcementRepositoryProvider,
+                                                          )
+                                                          .imageUrl(
+                                                            notice.imagePath!,
+                                                          ),
+                                                    ),
+                                              onClose: _close,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/media_library/presentation/audio_library_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -419,6 +420,7 @@ class _PlayerBodyState extends ConsumerState<_PlayerBody> {
           builder: (context, snapshot) {
             final speed = snapshot.data ?? 1.0;
             return PopupMenuButton<double>(
+              popUpAnimationStyle: SukunMotion.menu,
               key: const ValueKey('audio-speed-menu'),
               tooltip: 'শোনার গতি',
               onSelected: (value) =>
@@ -451,6 +453,7 @@ class _PlayerBodyState extends ConsumerState<_PlayerBody> {
           },
         ),
         PopupMenuButton<int>(
+          popUpAnimationStyle: SukunMotion.menu,
           key: const ValueKey('audio-sleep-timer'),
           tooltip: 'স্লিপ টাইমার',
           icon: Icon(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Reuses the existing verified canonical Quran Edge API. No verse text,
@@ -7,6 +8,7 @@ Future<int?> showPersonalSurahPicker({
   required BuildContext context,
   required Set<int> exclude,
 }) => showModalBottomSheet<int>(
+  sheetAnimationStyle: SukunMotion.sheet,
   context: context,
   useSafeArea: true,
   isScrollControlled: true,
