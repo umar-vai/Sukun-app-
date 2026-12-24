@@ -17,6 +17,7 @@ import 'package:sukun_life/features/patients/data/patients_providers.dart';
 import 'package:sukun_life/features/patients/data/prescription_documents_providers.dart';
 import 'package:sukun_life/features/patients/domain/patient_inputs.dart';
 import 'package:sukun_life/features/patients/domain/prescription.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/patients/domain/prescription_document.dart';
 import 'package:uuid/uuid.dart';
 
@@ -797,7 +798,7 @@ class _SessionDateTile extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.event_outlined),
         title: const Text('সেশনের তারিখ'),
-        subtitle: Text(date == null ? 'নির্ধারিত নয়' : _formatDate(date!)),
+        subtitle: Text(date == null ? 'নির্ধারিত নয়' : banglaDate(date!)),
         trailing: date == null
             ? const Icon(Icons.chevron_right)
             : IconButton(
@@ -817,10 +818,6 @@ String? _mimeTypeFor(String? extension) => switch (extension?.toLowerCase()) {
   'png' => 'image/png',
   _ => null,
 };
-
-String _formatDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';
 
 String _formatBytes(int bytes) {
   if (bytes < 1024) return '$bytes B';

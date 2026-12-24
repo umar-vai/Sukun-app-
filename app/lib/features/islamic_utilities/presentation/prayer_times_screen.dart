@@ -275,7 +275,7 @@ class _PrayerScheduleView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
-                        _time(context, schedule.nextPrayer.time),
+                        banglaClock(schedule.nextPrayer.time),
                         style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(color: Colors.white),
                       ),
@@ -415,7 +415,7 @@ class _PrayerRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Text(
-            _time(context, entry.time),
+            banglaClock(entry.time),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: foreground,
               fontWeight: FontWeight.w700,
@@ -426,8 +426,5 @@ class _PrayerRow extends StatelessWidget {
     );
   }
 }
-
-String _time(BuildContext context, DateTime value) =>
-    TimeOfDay.fromDateTime(value).format(context);
 
 String _longDate(DateTime value) => banglaWeekdayDate(value);

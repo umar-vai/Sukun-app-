@@ -18,6 +18,7 @@ import 'package:sukun_life/features/resources/domain/resource_browsing.dart';
 import 'package:sukun_life/features/resources/presentation/ruqyah_topic_browser.dart';
 import 'package:sukun_life/features/resources/presentation/ruqyah_ayat_library.dart';
 import 'package:sukun_life/features/resources/presentation/self_ruqyah_guide_index.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/audio_player_screen.dart';
 
 class QuranBrowserScreen extends ConsumerWidget {
@@ -27,16 +28,17 @@ class QuranBrowserScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(resourcesRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text("Qur'an")),
+      appBar: AppBar(title: const Text('কুরআন')),
       body: FutureBuilder<List<QuranSurahSummary>>(
         future: repository.browseSurahs(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const AppLoadingState(label: 'Loading Surahs');
+            return const AppLoadingState(label: 'সূরার তালিকা আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return const AppErrorState(
+            return AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+              onRetry: () => ref.invalidate(resourcesRepositoryProvider),
             );
           }
           final surahs = snapshot.data ?? const <QuranSurahSummary>[];
@@ -44,7 +46,7 @@ class QuranBrowserScreen extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
             children: [
               const SukunPageIntro(
-                title: "Qur'an",
+                title: 'কুরআন',
                 subtitle: 'সূরা ও আয়াত',
                 trailing: SukunIconBadge(
                   icon: Icons.menu_book_rounded,
@@ -123,7 +125,7 @@ class QuranBrowserScreen extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  '${surah.surahNumber} · ${surah.name} · ${surah.ayahCount} আয়াত',
+                                  '${banglaDigits(surah.surahNumber)} · ${surah.name} · ${banglaDigits(surah.ayahCount)} আয়াত',
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(color: context.tones.muted),
                                 ),
@@ -151,12 +153,13 @@ class QuranSurahScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: Text('Surah $surahNumber')),
+      appBar: AppBar(title: Text('সূরা ${banglaDigits(surahNumber)}')),
       body: FutureBuilder<List<ContentResource>>(
-        future: ref.read(resourcesRepositoryProvider).browseSurah(surahNumber),
+        future: ref.watch(resourcesRepositoryProvider).browseSurah(surahNumber),
         builder: (context, snapshot) => _ResourceFutureList(
           snapshot: snapshot,
-          emptyTitle: 'No Ayat published for this Surah',
+          onRetry: () => ref.invalidate(resourcesRepositoryProvider),
+          emptyTitle: 'এই সূরার আয়াত এখনো প্রকাশ করা হয়নি',
           itemBuilder: (resource) =>
               resource.arabicText?.trim().isNotEmpty == true
               ? AyahReadingCard(
@@ -184,15 +187,16 @@ class QuranCollectionsScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('আয়াতের সংকলন')),
       body: FutureBuilder<List<ContentCollection>>(
         future: ref
-            .read(resourcesRepositoryProvider)
+            .watch(resourcesRepositoryProvider)
             .browseCollections(types: const {'selected_ayat', 'ruqyah_ayat'}),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const AppLoadingState(label: 'সংকলন আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return const AppErrorState(
+            return AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+              onRetry: () => ref.invalidate(resourcesRepositoryProvider),
             );
           }
           final collections = snapshot.data ?? const <ContentCollection>[];
@@ -207,7 +211,7 @@ class QuranCollectionsScreen extends ConsumerWidget {
               )
               .toList(growable: false);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 40),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
             children: [
               const SukunPageIntro(
                 eyebrow: 'নির্বাচিত আয়াত',
@@ -331,15 +335,16 @@ class QuranCollectionDetailScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('আয়াতের সংকলন')),
       body: FutureBuilder<ContentCollectionDetails?>(
         future: ref
-            .read(resourcesRepositoryProvider)
+            .watch(resourcesRepositoryProvider)
             .getCollection(collectionId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const AppLoadingState(label: 'সংকলন আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return const AppErrorState(
+            return AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+              onRetry: () => ref.invalidate(resourcesRepositoryProvider),
             );
           }
           final details = snapshot.data;
@@ -407,8 +412,9 @@ class _HadithBrowserScreenState extends ConsumerState<HadithBrowserScreen> {
             return const AppLoadingState(label: 'হাদিসের বিষয় আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return const AppErrorState(
+            return AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+              onRetry: () => ref.invalidate(resourcesRepositoryProvider),
             );
           }
           final data = snapshot.data!;
@@ -436,7 +442,7 @@ class _HadithBrowserScreenState extends ConsumerState<HadithBrowserScreen> {
                   for (final topic in data.$1)
                     SukunFilterPill(
                       label:
-                          '${topic.nameBn ?? topic.name} (${topic.resourceCount})',
+                          '${topic.nameBn ?? topic.name} (${banglaDigits(topic.resourceCount)})',
                       selected: _topicSlug == topic.slug,
                       onTap: () => setState(() => _topicSlug = topic.slug),
                     ),
@@ -536,6 +542,9 @@ class _TaxonomyBrowserScreenState extends ConsumerState<TaxonomyBrowserScreen> {
     _resourcesFuture = _loadResources();
   }
 
+  void _reloadResources() =>
+      setState(() => _resourcesFuture = _loadResources());
+
   void _openRuqyahItem(ContentResource resource) {
     if (resource.type == 'audio' &&
         AudioLibraryActions.supports(resource.linkedResource)) {
@@ -611,8 +620,9 @@ class _TaxonomyBrowserScreenState extends ConsumerState<TaxonomyBrowserScreen> {
                   return const AppLoadingState(label: 'পাঠ আনা হচ্ছে');
                 }
                 if (snapshot.hasError) {
-                  return const AppErrorState(
+                  return AppErrorState(
                     message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+                    onRetry: _reloadResources,
                   );
                 }
                 final resources = snapshot.data ?? const <ContentResource>[];
@@ -624,7 +634,7 @@ class _TaxonomyBrowserScreenState extends ConsumerState<TaxonomyBrowserScreen> {
                   children: [
                     if (isIndex) ...[
                       SukunPageIntro(
-                        title: isDua ? 'দোয়া ও আযকার' : 'রুকইয়াহ',
+                        title: isDua ? 'দোয়া ও যিকর' : 'রুকইয়াহ',
                         subtitle: isDua
                             ? 'দৈনন্দিন দোয়া ও যিকির'
                             : 'অডিও, আয়াত ও আমল',
@@ -664,11 +674,13 @@ class _TaxonomyBrowserScreenState extends ConsumerState<TaxonomyBrowserScreen> {
 class _ResourceFutureList extends StatelessWidget {
   const _ResourceFutureList({
     required this.snapshot,
+    required this.onRetry,
     required this.emptyTitle,
     required this.itemBuilder,
   });
 
   final AsyncSnapshot<List<ContentResource>> snapshot;
+  final VoidCallback onRetry;
   final String emptyTitle;
   final Widget Function(ContentResource) itemBuilder;
 
@@ -678,8 +690,9 @@ class _ResourceFutureList extends StatelessWidget {
       return const AppLoadingState(label: 'পাঠ আনা হচ্ছে…');
     }
     if (snapshot.hasError) {
-      return const AppErrorState(
+      return AppErrorState(
         message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+        onRetry: onRetry,
       );
     }
     final resources = snapshot.data ?? const <ContentResource>[];

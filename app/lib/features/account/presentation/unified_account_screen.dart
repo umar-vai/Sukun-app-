@@ -171,7 +171,7 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
       body: LayoutBuilder(
         builder: (context, bounds) {
           final wide = bounds.maxWidth >= 760;
-          final horizontal = wide ? 28.0 : 16.0;
+          final horizontal = wide ? 28.0 : 20.0;
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 980),

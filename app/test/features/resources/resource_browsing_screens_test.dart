@@ -62,7 +62,7 @@ void main() {
 
       expect(find.text('Selected & Ruqyah Ayat'), findsOneWidget);
       expect(find.text('আল-ফাতিহা'), findsOneWidget);
-      expect(find.text('1 · Al-Fatihah · 2 আয়াত'), findsOneWidget);
+      expect(find.text('১ · Al-Fatihah · ২ আয়াত'), findsOneWidget);
     },
   );
 
@@ -203,7 +203,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('আখলাক (1)'), findsOneWidget);
+    expect(find.text('আখলাক (১)'), findsOneWidget);
     expect(find.text('Approved Hadith fixture'), findsOneWidget);
     expect(
       find.text('Fixture collection • Fixture book • 42 • Sahih'),

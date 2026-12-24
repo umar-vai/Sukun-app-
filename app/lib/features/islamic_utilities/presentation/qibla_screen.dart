@@ -9,6 +9,7 @@ import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/compass_reading.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_settings.dart';
 
 class QiblaScreen extends ConsumerStatefulWidget {
@@ -47,8 +48,11 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
             return const AppLoadingState(label: 'কিবলার দিক নির্ণয় হচ্ছে');
           }
           if (snapshot.hasError) {
-            return const AppErrorState(
+            return AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+              onRetry: () => setState(() {
+                _settings = ref.read(utilityPreferencesStoreProvider).load();
+              }),
             );
           }
           final settings = snapshot.data!;
@@ -201,7 +205,7 @@ class _QiblaView extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               Text(
-                '${bearing.toStringAsFixed(1)}°',
+                '${banglaDigits(bearing.toStringAsFixed(1))}°',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineLarge
                     ?.copyWith(color: Colors.white),
@@ -210,7 +214,7 @@ class _QiblaView extends StatelessWidget {
               if (reading.heading != null) ...[
                 const SizedBox(height: 7),
                 Text(
-                  'ফোনের দিক ${reading.heading!.round()}°',
+                  'ফোনের দিক ${banglaDigits(reading.heading!.round())}°',
                   style: const TextStyle(color: Colors.white70),
                 ),
               ],

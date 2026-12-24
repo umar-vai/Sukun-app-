@@ -351,14 +351,14 @@ void main() {
   });
 
   test('time labels include hours and skip targets stay within bounds', () {
-    expect(formatAudioDockTime(Duration.zero), '0:00');
+    expect(formatAudioDockTime(Duration.zero), '০:০০');
     expect(
       formatAudioDockTime(const Duration(minutes: 30, seconds: 7)),
-      '30:07',
+      '৩০:০৭',
     );
     expect(
       formatAudioDockTime(const Duration(hours: 1, minutes: 5, seconds: 9)),
-      '1:05:09',
+      '১:০৫:০৯',
     );
     expect(
       audioDockClampedSeekTarget(

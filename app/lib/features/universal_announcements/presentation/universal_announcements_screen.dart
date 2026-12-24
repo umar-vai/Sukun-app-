@@ -16,6 +16,7 @@ import 'package:sukun_life/core/notifications/public_notice_tap_qa_diagnostics.d
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/universal_announcements/data/universal_notice_seen_store.dart';
 import 'package:sukun_life/features/notice_center/data/notice_center_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/notice_center/presentation/amal_reminders_tab.dart';
 
 /// One public notice is always addressed by stable UUID. The route is valid
@@ -292,11 +293,11 @@ class _UniversalNoticeCountdownState extends State<UniversalNoticeCountdown> {
     final hours = (seconds % 86400) ~/ 3600;
     final minutes = (seconds % 3600) ~/ 60;
     final sec = seconds % 60;
-    String pad(int n) => n.toString().padLeft(2, '0');
+    String pad(int n) => banglaDigits(n.toString().padLeft(2, '0'));
     final time = expired
         ? 'সময় শেষ'
         : days > 0
-        ? '$days দিন ${pad(hours)}:${pad(minutes)}:${pad(sec)}'
+        ? '${banglaDigits(days)} দিন ${pad(hours)}:${pad(minutes)}:${pad(sec)}'
         : '${pad(hours)}:${pad(minutes)}:${pad(sec)}';
     return Semantics(
       label: expired ? 'কাউন্টডাউন শেষ' : 'কাউন্টডাউন বাকি $time',
@@ -421,7 +422,7 @@ class NoticeCountBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$countটি নতুন',
+    label: '${banglaDigits(count)}টি নতুন',
     excludeSemantics: true,
     child: Container(
       constraints: const BoxConstraints(minWidth: 18),
@@ -433,7 +434,7 @@ class NoticeCountBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(9),
       ),
       child: Text(
-        count > 9 ? '9+' : '$count',
+        count > 9 ? '9+' : banglaDigits(count),
         style: const TextStyle(
           color: Colors.white,
           fontSize: 11,

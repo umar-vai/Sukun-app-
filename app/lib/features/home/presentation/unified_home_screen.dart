@@ -242,7 +242,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
                       ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -690,7 +690,7 @@ String formatPrayerCountdown(Duration remaining) {
   final hours = (seconds ~/ 3600).toString().padLeft(2, '0');
   final minutes = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
   final secs = (seconds % 60).toString().padLeft(2, '0');
-  return '$hours:$minutes:$secs';
+  return banglaDigits('$hours:$minutes:$secs');
 }
 
 /// Next-prayer tile with explicit contrast in both light and dark mode.
@@ -912,7 +912,9 @@ class _HomeGreeting extends StatelessWidget {
                       backgroundColor: SukunColors.error,
                       textColor: Colors.white,
                       offset: const Offset(7, -6),
-                      label: Text(noticeCount > 9 ? '9+' : '$noticeCount'),
+                      label: Text(
+                        noticeCount > 9 ? '৯+' : banglaDigits(noticeCount),
+                      ),
                       child: Icon(
                         Icons.notifications_none_rounded,
                         size: 22,

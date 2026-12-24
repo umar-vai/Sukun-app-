@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
@@ -106,13 +107,9 @@ class _AdminAllUsersScreenState extends State<AdminAllUsersScreen> {
                   future: _people,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
-                      return _Message(
-                        icon: Icons.cloud_off_rounded,
-                        text: 'তালিকা আনা যাচ্ছে না',
-                        action: TextButton(
-                          onPressed: _reload,
-                          child: const Text('আবার চেষ্টা'),
-                        ),
+                      return AppErrorState(
+                        message: 'তালিকা আনা যাচ্ছে না।',
+                        onRetry: _reload,
                       );
                     }
                     if (!snapshot.hasData) {
@@ -123,13 +120,14 @@ class _AdminAllUsersScreenState extends State<AdminAllUsersScreen> {
                     }
                     final people = snapshot.data!;
                     if (people.isEmpty) {
-                      return _Message(
+                      return AppEmptyState(
                         icon: searching
                             ? Icons.search_off_rounded
                             : Icons.people_outline_rounded,
-                        text: searching
+                        title: searching
                             ? 'কাউকে পাওয়া যায়নি'
                             : 'এখনো কোনো রোগী নেই',
+                        message: '',
                       );
                     }
                     return Column(
@@ -142,8 +140,8 @@ class _AdminAllUsersScreenState extends State<AdminAllUsersScreen> {
                           ),
                           child: Text(
                             searching
-                                ? 'ফলাফল · ${people.length}'
-                                : 'রোগী · ${people.length}',
+                                ? 'ফলাফল · ${banglaDigits(people.length)}'
+                                : 'রোগী · ${banglaDigits(people.length)}',
                             style: theme.textTheme.titleSmall?.copyWith(
                               color: context.tones.muted,
                             ),
@@ -197,27 +195,6 @@ class _AdminAllUsersScreenState extends State<AdminAllUsersScreen> {
       ),
     );
   }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.icon, required this.text, this.action});
-
-  final IconData icon;
-  final String text;
-  final Widget? action;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 48),
-    child: Column(
-      children: [
-        Icon(icon, size: 44, color: context.tones.muted),
-        const SizedBox(height: SukunSpace.md),
-        Text(text, style: Theme.of(context).textTheme.titleMedium),
-        ?action,
-      ],
-    ),
-  );
 }
 
 /// One person row: avatar initial, name, patient number or contact, and a

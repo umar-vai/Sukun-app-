@@ -69,6 +69,8 @@ abstract final class SukunTheme {
       textTheme: textTheme,
       pageTransitionsTheme: _pageTransitions,
       tooltipTheme: _tooltips,
+      // Plain icons follow the text colour instead of Flutter's black.
+      iconTheme: IconThemeData(color: SukunColors.nightNavy),
       appBarTheme: AppBarTheme(
         backgroundColor: SukunColors.canvas,
         foregroundColor: SukunColors.nightNavy,
@@ -169,6 +171,7 @@ abstract final class SukunTheme {
           borderRadius: BorderRadius.circular(SukunRadius.chip),
         ),
         labelStyle: textTheme.labelMedium,
+        checkmarkColor: SukunColors.deepTide,
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
       ),
       dialogTheme: const DialogThemeData(
@@ -303,6 +306,8 @@ abstract final class SukunTheme {
         onSurface: lightText,
         onSurfaceVariant: tones.muted,
         surfaceContainerLow: surfaceLow,
+        secondaryContainer: surfaceLow,
+        onSecondaryContainer: lightText,
         error: tones.error,
         onError: const Color(0xFF4A1410),
         outline: outline,
@@ -324,21 +329,35 @@ abstract final class SukunTheme {
       textTheme: textTheme,
       pageTransitionsTheme: _pageTransitions,
       tooltipTheme: _tooltips,
+      iconTheme: const IconThemeData(color: lightText),
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: lightText,
-        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: textTheme.titleMedium,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleSpacing: SukunSpace.page,
+        toolbarHeight: 64,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          fontSize: 19,
+        ),
       ),
       cardTheme: CardThemeData(
         color: surface,
+        surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(SukunRadius.card)),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: sukunPressableButton(
           FilledButton.styleFrom(
+            // The same button colour as day mode.
+            backgroundColor: SukunColors.deepTide,
+            foregroundColor: Colors.white,
             minimumSize: const Size(48, 52),
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
@@ -370,6 +389,7 @@ abstract final class SukunTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(SukunRadius.hero)),
         ),
@@ -388,12 +408,120 @@ abstract final class SukunTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surfaceLow,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 17,
+        ),
+        labelStyle: textTheme.bodyMedium?.copyWith(color: tones.muted),
+        hintStyle: textTheme.bodyMedium?.copyWith(color: tones.muted),
+        helperStyle: textTheme.bodySmall?.copyWith(color: tones.muted),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(SukunRadius.control),
+          borderSide: BorderSide(color: outline),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(SukunRadius.control),
+          borderSide: BorderSide(color: outline),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(SukunRadius.control),
+          borderSide: BorderSide(color: palette.darkAccent, width: 2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(SukunRadius.control),
+          borderSide: BorderSide(color: tones.error),
+        ),
       ),
-      dividerTheme: DividerThemeData(color: outline),
+      dividerTheme: DividerThemeData(color: outline, thickness: 1, space: 1),
+      chipTheme: base.chipTheme.copyWith(
+        backgroundColor: surface,
+        selectedColor: tones.raised,
+        side: BorderSide(color: outline),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SukunRadius.chip),
+        ),
+        labelStyle: textTheme.labelMedium,
+        checkmarkColor: palette.darkAccent,
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: SukunColors.deepTide,
+        foregroundColor: Colors.white,
+        elevation: 3,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(SukunRadius.tile)),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: palette.darkAccent,
+        contentPadding: const EdgeInsets.symmetric(horizontal: SukunSpace.lg),
+        titleTextStyle: textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+        subtitleTextStyle: textTheme.bodySmall?.copyWith(color: tones.muted),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? Colors.white : null,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? SukunColors.deepTide
+              : null,
+        ),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? tones.raised : surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? palette.darkAccent
+                : tones.muted,
+          ),
+          side: WidgetStatePropertyAll(BorderSide(color: outline)),
+          shape: const WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(
+                Radius.circular(SukunRadius.control),
+              ),
+            ),
+          ),
+        ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: palette.darkAccent,
+        unselectedLabelColor: tones.muted,
+        labelStyle: textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+        unselectedLabelStyle: textTheme.titleSmall?.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+        indicatorSize: TabBarIndicatorSize.label,
+        indicator: UnderlineTabIndicator(
+          borderSide: BorderSide(color: palette.darkAccent, width: 3),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+        ),
+        dividerColor: outline,
+        overlayColor: WidgetStatePropertyAll(
+          palette.darkAccent.withValues(alpha: 0.08),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: palette.darkAccent,
+        linearTrackColor: surfaceLow,
+        linearMinHeight: 7,
+      ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: surfaceLow,
+        backgroundColor: tones.raised,
         contentTextStyle: textTheme.bodyMedium,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
     return SukunPaletteTheme.apply(normalTheme, accentPalette);

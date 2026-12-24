@@ -6,6 +6,7 @@ import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/reader_settings_sheet.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:audio_service/audio_service.dart';
@@ -414,7 +415,9 @@ class _RuqyahAyatLibraryState extends State<RuqyahAyatLibrary> {
                                   ),
                                   child: Row(
                                     children: [
-                                      CircleAvatar(child: Text('${index + 1}')),
+                                      CircleAvatar(
+                                        child: Text(banglaDigits(index + 1)),
+                                      ),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
@@ -433,7 +436,7 @@ class _RuqyahAyatLibraryState extends State<RuqyahAyatLibrary> {
                                             ),
                                             const SizedBox(height: 3),
                                             Text(
-                                              '${section.subtitle} · ${groups[index].length}টি',
+                                              '${section.subtitle} · ${banglaDigits(groups[index].length)}টি',
                                               style: Theme.of(context)
                                                   .textTheme
                                                   .bodySmall,
@@ -725,7 +728,7 @@ class _RuqyahSectionReaderState extends State<_RuqyahSectionReader> {
                     ListTile(
                       selected: i == _section,
                       dense: true,
-                      leading: Text('${i + 1}'),
+                      leading: Text(banglaDigits(i + 1)),
                       title: Text(ruqyahSections[i].title),
                       onTap: () => _changeSection(i),
                     ),
@@ -734,7 +737,7 @@ class _RuqyahSectionReaderState extends State<_RuqyahSectionReader> {
             ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
               children: [
                 if (!showSidebar)
                   DropdownButtonFormField<int>(
@@ -765,7 +768,9 @@ class _RuqyahSectionReaderState extends State<_RuqyahSectionReader> {
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
                         const SizedBox(height: 5),
-                        Text('${section.subtitle} · ${entries.length}টি পাঠ'),
+                        Text(
+                          '${section.subtitle} · ${banglaDigits(entries.length)}টি পাঠ',
+                        ),
                         if (hasAudio) ...[
                           const SizedBox(height: 12),
                           OutlinedButton.icon(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/domain/resource_search.dart';
 
 /// The list of live suggestions shown right under a search field while the
@@ -93,7 +94,7 @@ class LiveSearchSuggestionList<T> extends StatelessWidget {
                       const SizedBox(width: 8),
                       Text(
                         suggestions[i].item == null && suggestions[i].count > 0
-                            ? '${suggestions[i].kind} · ${suggestions[i].count}'
+                            ? '${suggestions[i].kind} · ${banglaDigits(suggestions[i].count)}'
                             : suggestions[i].kind,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: scheme.onSurfaceVariant,
@@ -120,7 +121,7 @@ class LiveSearchSuggestionList<T> extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          '“$query” সম্পর্কিত সব $totalMatchesটি ফলাফল দেখুন',
+                          '“$query” সম্পর্কিত সব ${banglaDigits(totalMatches)}টি ফলাফল দেখুন',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: context.accentText,
                             fontWeight: FontWeight.w600,
@@ -213,7 +214,9 @@ class SearchKindChips extends StatelessWidget {
           for (final filter in filters) ...[
             ChoiceChip(
               key: Key('search-kind-${filter.slug}'),
-              label: Text('${filter.label} (${counts[filter.slug] ?? 0})'),
+              label: Text(
+                '${filter.label} (${banglaDigits(counts[filter.slug] ?? 0)})',
+              ),
               selected: selected == filter.slug,
               onSelected: (_) => onSelected(filter.slug),
             ),

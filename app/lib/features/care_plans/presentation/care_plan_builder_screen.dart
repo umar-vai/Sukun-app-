@@ -17,6 +17,7 @@ import 'package:sukun_life/features/care_plans/domain/care_plan.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action_approval.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/presentation/bulk_template_import_screen.dart';
 import 'package:uuid/uuid.dart';
 
@@ -213,9 +214,10 @@ class _CarePlanBuilderScreenState extends ConsumerState<CarePlanBuilderScreen> {
     if (_working) return;
     final details = [
       '${_frequencyLabel(action.frequency)} · ${_timingLabel(action)}',
-      if (action.countTarget != null) 'কতবার: ${action.countTarget}',
+      if (action.countTarget != null)
+        'কতবার: ${banglaDigits(action.countTarget!)}',
       if (action.durationMinutes != null)
-        'সময়: ${action.durationMinutes} মিনিট',
+        'সময়: ${banglaDigits(action.durationMinutes!)} মিনিট',
       if (action.instruction?.isNotEmpty == true) action.instruction!,
     ].join('\n');
     final confirmed = await showSukunDecisionDialog(
@@ -244,7 +246,7 @@ class _CarePlanBuilderScreenState extends ConsumerState<CarePlanBuilderScreen> {
       context: context,
       title: 'রোগীর জন্য পরিকল্পনাটি চালু করবেন?',
       message:
-          'এই পরিকল্পনার ${data.plan.version} নম্বর সংস্করণ রোগী দেখতে পাবেন। $approvedটি করণীয় অনুমোদিত হয়েছে।',
+          'এই পরিকল্পনার ${banglaDigits(data.plan.version)} নম্বর সংস্করণ রোগী দেখতে পাবেন। ${banglaDigits(approved)}টি করণীয় অনুমোদিত হয়েছে।',
       confirmLabel: 'চালু করুন',
       cancelLabel: 'আরও সংশোধন করব',
       icon: Icons.publish_outlined,
@@ -393,7 +395,7 @@ class _CarePlanBuilderScreenState extends ConsumerState<CarePlanBuilderScreen> {
                             ? 'ক্রম বদলাতে ধরে টানুন · চালু করার আগে যাচাই করুন'
                             : 'রোগীর জন্য চালু করা ক্রম',
                         action: SukunStatusPill(
-                          label: '${data.actions.length}',
+                          label: banglaDigits(data.actions.length),
                           tone: SukunStatusTone.brand,
                         ),
                       ),
@@ -485,8 +487,8 @@ class _PlanSummary extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'সংস্করণ ${plan.version} · ${_formatDate(plan.startDate)} – '
-                      '${plan.endDate == null ? 'শেষ তারিখ নির্ধারিত নয়' : _formatDate(plan.endDate!)}',
+                      'সংস্করণ ${banglaDigits(plan.version)} · ${banglaDate(plan.startDate)} – '
+                      '${plan.endDate == null ? 'শেষ তারিখ নির্ধারিত নয়' : banglaDate(plan.endDate!)}',
                       style: textTheme.bodySmall?.copyWith(
                         color: context.tones.muted,
                       ),
@@ -589,7 +591,7 @@ class _PlanBottomBar extends StatelessWidget {
           ? Text(
               actionCount == 0
                   ? 'আগে অন্তত একটি করণীয় যোগ ও অনুমোদন করুন।'
-                  : '$unresolvedCountটি করণীয় যাচাই ও অনুমোদন বাকি।',
+                  : '${banglaDigits(unresolvedCount)}টি করণীয় যাচাই ও অনুমোদন বাকি।',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: context.tones.warning,
@@ -698,9 +700,9 @@ class _ActionCard extends StatelessWidget {
                     '${_frequencyLabel(action.frequency)} · ${_timingLabel(action)}',
                   ),
                   if (action.countTarget != null)
-                    Text('কতবার: ${action.countTarget}'),
+                    Text('কতবার: ${banglaDigits(action.countTarget!)}'),
                   if (action.durationMinutes != null)
-                    Text('সময়: ${action.durationMinutes} মিনিট'),
+                    Text('সময়: ${banglaDigits(action.durationMinutes!)} মিনিট'),
                   if (action.instruction?.isNotEmpty == true) ...[
                     const SizedBox(height: 6),
                     Text(action.instruction!),
@@ -763,9 +765,7 @@ class _ActionCard extends StatelessWidget {
 
 String _timingLabel(PlanAction action) {
   if (action.exactTime != null) {
-    final hour = action.exactTime!.hour.toString().padLeft(2, '0');
-    final minute = action.exactTime!.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
+    return banglaClock(action.exactTime!);
   }
   return switch (action.timeWindow) {
     'morning' => 'সকাল',
@@ -777,10 +777,6 @@ String _timingLabel(PlanAction action) {
     final other => other,
   };
 }
-
-String _formatDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';
 
 String _planStatusLabel(CarePlanStatus status) => switch (status) {
   CarePlanStatus.draft => 'খসড়া',
@@ -799,12 +795,12 @@ String _reviewStatusLabel(ActionReviewStatus status) => switch (status) {
 String _frequencyLabel(ActionFrequency frequency) {
   if (frequency.type == ActionFrequencyType.dates) {
     final kind = frequency.ghusl?.label;
-    return '${kind == null ? '' : '$kind · '}${frequency.dates.length}টি তারিখ';
+    return '${kind == null ? '' : '$kind · '}${banglaDigits(frequency.dates.length)}টি তারিখ';
   }
   if (frequency.type == ActionFrequencyType.daily) {
     return frequency.interval == 1
         ? 'প্রতিদিন'
-        : 'প্রতি ${frequency.interval} দিন পর';
+        : 'প্রতি ${banglaDigits(frequency.interval)} দিন পর';
   }
   const days = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি', 'রবি'];
   final selected = frequency.weekdays.toList()..sort();

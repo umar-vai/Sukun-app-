@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
 import 'package:sukun_life/app/theme/sukun_accent_palette.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
 /// Local-only reader and appearance choices. No account/clinical data writes.
@@ -40,8 +42,10 @@ class _AppAppearanceSettingsScreenState
       ])
         ChoiceChip(
           key: Key('appearance-theme-${mode.name}'),
-          avatar: Icon(icon, size: 18),
+          avatar: Icon(icon, size: 18, color: context.tones.strong),
           label: Text(label),
+          // The avatar already marks the choice; a tick would cover it.
+          showCheckmark: false,
           selected: settings.themeMode == mode,
           onSelected: (_) =>
               unawaited(AppDisplaySettings.instance.setThemeMode(mode)),
@@ -61,6 +65,7 @@ class _AppAppearanceSettingsScreenState
             radius: 10,
             backgroundColor: palette.previewColor,
           ),
+          showCheckmark: false,
           selected: settings.accentPalette == palette,
           onSelected: (_) =>
               unawaited(AppDisplaySettings.instance.setAccentPalette(palette)),
@@ -89,7 +94,7 @@ class _AppAppearanceSettingsScreenState
           ),
           const Divider(height: 24),
           Text(
-            'বাংলা লেখার আকার · ${(_bengaliScale * 100).round()}%',
+            'বাংলা লেখার আকার · ${banglaDigits((_bengaliScale * 100).round())}%',
             style: theme.textTheme.titleSmall,
           ),
           Slider(
@@ -98,7 +103,7 @@ class _AppAppearanceSettingsScreenState
             min: 0.85,
             max: 1.4,
             divisions: 11,
-            label: '${(_bengaliScale * 100).round()}%',
+            label: '${banglaDigits((_bengaliScale * 100).round())}%',
             onChanged: (value) {
               setState(() => _bengaliScale = value);
               AppDisplaySettings.instance.previewBengaliScale(value);
@@ -114,7 +119,7 @@ class _AppAppearanceSettingsScreenState
           ),
           const SizedBox(height: 22),
           Text(
-            'আরবি লেখার আকার · ${(_arabicScale * 100).round()}%',
+            'আরবি লেখার আকার · ${banglaDigits((_arabicScale * 100).round())}%',
             style: theme.textTheme.titleSmall,
           ),
           Slider(
@@ -123,7 +128,7 @@ class _AppAppearanceSettingsScreenState
             min: 0.85,
             max: 1.6,
             divisions: 15,
-            label: '${(_arabicScale * 100).round()}%',
+            label: '${banglaDigits((_arabicScale * 100).round())}%',
             onChanged: (value) {
               setState(() => _arabicScale = value);
               AppDisplaySettings.instance.previewArabicScale(value);
@@ -188,7 +193,7 @@ class _AppAppearanceSettingsScreenState
       builder: (context, settings, _) => LayoutBuilder(
         builder: (context, bounds) {
           final wide = bounds.maxWidth >= 760;
-          final horizontal = wide ? 28.0 : 16.0;
+          final horizontal = wide ? 28.0 : 20.0;
           final themeCard = _SettingsPanel(
             title: 'দেখার ধরন',
             description: 'আপনার চোখের আরাম অনুযায়ী মোড নির্বাচন করুন।',

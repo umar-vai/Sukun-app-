@@ -71,7 +71,9 @@ abstract final class SukunPaletteTheme {
         linearTrackColor: container,
       ),
       chipTheme: theme.chipTheme.copyWith(
-        selectedColor: container,
+        selectedColor: brightness == Brightness.dark
+            ? theme.chipTheme.selectedColor
+            : container,
         checkmarkColor: accentText,
       ),
     );

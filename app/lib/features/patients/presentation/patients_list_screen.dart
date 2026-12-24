@@ -8,6 +8,7 @@ import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
 import 'package:sukun_life/features/patients/data/patients_providers.dart';
 import 'package:sukun_life/features/patients/domain/patient.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/patients/presentation/patient_status_ui.dart';
 
 class PatientsListScreen extends ConsumerStatefulWidget {
@@ -223,7 +224,7 @@ class _StatusFilters extends StatelessWidget {
       children: [
         SukunFilterPill(
           key: const Key('patients-filter-all'),
-          label: 'সব · ${patients.length}',
+          label: 'সব · ${banglaDigits(patients.length)}',
           selected: selected == null,
           onTap: () => onSelected(null),
         ),
@@ -231,7 +232,8 @@ class _StatusFilters extends StatelessWidget {
           if (count(status) > 0 || selected == status)
             SukunFilterPill(
               key: Key('patients-filter-${status.name}'),
-              label: '${patientStatusLabel(status)} · ${count(status)}',
+              label:
+                  '${patientStatusLabel(status)} · ${banglaDigits(count(status))}',
               selected: selected == status,
               onTap: () => onSelected(status),
             ),

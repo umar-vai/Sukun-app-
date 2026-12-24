@@ -4,6 +4,7 @@ import 'package:sukun_life/features/personal_routines/domain/routine_calendar.da
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/personal_routines/presentation/routine_hub_parts.dart';
 
 /// Theme-aware colours for the routine screens. The brand navy/muted/deep
@@ -155,7 +156,8 @@ class TodayRoutinePanel extends StatelessWidget {
                   duration: const Duration(milliseconds: 280),
                   curve: SukunMotion.easeOut,
                   builder: (context, animated, _) => Semantics(
-                    label: 'আজকের রুটিন $percentage শতাংশ সম্পন্ন',
+                    label:
+                        'আজকের রুটিন ${banglaDigits(percentage)} শতাংশ সম্পন্ন',
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -175,7 +177,7 @@ class TodayRoutinePanel extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              '$percentage%',
+                              '${banglaDigits(percentage)}%',
                               key: const Key('today-routine-percentage'),
                               style: theme.textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
@@ -214,7 +216,7 @@ class TodayRoutinePanel extends StatelessWidget {
                   ),
                   const SizedBox(height: SukunSpace.md),
                   Text(
-                    '${summary.completed} টি সম্পন্ন',
+                    '${banglaDigits(summary.completed)}টি সম্পন্ন',
                     key: const Key('today-routine-completed-count'),
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: theme.routineAccent,
@@ -223,12 +225,12 @@ class TodayRoutinePanel extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${summary.remaining} টি বাকি',
+                    '${banglaDigits(summary.remaining)}টি বাকি',
                     key: const Key('today-routine-remaining-count'),
                     style: theme.textTheme.bodyMedium,
                   ),
                   Text(
-                    'মোট ${summary.total} টি সক্রিয় করণীয়',
+                    'মোট ${banglaDigits(summary.total)}টি সক্রিয় করণীয়',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.routineMuted,
                     ),

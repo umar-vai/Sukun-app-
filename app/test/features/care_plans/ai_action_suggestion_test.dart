@@ -219,8 +219,8 @@ void main() {
       // scrolling further so the lazily built list still holds it.
       await tester.drag(find.byType(ListView).first, const Offset(0, -250));
       await tester.pumpAndSettle();
-      expect(find.text('0টি প্রস্তুত · 2টি যাচাই দরকার'), findsOneWidget);
-      expect(find.text('যাচাই দরকার · 2'), findsOneWidget);
+      expect(find.text('০টি প্রস্তুত · ২টি যাচাই দরকার'), findsOneWidget);
+      expect(find.text('যাচাই দরকার · ২'), findsOneWidget);
       await tester.drag(find.byType(ListView).first, const Offset(0, -500));
       await tester.pumpAndSettle();
       expect(find.text('আয়াতুল কুরসি (সকাল)'), findsWidgets);

@@ -7,6 +7,7 @@ import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/content_admin/data/content_admin_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/content_admin/domain/admin_content.dart';
 import 'package:uuid/uuid.dart';
 
@@ -345,7 +346,9 @@ class _AdminContentEditorScreenState
 
   String? _repeatReference() {
     final count = _nullable('repeatCount');
-    return count == null ? null : 'অনুমোদিত তথ্যসূত্র অনুযায়ী কতবার: $count';
+    return count == null
+        ? null
+        : 'অনুমোদিত তথ্যসূত্র অনুযায়ী কতবার: ${banglaDigits(count)}';
   }
 
   String _shortTitle(String value) {
@@ -753,8 +756,8 @@ class _AdminContentEditorScreenState
         for (var number = 1; number <= 114; number++)
           SukunChoiceOption(
             value: '$number',
-            title: 'সূরা $number',
-            description: 'কুরআনের $number নম্বর সূরা',
+            title: 'সূরা ${banglaDigits(number)}',
+            description: 'কুরআনের ${banglaDigits(number)} নম্বর সূরা',
           ),
       ],
       onChanged: (value) =>

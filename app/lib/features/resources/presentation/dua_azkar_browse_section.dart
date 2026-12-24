@@ -6,6 +6,7 @@ import 'package:sukun_life/app/theme/sukun_typography.dart';
 import 'package:sukun_life/features/resources/domain/content_resource.dart';
 import 'package:sukun_life/features/resources/domain/resource_browsing.dart';
 import 'package:sukun_life/features/resources/domain/ruqyah_audio_topics.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/dua_inline_entry.dart';
 
 /// Distinct route pages: group index → group categories → published content.
@@ -54,11 +55,11 @@ class DuaAzkarBrowseSection extends StatelessWidget {
     for (final category in duaAzkarTaxonomy) {
       if (category.slug == categorySlug) return category.titleBn;
     }
-    if (groupSlug == 'all') return 'সব দোয়া ও আযকার';
+    if (groupSlug == 'all') return 'সব দোয়া ও যিকর';
     for (final group in duaAzkarNavigationGroups) {
       if (group.slug == groupSlug) return group.titleBn;
     }
-    return 'দোয়া ও আযকার';
+    return 'দোয়া ও যিকর';
   }
 
   IconData _icon(String slug) => switch (slug) {
@@ -135,7 +136,7 @@ class DuaAzkarBrowseSection extends StatelessWidget {
           key: Key('dua-group-card-${group.slug}'),
           title: group.titleBn,
           subtitle:
-              '${group.categorySlugs.where((slug) => _count(slug) > 0).length}টি বিভাগ · ${resources.where((item) => group.categorySlugs.contains(item.categorySlug)).length}টি দোয়া/আমল',
+              '${banglaDigits(group.categorySlugs.where((slug) => _count(slug) > 0).length)}টি বিভাগ · ${banglaDigits(resources.where((item) => group.categorySlugs.contains(item.categorySlug)).length)}টি দোয়া/আমল',
           icon: _icon(group.slug),
           onTap: () => context.go('/resources/dua-azkar/${group.slug}'),
         ),
@@ -144,8 +145,8 @@ class DuaAzkarBrowseSection extends StatelessWidget {
       _categoryCard(
         context,
         key: const Key('dua-show-all'),
-        title: 'সব দোয়া ও আযকার',
-        subtitle: '${resources.length}টি দোয়া/আমল',
+        title: 'সব দোয়া ও যিকর',
+        subtitle: '${banglaDigits(resources.length)}টি দোয়া/আমল',
         icon: Icons.library_books_outlined,
         onTap: () => context.go('/resources/dua-azkar/all'),
       ),
@@ -155,7 +156,7 @@ class DuaAzkarBrowseSection extends StatelessWidget {
           context,
           key: const Key('dua-unclassified'),
           title: 'অন্যান্য দোয়া',
-          subtitle: '${_unclassified.length}টি দোয়া/আমল',
+          subtitle: '${banglaDigits(_unclassified.length)}টি দোয়া/আমল',
           icon: Icons.book_outlined,
           onTap: () => context.go('/resources/dua-azkar/other/$reviewSlug'),
         ),
@@ -183,7 +184,7 @@ class DuaAzkarBrowseSection extends StatelessWidget {
               context,
               key: Key('dua-select-${category.slug}'),
               title: category.titleBn,
-              subtitle: '${_count(category.slug)}টি দোয়া/আমল',
+              subtitle: '${banglaDigits(_count(category.slug))}টি দোয়া/আমল',
               icon: Icons.auto_stories_outlined,
               onTap: () => context.go(
                 '/resources/dua-azkar/${group.slug}/${category.slug}',
@@ -237,7 +238,7 @@ class DuaAzkarBrowseSection extends StatelessWidget {
             key: Key('dua-all-category-$slug'),
             padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
             child: Text(
-              '${duaAzkarCategoryTitle(slug) ?? slug} · ${items.length}টি',
+              '${duaAzkarCategoryTitle(slug) ?? slug} · ${banglaDigits(items.length)}টি',
               style: SukunTypography.banglaBody(
                 textStyle: theme.textTheme.labelLarge?.copyWith(
                   color: scheme.onSurfaceVariant,

@@ -85,6 +85,7 @@ void main() {
       '/admin/users',
       '/admin/user-routines',
       '/admin/library',
+      '/admin/self-assessment',
     ]) {
       final router = GoRouter(
         initialLocation: path,
@@ -100,6 +101,7 @@ void main() {
                 '/admin/users',
                 '/admin/user-routines',
                 '/admin/library',
+                '/admin/self-assessment',
               ])
                 GoRoute(
                   path: destination,

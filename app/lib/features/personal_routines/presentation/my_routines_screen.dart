@@ -27,6 +27,7 @@ import 'package:sukun_life/features/personal_routines/domain/personal_routine_re
 import 'package:sukun_life/features/personal_routines/domain/personal_action_resource_selection.dart';
 import 'package:sukun_life/features/personal_routines/domain/personal_routine_resource_prefill.dart';
 import 'package:sukun_life/features/personal_routines/presentation/routine_quran_reference_picker.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/data/resources_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -416,8 +417,8 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
                           title: Text(
                             selectedItem.provider == 'quran'
                                 ? selectedItem.ayahNumber == null
-                                      ? 'সূরা ${selectedItem.surahNumber}'
-                                      : 'সূরা ${selectedItem.surahNumber} · আয়াত ${selectedItem.ayahNumber}'
+                                      ? 'সূরা ${banglaDigits(selectedItem.surahNumber ?? '')}'
+                                      : 'সূরা ${banglaDigits(selectedItem.surahNumber ?? '')} · আয়াত ${banglaDigits(selectedItem.ayahNumber!)}'
                                 : resource?.displayTitle ??
                                       'পাঠটি এখন পাওয়া যাচ্ছে না',
                           ),
@@ -558,7 +559,9 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
                   if (kind == 'fixed')
                     ListTile(
                       title: Text(
-                        fixed == null ? 'সময় বেছে নিন' : fixed!.format(context),
+                        fixed == null
+                            ? 'সময় বেছে নিন'
+                            : banglaHourMinute(fixed!.hour, fixed!.minute),
                       ),
                       trailing: const Icon(Icons.schedule),
                       onTap: () async {
@@ -583,7 +586,7 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
                             ? 'আজ'
                             : 'আগামীকাল';
                         return Text(
-                          'পরবর্তী রিমাইন্ডার: $when ${fixed!.format(context)}। '
+                          'পরবর্তী রিমাইন্ডার: $when ${banglaHourMinute(fixed!.hour, fixed!.minute)}। '
                           'রিমাইন্ডার চালু ও অনুমোদিত থাকলে নোটিফিকেশন আসবে।',
                           style: const TextStyle(fontSize: 12),
                         );
@@ -722,7 +725,7 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
             settings: settings,
             after: DateTime.now(),
           );
-      return 'পরের নির্ধারিত সময়: ${TimeOfDay.fromDateTime(upcoming).format(context)}';
+      return 'পরের নির্ধারিত সময়: ${banglaClock(upcoming)}';
     } catch (_) {
       return 'নামাজের সময় এখন নির্ধারণ করা যাচ্ছে না।';
     }
@@ -1099,7 +1102,7 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
                                   ?.copyWith(fontWeight: FontWeight.w600),
                             ),
                             Text(
-                              '${(template['routine_template_steps'] as List?)?.length ?? 0}টি আমল',
+                              '${banglaDigits((template['routine_template_steps'] as List?)?.length ?? 0)}টি আমল',
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: context.tones.muted),
                             ),

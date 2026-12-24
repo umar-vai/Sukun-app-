@@ -8,6 +8,7 @@ import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patient_care/presentation/patient_scaffold.dart';
 import 'package:sukun_life/features/progress/data/progress_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/progress/domain/adherence_summary.dart';
 
 class PatientProgressScreen extends ConsumerStatefulWidget {
@@ -161,7 +162,7 @@ class _RangeToggle extends StatelessWidget {
                         : null,
                   ),
                   child: Text(
-                    '$days দিন',
+                    '${banglaDigits(days)} দিন',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: value == days
@@ -193,7 +194,7 @@ class _ProgressOverview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$percentage% কাজ করেছেন',
+            '${banglaDigits(percentage)}% কাজ করেছেন',
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(color: Colors.white),
           ),
@@ -241,7 +242,7 @@ class _MetricChip extends StatelessWidget {
       border: Border.all(color: Colors.white24),
     ),
     child: Text(
-      '$value  $label',
+      '${banglaDigits(value)}  $label',
       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
     ),
   );
@@ -282,7 +283,7 @@ class _ProgressDayTile extends StatelessWidget {
                 Text(
                   day.total == 0
                       ? 'কোনো কাজের হিসাব নেই'
-                      : '${day.total}টির মধ্যে ${day.completed}টি করেছেন',
+                      : '${banglaDigits(day.total)}টির মধ্যে ${banglaDigits(day.completed)}টি করেছেন',
                 ),
               ],
             ),
@@ -303,6 +304,7 @@ String _weekday(DateTime date) => const [
   'রবি',
 ][date.weekday - 1];
 
-String _shortDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}';
+String _shortDate(DateTime value) => banglaDigits(
+  '${value.day.toString().padLeft(2, '0')}/'
+  '${value.month.toString().padLeft(2, '0')}',
+);

@@ -132,6 +132,7 @@ class AppErrorState extends StatelessWidget {
     this.onRetry,
     this.onSecondaryAction,
     this.secondaryActionLabel,
+    this.secondaryActionIcon = Icons.login_rounded,
     this.showSafeMessage = false,
   });
 
@@ -139,6 +140,7 @@ class AppErrorState extends StatelessWidget {
   final VoidCallback? onRetry;
   final VoidCallback? onSecondaryAction;
   final String? secondaryActionLabel;
+  final IconData secondaryActionIcon;
   final bool showSafeMessage;
 
   @override
@@ -193,7 +195,7 @@ class AppErrorState extends StatelessWidget {
                   const SizedBox(height: 10),
                   OutlinedButton.icon(
                     onPressed: onSecondaryAction,
-                    icon: const Icon(Icons.login_rounded),
+                    icon: Icon(secondaryActionIcon),
                     label: Text(secondaryActionLabel ?? 'আবার লগইন করুন'),
                   ),
                 ],
@@ -238,13 +240,15 @@ class AppEmptyState extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleLarge,
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 7),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: context.tones.muted),
-                ),
+                if (message.isNotEmpty) ...[
+                  const SizedBox(height: 7),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: context.tones.muted),
+                  ),
+                ],
               ],
             ),
           ),

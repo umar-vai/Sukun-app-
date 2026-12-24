@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
@@ -137,11 +138,9 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
             future: _staff,
             builder: (context, snapshot) {
               if (snapshot.hasError) {
-                return Center(
-                  child: TextButton(
-                    onPressed: _reload,
-                    child: const Text('তালিকা আনা যায়নি · আবার চেষ্টা'),
-                  ),
+                return AppErrorState(
+                  message: 'তালিকা আনা যায়নি।',
+                  onRetry: _reload,
                 );
               }
               if (!snapshot.hasData) {
@@ -157,22 +156,10 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
                 ),
                 children: [
                   if (staff.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 56),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.groups_2_outlined,
-                            size: 48,
-                            color: context.tones.muted,
-                          ),
-                          const SizedBox(height: SukunSpace.md),
-                          Text(
-                            'এখনো কোনো রাকি নেই',
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ],
-                      ),
+                    const AppEmptyState(
+                      title: 'এখনো কোনো রাকি নেই',
+                      message: '',
+                      icon: Icons.groups_2_outlined,
                     ),
                   for (final member in staff)
                     Padding(

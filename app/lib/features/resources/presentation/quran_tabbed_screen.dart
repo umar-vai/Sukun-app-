@@ -17,6 +17,8 @@ import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
 import 'package:sukun_life/core/widgets/reader_settings_sheet.dart';
+import 'package:sukun_life/core/widgets/async_states.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/ruqyah_ayat_library.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -672,7 +674,7 @@ class _QuranApiSurahScreenState extends ConsumerState<QuranApiSurahScreen> {
           surah: widget.surahNumber,
           ayah: ayah,
           title: _surahTitle == 'কুরআন'
-              ? 'সূরা ${widget.surahNumber}'
+              ? 'সূরা ${banglaDigits(widget.surahNumber)}'
               : _surahTitle,
         ),
       ),
@@ -811,7 +813,7 @@ class _QuranApiSurahScreenState extends ConsumerState<QuranApiSurahScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'নির্ধারিত আয়াত: ${widget.surahNumber}:${widget.initialAyah}',
+                      'নির্ধারিত আয়াত: ${banglaDigits(widget.surahNumber)}:${banglaDigits(widget.initialAyah!)}',
                     ),
                     if (_locatingInitialAyah) const LinearProgressIndicator(),
                     if (!_locatingInitialAyah)
@@ -1000,26 +1002,12 @@ class _ConnectionNotice extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.cloud_off_outlined, size: 40),
-          const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 14),
-          OutlinedButton(
-            onPressed: onRetry,
-            child: const Text('আবার চেষ্টা করুন'),
-          ),
-          TextButton(
-            onPressed: () => launchUrl(Uri.parse('https://quran.com/')),
-            child: const Text('Quran.com এ পড়ুন'),
-          ),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => AppErrorState(
+    message: message,
+    showSafeMessage: true,
+    onRetry: onRetry,
+    onSecondaryAction: () => launchUrl(Uri.parse('https://quran.com/')),
+    secondaryActionLabel: 'Quran.com এ পড়ুন',
+    secondaryActionIcon: Icons.open_in_new_rounded,
   );
 }

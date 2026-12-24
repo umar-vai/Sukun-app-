@@ -8,6 +8,7 @@ import 'package:sukun_life/core/media/resource_media.dart';
 import 'package:sukun_life/features/resources/data/resources_providers.dart';
 import 'package:sukun_life/features/resources/domain/content_resource.dart';
 import 'package:sukun_life/features/resources/presentation/blog_article_body.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/public_resource_copy.dart';
 
 /// Source-table-of-contents navigation over existing published CMS records.
@@ -195,7 +196,8 @@ class SelfRuqyahGuideIndex extends StatelessWidget {
                 key: Key('self-guide-group-${group.slug}'),
                 icon: Icons.library_books_outlined,
                 title: group.title,
-                subtitle: '${_topicsFor(chapter, group).length}টি বিষয়',
+                subtitle:
+                    '${banglaDigits(_topicsFor(chapter, group).length)}টি বিষয়',
                 onTap: () => context.push(
                   '$_guidePath/chapter/$chapter/group/${group.slug}',
                 ),

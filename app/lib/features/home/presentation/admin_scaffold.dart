@@ -125,12 +125,13 @@ class _AdminScaffoldState extends State<AdminScaffold> {
           });
         },
         destinations: [
-          SukunNavDestination(
+          // Same labels as the shared navigation shell on detail screens.
+          const SukunNavDestination(
             icon: Icons.dashboard_outlined,
             selectedIcon: Icons.dashboard,
-            label: copy?.adminDashboard ?? 'অ্যাডমিন হোম',
+            label: 'হোম',
           ),
-          SukunNavDestination(
+          const SukunNavDestination(
             icon: Icons.people_outline,
             selectedIcon: Icons.people,
             label: 'রোগী',

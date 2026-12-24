@@ -42,15 +42,27 @@ String banglaWeekdayDate(DateTime date) => banglaDigits(
 /// e.g. "সকাল ৬:৩০"
 String banglaClock(DateTime time) {
   final local = time.toLocal();
-  final hour = local.hour % 12 == 0 ? 12 : local.hour % 12;
-  final period = local.hour < 4 || local.hour >= 19
-      ? 'রাত'
-      : local.hour < 12
-      ? 'সকাল'
-      : local.hour < 16
-      ? 'দুপুর'
-      : 'বিকেল';
-  return banglaDigits(
-    '$period $hour:${local.minute.toString().padLeft(2, '0')}',
-  );
+  return banglaHourMinute(local.hour, local.minute);
 }
+
+/// The [banglaClock] text for a plain time of day with no date. Every screen
+/// uses this one rule, so the same reminder never reads as বিকেল in one place
+/// and সন্ধ্যা in another.
+String banglaHourMinute(int hour, int minute) {
+  final twelve = hour % 12 == 0 ? 12 : hour % 12;
+  final period = switch (hour) {
+    < 4 => 'রাত',
+    < 12 => 'সকাল',
+    < 16 => 'দুপুর',
+    < 18 => 'বিকেল',
+    < 20 => 'সন্ধ্যা',
+    _ => 'রাত',
+  };
+  return banglaDigits('$period $twelve:${minute.toString().padLeft(2, '0')}');
+}
+
+/// e.g. "০২/১১/২০২৬"
+String banglaDate(DateTime date) => banglaDigits(
+  '${date.day.toString().padLeft(2, '0')}/'
+  '${date.month.toString().padLeft(2, '0')}/${date.year}',
+);

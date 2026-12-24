@@ -52,7 +52,7 @@ void main() {
   test('existing countdown format remains stable', () {
     expect(
       formatPrayerCountdown(const Duration(hours: 2, minutes: 30)),
-      '02:30:00',
+      '০২:৩০:০০',
     );
   });
 }

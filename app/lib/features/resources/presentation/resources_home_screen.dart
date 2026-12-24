@@ -23,6 +23,7 @@ import 'package:sukun_life/features/resources/domain/resource_search_documents.d
 import 'package:sukun_life/features/resources/presentation/live_search_suggestions.dart';
 import 'package:sukun_life/features/resources/presentation/youtube_player_screen.dart';
 import 'package:sukun_life/features/resources/presentation/book_audio_external_links_dialog.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/domain/video_navigation.dart';
 
 class ResourcesHomeScreen extends ConsumerStatefulWidget {
@@ -405,7 +406,7 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
               SukunSectionHeader(
                 title: matches.isEmpty
                     ? 'অনুসন্ধানের ফলাফল'
-                    : 'অনুসন্ধানের ফলাফল · ${matches.length}টি',
+                    : 'অনুসন্ধানের ফলাফল · ${banglaDigits(matches.length)}টি',
               ),
               const SizedBox(height: 10),
               if (matches.isEmpty)
@@ -453,20 +454,23 @@ class _SectionCard extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          SukunIconBadge(icon: section.icon, size: 46),
-          const SizedBox(width: 12),
+          SukunIconBadge(icon: section.icon, size: 42),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  section.titleBn,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: SukunTypography.banglaBody(
-                    textStyle: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                // A long name shrinks a little instead of being cut off.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    section.titleBn,
+                    maxLines: 1,
+                    style: SukunTypography.banglaBody(
+                      textStyle: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),

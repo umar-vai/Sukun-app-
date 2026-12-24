@@ -62,7 +62,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1টি নতুন বার্তা'), findsOneWidget);
+    expect(find.text('১টি নতুন বার্তা'), findsOneWidget);
     await tester.tap(find.text('আপনার পরিকল্পনায় পরিবর্তন এসেছে'));
     await tester.pumpAndSettle();
 
@@ -73,10 +73,10 @@ void main() {
     // Returning and refreshing must never reintroduce an unread badge.
     router.pop();
     await tester.pumpAndSettle();
-    expect(find.text('0টি নতুন বার্তা'), findsOneWidget);
+    expect(find.text('০টি নতুন বার্তা'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, 400));
     await tester.pumpAndSettle();
-    expect(find.text('0টি নতুন বার্তা'), findsOneWidget);
+    expect(find.text('০টি নতুন বার্তা'), findsOneWidget);
     expect(repository.openedIds, ['event-1']);
   });
 
@@ -121,7 +121,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1টি নতুন বার্তা'), findsOneWidget);
+    expect(find.text('১টি নতুন বার্তা'), findsOneWidget);
     expect(find.text('আপনার পরিকল্পনায় পরিবর্তন এসেছে'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

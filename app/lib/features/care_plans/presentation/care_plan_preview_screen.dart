@@ -7,6 +7,7 @@ import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_repository.dart';
 import 'package:sukun_life/features/care_plans/domain/care_plan.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
 
 class CarePlanPreviewScreen extends ConsumerStatefulWidget {
@@ -71,8 +72,9 @@ class _CarePlanPreviewScreenState extends ConsumerState<CarePlanPreviewScreen> {
             return const AppLoadingState(label: 'প্রিভিউ তৈরি হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return const AppErrorState(
+            return AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+              onRetry: () => setState(() => _preview = _load()),
             );
           }
           final (plan, actions) = snapshot.data!;
@@ -102,7 +104,7 @@ class _CarePlanPreviewScreenState extends ConsumerState<CarePlanPreviewScreen> {
               SukunPageIntro(
                 eyebrow: 'রোগীর প্রিভিউ',
                 title: 'আপনার সেবা পরিকল্পনা',
-                subtitle: '${plan.name} · শুরু ${_formatDate(plan.startDate)}',
+                subtitle: '${plan.name} · শুরু ${banglaDate(plan.startDate)}',
                 trailing: const SukunIconBadge(
                   icon: Icons.assignment_turned_in_outlined,
                   size: 54,
@@ -176,9 +178,13 @@ class _PatientActionCard extends StatelessWidget {
               spacing: 8,
               children: [
                 if (action.countTarget != null)
-                  SukunStatusPill(label: '${action.countTarget} বার'),
+                  SukunStatusPill(
+                    label: '${banglaDigits(action.countTarget!)} বার',
+                  ),
                 if (action.durationMinutes != null)
-                  SukunStatusPill(label: '${action.durationMinutes} মিনিট'),
+                  SukunStatusPill(
+                    label: '${banglaDigits(action.durationMinutes!)} মিনিট',
+                  ),
               ],
             ),
           ],
@@ -207,7 +213,7 @@ class _PatientActionCard extends StatelessWidget {
 
 String _timingLabel(PlanAction action, BuildContext context) {
   if (action.exactTime != null) {
-    return TimeOfDay.fromDateTime(action.exactTime!).format(context);
+    return banglaClock(action.exactTime!);
   }
   final value = action.timeWindow;
   if (value == null || value.isEmpty) return 'সময় নির্ধারিত নেই';
@@ -221,19 +227,15 @@ String _timingLabel(PlanAction action, BuildContext context) {
   };
 }
 
-String _formatDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';
-
 String _frequencyLabelBn(ActionFrequency frequency) {
   if (frequency.type == ActionFrequencyType.dates) {
     final kind = frequency.ghusl?.label;
-    return '${kind == null ? '' : '$kind · '}${frequency.dates.length}টি তারিখ';
+    return '${kind == null ? '' : '$kind · '}${banglaDigits(frequency.dates.length)}টি তারিখ';
   }
   if (frequency.type == ActionFrequencyType.daily) {
     return frequency.interval == 1
         ? 'প্রতিদিন'
-        : 'প্রতি ${frequency.interval} দিন পর';
+        : 'প্রতি ${banglaDigits(frequency.interval)} দিন পর';
   }
   const days = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি', 'রবি'];
   final selected = frequency.weekdays.toList()..sort();

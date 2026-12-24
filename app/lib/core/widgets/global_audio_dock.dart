@@ -9,6 +9,7 @@ import 'package:sukun_life/core/media/audio_playback_controller.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
 /// Keep the player constrained to its *content height*. A Positioned widget
@@ -102,10 +103,10 @@ class _GlobalAudioDockState extends ConsumerState<GlobalAudioDock> {
                         verseLabel: controller.currentVerseKey == null
                             ? null
                             : (isSequence
-                                  ? '${controller.currentVerseKey} · '
-                                        '${controller.currentVerseIndex + 1}/'
-                                        '${controller.quranVerseCount}'
-                                  : controller.currentVerseKey),
+                                  ? '${banglaDigits(controller.currentVerseKey!)} · '
+                                        '${banglaDigits(controller.currentVerseIndex + 1)}/'
+                                        '${banglaDigits(controller.quranVerseCount)}'
+                                  : banglaDigits(controller.currentVerseKey!)),
                         playing: playing,
                         isSequence: isSequence,
                         position: snapshot.data ?? Duration.zero,
@@ -495,9 +496,11 @@ String formatAudioDockTime(Duration duration) {
   final secondsPart = (seconds % 60).toString().padLeft(2, '0');
   if (minutes >= 60) {
     final hours = minutes ~/ 60;
-    return '$hours:${(minutes % 60).toString().padLeft(2, '0')}:$secondsPart';
+    return banglaDigits(
+      '$hours:${(minutes % 60).toString().padLeft(2, '0')}:$secondsPart',
+    );
   }
-  return '$minutes:$secondsPart';
+  return banglaDigits('$minutes:$secondsPart');
 }
 
 Duration audioDockClampedSeekTarget(

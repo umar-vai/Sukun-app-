@@ -385,13 +385,18 @@ class _AdminStatsState extends State<_AdminStats> {
       return LayoutBuilder(
         builder: (context, constraints) {
           final columns = constraints.maxWidth >= 560 ? stats.length : 2;
-          return GridView.count(
-            crossAxisCount: columns,
+          // Padding, icon and gaps are fixed; the number and its label grow
+          // with the reader's text size, so nothing is cut off.
+          final textHeight = MediaQuery.textScalerOf(context).scale(52);
+          return GridView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: columns > 2 ? 1.75 : 1.85,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              mainAxisExtent: 66 + textHeight,
+            ),
             children: [
               for (final stat in stats) _StatTile(stat: stat, loading: loading),
             ],

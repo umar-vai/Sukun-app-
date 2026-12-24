@@ -50,6 +50,8 @@ class RoleNavigationShell extends ConsumerWidget {
               children: [
                 if (path != '/account' &&
                     !path.startsWith('/settings/') &&
+                    // A tab root is already one tap from Home in the bar below.
+                    !routes.contains(path) &&
                     path != '/resources' &&
                     !path.startsWith('/resources/'))
                   SafeArea(
@@ -131,6 +133,7 @@ bool showsNavigationShell(String path) {
     '/admin/patients',
     '/admin/content',
     '/admin/announcements',
+    '/admin/self-assessment',
   }.contains(path);
 }
 

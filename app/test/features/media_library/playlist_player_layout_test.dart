@@ -30,10 +30,10 @@ void main() {
   });
 
   test('elapsed and total formats preserve long recordings', () {
-    expect(playlistDurationLabel(const Duration(seconds: 41)), '0:41');
+    expect(playlistDurationLabel(const Duration(seconds: 41)), '০:৪১');
     expect(
       playlistDurationLabel(const Duration(minutes: 99, seconds: 7)),
-      '1:39:07',
+      '১:৩৯:০৭',
     );
   });
 

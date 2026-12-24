@@ -538,9 +538,17 @@ class _TaskCard extends StatelessWidget {
               spacing: 8,
               children: [
                 if (task.action.countTarget != null)
-                  Chip(label: Text('${task.action.countTarget} বার')),
+                  Chip(
+                    label: Text(
+                      '${banglaDigits(task.action.countTarget!)} বার',
+                    ),
+                  ),
                 if (task.action.durationMinutes != null)
-                  Chip(label: Text('${task.action.durationMinutes} মিনিট')),
+                  Chip(
+                    label: Text(
+                      '${banglaDigits(task.action.durationMinutes!)} মিনিট',
+                    ),
+                  ),
               ],
             ),
           ],
@@ -579,9 +587,7 @@ class _TaskCard extends StatelessWidget {
           if (task.status == PatientTaskStatus.snoozed &&
               task.snoozedUntil != null) ...[
             const SizedBox(height: 8),
-            Text(
-              'মনে করাবে: ${TimeOfDay.fromDateTime(task.snoozedUntil!).format(context)}',
-            ),
+            Text('মনে করাবে: ${banglaClock(task.snoozedUntil!)}'),
           ],
           if (task.status.canUpdate) ...[
             const SizedBox(height: 14),
@@ -614,7 +620,7 @@ class _TaskCard extends StatelessWidget {
 String _timing(PatientTask task) {
   if (task.scheduledAt != null) {
     final local = task.scheduledAt!.toLocal();
-    return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+    return banglaClock(local);
   }
   final window = task.action.timeWindow;
   if (window == null || window.isEmpty) return 'আজ সুবিধামতো সময়ে';
@@ -652,5 +658,5 @@ String _longDate(DateTime date) {
     'নভেম্বর',
     'ডিসেম্বর',
   ];
-  return '${date.day} ${months[date.month - 1]} ${date.year}';
+  return banglaDigits('${date.day} ${months[date.month - 1]} ${date.year}');
 }

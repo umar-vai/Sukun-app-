@@ -13,7 +13,7 @@ class BengaliFontSettingsScreen extends StatelessWidget {
     body: ValueListenableBuilder<BengaliFontChoice>(
       valueListenable: BengaliFontSettings.instance,
       builder: (context, selected, _) => ListView(
-        padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
           Text(
             'বাংলা লেখার ফন্ট',
@@ -26,6 +26,7 @@ class BengaliFontSettingsScreen extends StatelessWidget {
           const SizedBox(height: 16),
           for (final font in BengaliFontChoice.values)
             Card(
+              margin: const EdgeInsets.only(bottom: 10),
               child: ListTile(
                 key: Key('font-choice-${font.name}'),
                 title: Text(font.label),
@@ -45,7 +46,7 @@ class BengaliFontSettingsScreen extends StatelessWidget {
                     : null,
               ),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 6),
           const Card(
             child: Padding(
               padding: EdgeInsets.all(16),

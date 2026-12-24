@@ -174,6 +174,7 @@ class _MemberSignUpScreenState extends ConsumerState<MemberSignUpScreen> {
                             obscureText: true,
                             decoration: const InputDecoration(
                               labelText: 'পাসওয়ার্ড নিশ্চিত করুন',
+                              prefixIcon: Icon(Icons.lock_outline),
                             ),
                             validator: (value) =>
                                 validateConfirmedPassword(

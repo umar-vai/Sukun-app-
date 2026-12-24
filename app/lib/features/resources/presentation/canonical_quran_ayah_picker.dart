@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -218,12 +219,14 @@ class _CanonicalAyahPickerState extends State<_CanonicalAyahPicker> {
                                 final number = chapter['id'] as int;
                                 final name =
                                     chapter['name_simple']?.toString() ??
-                                    'সূরা $number';
+                                    'সূরা ${banglaDigits(number)}';
                                 return ListTile(
-                                  leading: CircleAvatar(child: Text('$number')),
+                                  leading: CircleAvatar(
+                                    child: Text(banglaDigits(number)),
+                                  ),
                                   title: Text(name),
                                   subtitle: Text(
-                                    '${chapter['verses_count'] ?? '—'} আয়াত',
+                                    '${banglaDigits(chapter['verses_count'] ?? '')} আয়াত',
                                   ),
                                   trailing: const Icon(Icons.chevron_right),
                                   onTap: () => _openSurah(number, name),

@@ -93,7 +93,7 @@ void main() {
             scheduledUntil: DateTime(2026, 12, 1),
           ),
         ),
-        allOf(contains('150'), contains('1/12/2026')),
+        allOf(contains('১৫০'), contains('০১/১২/২০২৬')),
       );
     });
   });

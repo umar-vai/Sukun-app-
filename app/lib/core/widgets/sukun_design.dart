@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
@@ -12,7 +13,7 @@ Future<bool> showSukunDecisionDialog({
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Cancel',
+  String cancelLabel = 'বাতিল',
   IconData icon = Icons.help_outline_rounded,
   bool showCancel = true,
   bool barrierDismissible = true,
@@ -97,10 +98,9 @@ class SukunSurface extends StatelessWidget {
       SukunSurfaceTone.soft => theme.colorScheme.primaryContainer,
       SukunSurfaceTone.blue => theme.colorScheme.primary,
       SukunSurfaceTone.navy => SukunColors.nightNavy,
-      SukunSurfaceTone.warning =>
-        night ? theme.colorScheme.surfaceContainerLow : SukunColors.warningSoft,
-      SukunSurfaceTone.success =>
-        night ? theme.colorScheme.surfaceContainerLow : SukunColors.successSoft,
+      // Status surfaces keep their meaning at night too.
+      SukunSurfaceTone.warning => context.tones.warningSoft,
+      SukunSurfaceTone.success => context.tones.successSoft,
     };
     final dark = tone == SukunSurfaceTone.blue || tone == SukunSurfaceTone.navy;
     // Dark surfaces re-theme their text and icons: Material resets the
@@ -529,9 +529,7 @@ class SukunFilterPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final night = theme.brightness == Brightness.dark;
-    final selectedFill = night
-        ? theme.colorScheme.primary
-        : SukunColors.nightNavy;
+    final selectedFill = night ? SukunColors.deepTide : SukunColors.nightNavy;
     return SukunPressable(
       builder: (context, onHighlightChanged) => InkWell(
         onHighlightChanged: onHighlightChanged,
@@ -556,7 +554,7 @@ class SukunFilterPill extends StatelessWidget {
             label,
             style: theme.textTheme.labelMedium?.copyWith(
               color: selected
-                  ? (night ? theme.colorScheme.onPrimary : Colors.white)
+                  ? Colors.white
                   : (night ? theme.colorScheme.onSurface : SukunColors.muted),
               fontWeight: FontWeight.w600,
             ),
@@ -631,7 +629,7 @@ class SukunSearchField extends StatelessWidget {
           suffixIcon: controller.text.isEmpty
               ? null
               : IconButton(
-                  tooltip: 'Clear search',
+                  tooltip: 'লেখা মুছুন',
                   onPressed: onClear,
                   icon: Icon(Icons.close_rounded, color: subtleColor),
                 ),
@@ -800,11 +798,7 @@ class _SukunChoiceSheet<T> extends StatelessWidget {
         mainAxisSize: options.length > 5 ? MainAxisSize.max : MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SukunPageIntro(
-            eyebrow: 'Choose one',
-            title: title,
-            subtitle: 'Review the description before applying this setting.',
-          ),
+          SukunPageIntro(eyebrow: 'একটি বেছে নিন', title: title),
           const SizedBox(height: 20),
           Flexible(
             child: ListView.separated(
@@ -1004,7 +998,7 @@ class _SukunNavItem extends StatelessWidget {
       selected: selected,
       button: true,
       label: destination.badgeCount > 0
-          ? '${destination.label}, ${destination.badgeCount}টি নতুন'
+          ? '${destination.label}, ${banglaDigits(destination.badgeCount)}টি নতুন'
           : destination.label,
       child: SukunPressable(
         builder: (context, onHighlightChanged) => InkWell(
@@ -1033,8 +1027,8 @@ class _SukunNavItem extends StatelessWidget {
                     textColor: Colors.white,
                     label: Text(
                       destination.badgeCount > 9
-                          ? '9+'
-                          : '${destination.badgeCount}',
+                          ? '৯+'
+                          : banglaDigits(destination.badgeCount),
                     ),
                     child: Icon(
                       selected ? destination.selectedIcon : destination.icon,
@@ -1084,7 +1078,9 @@ class SukunStepper extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Semantics(
-      label: 'ধাপ ${current + 1} / ${steps.length}: ${steps[current]}',
+      label:
+          'ধাপ ${banglaDigits(current + 1)} / ${banglaDigits(steps.length)}: '
+          '${steps[current]}',
       child: ExcludeSemantics(
         child: Row(
           children: [
@@ -1108,7 +1104,7 @@ class SukunStepper extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${i + 1}. ${steps[i]}',
+                      '${banglaDigits(i + 1)}. ${steps[i]}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.labelMedium?.copyWith(
@@ -1209,18 +1205,20 @@ class SukunHeroHeader extends StatelessWidget {
           ),
           child: Stack(
             children: [
+              // The circle stays clear of the app bar line. Its lower half is
+              // drawn by the panel below, so neither edge cuts it.
               const Positioned(
-                right: -60,
-                top: -110,
-                child: _HeroCircle(size: 190),
-              ),
-              const Positioned(
-                left: -70,
-                top: -40,
-                child: _HeroCircle(size: 120),
+                right: -_HeroCircle.size / 2,
+                bottom: -_HeroCircle.size / 2,
+                child: _HeroCircle(),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(18, 8, 18, card == null ? 26 : 20),
+                padding: EdgeInsets.fromLTRB(
+                  SukunSpace.page,
+                  8,
+                  SukunSpace.page,
+                  card == null ? 26 : 20,
+                ),
                 child: greeting,
               ),
             ],
@@ -1235,16 +1233,28 @@ class SukunHeroHeader extends StatelessWidget {
                 right: 0,
                 height: 64,
                 child: Container(
+                  clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: hero,
                     borderRadius: const BorderRadius.vertical(
                       bottom: Radius.circular(32),
                     ),
                   ),
+                  child: const Stack(
+                    children: [
+                      Positioned(
+                        right: -_HeroCircle.size / 2,
+                        top: -_HeroCircle.size / 2,
+                        child: _HeroCircle(),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SukunSpace.page,
+                ),
                 child: card,
               ),
             ],
@@ -1256,9 +1266,9 @@ class SukunHeroHeader extends StatelessWidget {
 }
 
 class _HeroCircle extends StatelessWidget {
-  const _HeroCircle({required this.size});
+  const _HeroCircle();
 
-  final double size;
+  static const double size = 124;
 
   @override
   Widget build(BuildContext context) => Container(

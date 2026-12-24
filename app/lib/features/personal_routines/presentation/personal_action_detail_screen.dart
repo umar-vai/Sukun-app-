@@ -11,6 +11,7 @@ import 'package:sukun_life/features/media_library/presentation/audio_library_act
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/features/personal_routines/presentation/personal_surah_picker.dart';
 import 'package:sukun_life/features/personal_routines/data/personal_routine_repository.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/personal_routines/domain/personal_notification_destination.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -312,8 +313,8 @@ class _ResourceReferenceTile extends StatelessWidget {
               ? name
               : surahNumber != null
               ? ayahNumber == null
-                    ? 'সূরা $surahNumber'
-                    : 'সূরা $surahNumber · আয়াত $ayahNumber'
+                    ? 'সূরা ${banglaDigits(surahNumber)}'
+                    : 'সূরা ${banglaDigits(surahNumber)} · আয়াত ${banglaDigits(ayahNumber)}'
               : 'রিসোর্স অনুপলব্ধ',
         ),
         subtitle: Text(

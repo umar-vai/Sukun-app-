@@ -12,6 +12,7 @@ import 'package:sukun_life/features/notice_center/data/notice_center_providers.d
 import 'package:sukun_life/features/notice_center/domain/amal_reminder.dart';
 import 'package:sukun_life/features/patient_care/data/patient_care_providers.dart';
 import 'package:sukun_life/features/patient_care/domain/patient_task.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/personal_routines/data/personal_reminder_service.dart';
 import 'package:uuid/uuid.dart';
 
@@ -148,7 +149,7 @@ class _AmalReminderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final time = TimeOfDay.fromDateTime(item.dueAt.toLocal()).format(context);
+    final time = banglaClock(item.dueAt);
     return SukunSurface(
       key: Key('amal-reminder-${item.id}'),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),

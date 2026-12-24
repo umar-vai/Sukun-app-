@@ -13,6 +13,7 @@ import 'package:sukun_life/core/media/audio_playback_controller.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/sukun_static_waveform.dart';
 
 class AudioPlayerScreen extends ConsumerStatefulWidget {
@@ -633,7 +634,7 @@ String _durationLabel(Duration duration) {
   final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
   final hours = duration.inHours;
-  return hours > 0
-      ? '$hours:$minutes:$seconds'
-      : '${duration.inMinutes}:$seconds';
+  return banglaDigits(
+    hours > 0 ? '$hours:$minutes:$seconds' : '${duration.inMinutes}:$seconds',
+  );
 }

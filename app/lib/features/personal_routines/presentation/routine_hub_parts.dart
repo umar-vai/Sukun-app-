@@ -4,6 +4,7 @@ import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
 /// Tabs inside the Routine hub. "আজকের আমল" (today's list plus progress)
@@ -160,13 +161,18 @@ String routineScheduleLabel(Map<String, dynamic> action) {
   switch (kind) {
     case 'fixed':
       final time = action['local_time'] as String?;
-      return time != null && time.length >= 5
-          ? 'প্রতিদিন ${time.substring(0, 5)}'
+      final parts = (time ?? '').split(':').map(int.tryParse).toList();
+      return parts.length >= 2 && parts[0] != null && parts[1] != null
+          ? 'প্রতিদিন ${banglaHourMinute(parts[0]!, parts[1]!)}'
           : 'নির্দিষ্ট সময়ে';
     case 'fajr':
-      return offset == null ? 'ফজরের পরে' : 'ফজরের $offset মিনিট পরে';
+      return offset == null
+          ? 'ফজরের পরে'
+          : 'ফজরের ${banglaDigits(offset)} মিনিট পরে';
     case 'maghrib':
-      return offset == null ? 'মাগরিবের পরে' : 'মাগরিবের $offset মিনিট পরে';
+      return offset == null
+          ? 'মাগরিবের পরে'
+          : 'মাগরিবের ${banglaDigits(offset)} মিনিট পরে';
     default:
       return 'নিজে যখন চাই';
   }

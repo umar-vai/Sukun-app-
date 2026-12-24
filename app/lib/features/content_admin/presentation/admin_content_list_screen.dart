@@ -8,6 +8,7 @@ import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/content_admin/data/content_admin_providers.dart';
 import 'package:sukun_life/features/content_admin/domain/admin_content.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
 import 'package:uuid/uuid.dart';
 
@@ -214,30 +215,43 @@ class _AdminContentListScreenState
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 310 ? 2 : 1;
-            final width = (constraints.maxWidth - (columns - 1) * 12) / columns;
-            return Wrap(
-              spacing: 12,
-              runSpacing: 12,
+            final kinds = [
+              for (final kind in AdminResourceKind.values)
+                if (kind != AdminResourceKind.articleGuide) kind,
+            ];
+            Widget card(AdminResourceKind kind) => _KindCard(
+              kind: kind,
+              count: data == null
+                  ? null
+                  : items
+                        .where(
+                          (item) =>
+                              _matchesKind(_kindFor(item, categories), kind),
+                        )
+                        .length,
+              onTap: () => _openCategory(kind),
+            );
+            // Cards in one row share a height even when a name wraps.
+            return Column(
               children: [
-                for (final kind in AdminResourceKind.values)
-                  if (kind != AdminResourceKind.articleGuide)
-                    SizedBox(
-                      width: width,
-                      child: _KindCard(
-                        kind: kind,
-                        count: data == null
-                            ? null
-                            : items
-                                  .where(
-                                    (item) => _matchesKind(
-                                      _kindFor(item, categories),
-                                      kind,
-                                    ),
-                                  )
-                                  .length,
-                        onTap: () => _openCategory(kind),
-                      ),
+                for (var i = 0; i < kinds.length; i += columns) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var c = 0; c < columns; c++) ...[
+                          if (c > 0) const SizedBox(width: 12),
+                          Expanded(
+                            child: i + c < kinds.length
+                                ? card(kinds[i + c])
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ],
                     ),
+                  ),
+                ],
               ],
             );
           },
@@ -419,6 +433,7 @@ class _KindCard extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -427,7 +442,7 @@ class _KindCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                count == null ? ' ' : '$countটি',
+                count == null ? ' ' : '${banglaDigits(count!)}টি',
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: context.tones.muted),
               ),

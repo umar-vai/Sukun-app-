@@ -379,9 +379,11 @@ class PreviewBackend {
       }
       if (path.startsWith('/rest/v1/rpc/')) {
         final fn = path.substring('/rest/v1/rpc/'.length);
-        final params = body.isEmpty
-            ? <String, dynamic>{}
-            : Map<String, dynamic>.from(jsonDecode(body) as Map);
+        // A call without arguments arrives as an empty or a `null` body.
+        final decoded = body.isEmpty ? null : jsonDecode(body);
+        final params = decoded is Map
+            ? Map<String, dynamic>.from(decoded)
+            : <String, dynamic>{};
         final result = _rpc(fn, params, userId);
         return _json(200, result);
       }
@@ -1034,7 +1036,7 @@ class PreviewBackend {
       case 'like':
       case 'ilike':
         final pattern = RegExp(
-          '^${RegExp.escape(Uri.decodeComponent(raw)).replaceAll(r'\*', '.*').replaceAll('%', '.*')}\$',
+          '^${RegExp.escape(raw).replaceAll(r'\*', '.*').replaceAll('%', '.*')}\$',
           caseSensitive: op == 'like',
           dotAll: true,
         );
