@@ -3,6 +3,7 @@ import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/personal_routines/domain/routine_calendar.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/personal_routines/presentation/routine_hub_parts.dart';
@@ -262,10 +263,16 @@ class TodayRoutinePanel extends StatelessWidget {
           doneToday: summary.completed > 0,
           onOpenHistory: onOpenHistory,
         ),
-        if (summary.total > 0 && summary.remaining == 0) ...[
-          const SizedBox(height: SukunSpace.md),
-          const TodayAllDoneCard(key: Key('today-all-done')),
-        ],
+        SukunCelebration(
+          visible: summary.total > 0 && summary.remaining == 0,
+          builder: (context, celebrate) => Padding(
+            padding: const EdgeInsets.only(top: SukunSpace.md),
+            child: TodayAllDoneCard(
+              key: const Key('today-all-done'),
+              celebrate: celebrate,
+            ),
+          ),
+        ),
         const SizedBox(height: SukunSpace.section),
         SukunSectionHeader(
           title: 'আজকের করণীয়',
@@ -399,7 +406,10 @@ class _TodayActionTile extends StatelessWidget {
 /// Green "all done" note shown on Today and on Home once every active
 /// action of the day is marked complete.
 class TodayAllDoneCard extends StatelessWidget {
-  const TodayAllDoneCard({super.key, this.onTap});
+  const TodayAllDoneCard({super.key, this.onTap, this.celebrate = false});
+
+  /// Draws the tick; only for a day finished just now.
+  final bool celebrate;
 
   final VoidCallback? onTap;
 
@@ -426,19 +436,7 @@ class TodayAllDoneCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: const BoxDecoration(
-                  color: SukunColors.success,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
-                  color: Colors.white,
-                  size: 28,
-                ),
-              ),
+              SukunCompletionMark(animate: celebrate),
               const SizedBox(width: SukunSpace.md),
               Expanded(
                 child: Column(

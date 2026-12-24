@@ -7,6 +7,7 @@ import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/notifications/notification_providers.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/notice_center/data/notice_center_providers.dart';
 import 'package:sukun_life/features/notice_center/domain/amal_reminder.dart';
@@ -60,9 +61,7 @@ class _AmalRemindersTabState extends ConsumerState<AmalRemindersTab> {
               );
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('আলহামদুলিল্লাহ, আমলটি সম্পন্ন হয়েছে।')),
-      );
+      showSukunDoneMessage(context, 'আলহামদুলিল্লাহ, আমলটি সম্পন্ন হয়েছে।');
       ref.invalidate(noticeCenterProvider);
     } catch (_) {
       if (!mounted) return;

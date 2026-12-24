@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patient_care/presentation/patient_scaffold.dart';
 import 'package:sukun_life/features/progress/data/progress_providers.dart';
@@ -204,11 +205,10 @@ class _ProgressOverview extends StatelessWidget {
             style: TextStyle(color: Colors.white70),
           ),
           const SizedBox(height: 12),
-          LinearProgressIndicator(
+          SukunProgressBar(
             value: summary.completionRate,
             color: SukunColors.saffron,
             backgroundColor: Colors.white24,
-            borderRadius: BorderRadius.circular(99),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -278,7 +278,7 @@ class _ProgressDayTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LinearProgressIndicator(value: day.completionRate),
+                SukunProgressBar(value: day.completionRate),
                 const SizedBox(height: 7),
                 Text(
                   day.total == 0

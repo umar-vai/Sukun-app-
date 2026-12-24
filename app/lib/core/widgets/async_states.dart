@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
+import 'package:sukun_life/core/widgets/sukun_empty_illustration.dart';
 import 'package:sukun_life/core/errors/friendly_failures.dart';
 import 'package:sukun_life/l10n/app_localizations.dart';
 
@@ -233,7 +234,7 @@ class AppEmptyState extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SukunIconBadge(icon: icon, size: 58),
+                SukunEmptyIllustration(icon: icon),
                 const SizedBox(height: 16),
                 Text(
                   title,

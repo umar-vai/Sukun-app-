@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,9 +9,11 @@ import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/notifications/notification_providers.dart';
 import 'package:sukun_life/core/notifications/precise_alarm_warning.dart';
+import 'package:sukun_life/features/personal_routines/presentation/today_routine_panel.dart';
 import 'package:sukun_life/features/patient_care/data/patient_care_providers.dart';
 import 'package:sukun_life/features/patient_care/domain/patient_day.dart';
 import 'package:sukun_life/features/patient_care/domain/patient_task.dart';
@@ -90,9 +93,18 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
       }
       final currentDay = await _day;
       if (!mounted) return;
+      final updatedDay = currentDay.replaceTask(updated);
       setState(() {
-        _day = Future.value(currentDay.replaceTask(updated));
+        // Already known, so the list never flashes a loader and the
+        // progress bar can glide.
+        _day = SynchronousFuture(updatedDay);
       });
+      if (status == PatientTaskStatus.completed &&
+          !updated.isPendingSync &&
+          !_allDone(updatedDay)) {
+        // The last one is answered by the "all done" card instead.
+        showSukunDoneMessage(context, 'আলহামদুলিল্লাহ, কাজটি সম্পন্ন হয়েছে।');
+      }
       if (updated.isPendingSync) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -349,6 +361,16 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
                   )
                 else ...[
                   _DayProgress(day: day),
+                  SukunCelebration(
+                    visible: _allDone(day),
+                    builder: (context, celebrate) => Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: TodayAllDoneCard(
+                        key: const Key('patient-all-done'),
+                        celebrate: celebrate,
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 18),
                   if (day.nextTask != null &&
                       day.nextTask!.id != highlightedTaskId) ...[
@@ -410,6 +432,9 @@ class _PatientHomeScreenState extends ConsumerState<PatientHomeScreen> {
   }
 }
 
+bool _allDone(PatientDay day) =>
+    day.tasks.isNotEmpty && day.completedCount == day.tasks.length;
+
 class _DayProgress extends StatelessWidget {
   const _DayProgress({required this.day});
 
@@ -439,11 +464,10 @@ class _DayProgress extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          LinearProgressIndicator(
+          SukunProgressBar(
             value: day.completionRatio,
             color: SukunColors.saffron,
             backgroundColor: Colors.white24,
-            borderRadius: BorderRadius.circular(99),
           ),
           const SizedBox(height: 8),
           Text(

@@ -12,6 +12,7 @@ import 'package:sukun_life/core/widgets/brand_logo.dart';
 import 'package:sukun_life/app/router/shared_user_navigation.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_schedule.dart';
@@ -1096,12 +1097,17 @@ class _UnifiedNextTasks extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            if (allDone)
-              const _TodayAllDone(key: Key('home-all-done'))
-            else if (next != null) ...[
+            SukunCelebration(
+              visible: allDone,
+              builder: (context, celebrate) => _TodayAllDone(
+                key: const Key('home-all-done'),
+                celebrate: celebrate,
+              ),
+            ),
+            if (!allDone && next != null) ...[
               _NextActionRow(action: next),
               for (final item in later) _LaterActionRow(action: item),
-            ] else
+            ] else if (!allDone)
               Text(
                 data == null
                     ? 'রুটিন খুলে আমল দেখুন।'
@@ -1313,7 +1319,9 @@ class _ProgressRing extends StatelessWidget {
 }
 
 class _TodayAllDone extends StatelessWidget {
-  const _TodayAllDone({super.key});
+  const _TodayAllDone({super.key, required this.celebrate});
+
+  final bool celebrate;
 
   @override
   Widget build(BuildContext context) {
@@ -1326,7 +1334,7 @@ class _TodayAllDone extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.check_circle_rounded, color: context.tones.success),
+          SukunCompletionMark(size: 28, animate: celebrate),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
