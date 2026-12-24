@@ -184,6 +184,17 @@ Tests: `admin_preview_status_actions_test.dart` (4), `admin_collections_bangla_t
 | Dashboard stat cards | Height follows the text size, so labels are never cut off |
 | Preview backend | RPC calls without arguments work again, so patient screens show data in the preview |
 
+### Softer home and calmer states (2026-12)
+| Area | How it works now |
+|---|---|
+| Login | One Mist hero with the untouched logo and the welcome line |
+| Going back | One Back button in the app bar (`sukunBackLeading`). The back/home strip and the arrow in the bottom bar are gone |
+| Admin home | Tools grouped by patients, resources, team and daily use; same destinations |
+| Fonts | Poppins, Amiri Quran and Noto Naskh Arabic are bundled (`app/assets/fonts/google/`) |
+| Finished work | A tick draws itself once; reopening a finished day stays still |
+| Empty screens | `SukunEmptyIllustration` with the screen's own icon |
+| Home header | `SukunDayPart` tints it for dawn, day, evening and night, from the reader's prayer times or else the clock. Colours stay between Deep Tide and Night Navy |
+
 ## Verification
 - `flutter analyze`: no issues.
 - `flutter test`: 584 passed, 3 skipped after the final pass (547 before the redesign).

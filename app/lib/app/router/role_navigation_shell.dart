@@ -97,6 +97,7 @@ bool isNavigationRoot(String path, AppSession? session) {
 }
 
 String navigationParent(String path, AppSession? session) {
+  if (path == '/register' || path.startsWith('/login/')) return '/login';
   if (path == '/prayer-times/settings') return '/prayer-times';
   if (path == '/settings/bengali-font') return '/settings/appearance';
   if (path.startsWith('/settings/')) {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/auth/member_registration_repository.dart';
 import 'package:sukun_life/core/auth/public_signin_gateway.dart';
 import 'package:sukun_life/core/config/app_environment.dart';
@@ -80,7 +81,10 @@ class _MemberSignUpScreenState extends ConsumerState<MemberSignUpScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('নতুন অ্যাকাউন্ট')),
+    appBar: AppBar(
+      leading: sukunBackLeading(context),
+      title: const Text('নতুন অ্যাকাউন্ট'),
+    ),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(

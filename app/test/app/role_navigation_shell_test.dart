@@ -87,6 +87,59 @@ void main() {
     expect(isNavigationRoot('/admin/content', admin), isFalse);
   });
 
+  testWidgets('leaving a detail page for a tab screen does not freeze', (
+    tester,
+  ) async {
+    Widget page(String title) => Builder(
+      builder: (context) => Scaffold(
+        appBar: AppBar(leading: sukunBackLeading(context), title: Text(title)),
+      ),
+    );
+    final router = GoRouter(
+      initialLocation: '/admin/announcements/new',
+      routes: [
+        ShellRoute(
+          builder: (context, state, child) => RoleNavigationShell(
+            path: state.uri.path,
+            session: const AppSession(
+              role: UserRole.superAdmin,
+              userId: 'admin',
+            ),
+            child: child,
+          ),
+          routes: [
+            GoRoute(
+              path: '/admin/announcements',
+              builder: (_, _) => page('list'),
+              routes: [GoRoute(path: 'new', builder: (_, _) => page('new'))],
+            ),
+            GoRoute(
+              path: '/admin/announcements/:id/edit',
+              builder: (_, _) => page('edit'),
+            ),
+            GoRoute(
+              path: '/admin/patients',
+              builder: (_, _) => page('patients'),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: router)),
+    );
+    await tester.pumpAndSettle();
+    router.go('/admin/patients');
+    await tester.pumpAndSettle();
+    expect(find.text('patients'), findsOneWidget);
+    router.go('/admin/announcements/7/edit');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('navigation-back')));
+    await tester.pumpAndSettle();
+    expect(find.text('list'), findsOneWidget);
+  });
+
   testWidgets('admin primary screens never stack two bottom menus', (
     tester,
   ) async {

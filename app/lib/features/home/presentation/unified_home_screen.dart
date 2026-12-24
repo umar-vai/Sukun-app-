@@ -13,6 +13,7 @@ import 'package:sukun_life/app/router/shared_user_navigation.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_celebration.dart';
+import 'package:sukun_life/core/widgets/sukun_day_part.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_schedule.dart';
@@ -53,12 +54,19 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
   late Future<_PrayerSummary?> _prayer;
   Future<_HomeTasksData>? _upcoming;
   bool _signingOut = false;
+  PrayerDaySchedule? _schedule;
+  late SukunDayPart _dayPart = homeDayPart(DateTime.now(), null);
+  Timer? _dayPartTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _prayer = _readPrayer();
+    _dayPartTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _updateDayPart(),
+    );
     if (widget.isSignedInMember || widget.isPatient) {
       _upcoming = _readUpcoming();
     }
@@ -66,6 +74,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
 
   @override
   void dispose() {
+    _dayPartTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -75,15 +84,28 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
     // A reminder may have rung while the app was in the background.
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(noticeCenterProvider);
+      _updateDayPart();
     }
+  }
+
+  void _updateDayPart() {
+    if (!mounted) return;
+    final part = homeDayPart(DateTime.now(), _schedule);
+    if (part != _dayPart) setState(() => _dayPart = part);
   }
 
   Future<_PrayerSummary?> _readPrayer() async {
     final settings = await ref.read(utilityPreferencesStoreProvider).load();
-    if (!settings.isComplete) return null;
+    if (!settings.isComplete) {
+      _schedule = null;
+      _updateDayPart();
+      return null;
+    }
     final schedule = ref
         .read(prayerCalculationServiceProvider)
         .calculate(settings: settings, now: DateTime.now());
+    _schedule = schedule;
+    _updateDayPart();
     return _PrayerSummary(
       schedule: schedule,
       locationName: settings.location!.name,
@@ -228,6 +250,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
             padding: const EdgeInsets.only(bottom: 30),
             children: [
               SukunHeroHeader(
+                dayPart: _dayPart,
                 greeting: _HomeGreeting(
                   displayName: widget.displayName,
                   onDark: true,
@@ -343,7 +366,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: SukunColors.deepTide,
+        backgroundColor: _dayPart.headerColor,
         foregroundColor: Colors.white,
         titleSpacing: 14,
         toolbarHeight: 66,
@@ -647,6 +670,33 @@ class _CompactPrayerStripState extends State<_CompactPrayerStrip> {
         ),
       );
     },
+  );
+}
+
+/// Follows the reader's own prayer times when they are set, else the clock.
+SukunDayPart homeDayPart(DateTime now, PrayerDaySchedule? schedule) {
+  DateTime? at(String id) =>
+      schedule?.entries.where((entry) => entry.id == id).firstOrNull?.time;
+  final (fajr, sunrise, maghrib, isha) = (
+    at('fajr'),
+    at('sunrise'),
+    at('maghrib'),
+    at('isha'),
+  );
+  if (schedule == null ||
+      !DateUtils.isSameDay(schedule.date, now) ||
+      fajr == null ||
+      sunrise == null ||
+      maghrib == null ||
+      isha == null) {
+    return SukunDayPart.fromClock(now);
+  }
+  return SukunDayPart.fromPrayers(
+    now: now,
+    fajr: fajr,
+    sunrise: sunrise,
+    maghrib: maghrib,
+    isha: isha,
   );
 }
 

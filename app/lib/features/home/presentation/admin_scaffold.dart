@@ -17,6 +17,7 @@ class AdminScaffold extends StatefulWidget {
     this.floatingActionButton,
     this.actions,
     this.heroAppBar = false,
+    this.heroColor,
   });
 
   final String title;
@@ -27,6 +28,9 @@ class AdminScaffold extends StatefulWidget {
 
   /// Dashboard-style app bar that blends into a [SukunHeroHeader].
   final bool heroAppBar;
+
+  /// Same colour as the header below; Deep Tide when not given.
+  final Color? heroColor;
 
   @override
   State<AdminScaffold> createState() => _AdminScaffoldState();
@@ -94,7 +98,9 @@ class _AdminScaffoldState extends State<AdminScaffold> {
     return Scaffold(
       appBar: AppBar(
         leading: sukunBackLeading(context),
-        backgroundColor: widget.heroAppBar ? SukunColors.deepTide : null,
+        backgroundColor: widget.heroAppBar
+            ? widget.heroColor ?? SukunColors.deepTide
+            : null,
         foregroundColor: widget.heroAppBar ? Colors.white : null,
         title: Text(widget.title),
         titleTextStyle: widget.heroAppBar

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
+import 'package:sukun_life/core/widgets/sukun_day_part.dart';
+import 'package:sukun_life/core/widgets/sukun_empty_illustration.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
@@ -1177,14 +1179,22 @@ class SukunBottomActionBar extends StatelessWidget {
 /// Signature Deep Tide hero for primary dashboards. An optional [overlap]
 /// card floats half over the hero's lower edge.
 class SukunHeroHeader extends StatelessWidget {
-  const SukunHeroHeader({super.key, required this.greeting, this.overlap});
+  const SukunHeroHeader({
+    super.key,
+    required this.greeting,
+    this.overlap,
+    this.dayPart = SukunDayPart.day,
+  });
 
   final Widget greeting;
   final Widget? overlap;
 
+  /// Tints the header; give the app bar the same `headerColor`.
+  final SukunDayPart dayPart;
+
   @override
   Widget build(BuildContext context) {
-    final hero = SukunColors.deepTide;
+    final hero = dayPart.headerColor;
     final card = overlap;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1201,11 +1211,17 @@ class SukunHeroHeader extends StatelessWidget {
             children: [
               // The circle stays clear of the app bar line. Its lower half is
               // drawn by the panel below, so neither edge cuts it.
-              const Positioned(
+              Positioned(
                 right: -_HeroCircle.size / 2,
                 bottom: -_HeroCircle.size / 2,
-                child: _HeroCircle(),
+                child: _HeroCircle(color: dayPart.discColor),
               ),
+              if (dayPart == SukunDayPart.night)
+                const Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: _NightSkyPainter()),
+                  ),
+                ),
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   SukunSpace.page,
@@ -1234,12 +1250,12 @@ class SukunHeroHeader extends StatelessWidget {
                       bottom: Radius.circular(32),
                     ),
                   ),
-                  child: const Stack(
+                  child: Stack(
                     children: [
                       Positioned(
                         right: -_HeroCircle.size / 2,
                         top: -_HeroCircle.size / 2,
-                        child: _HeroCircle(),
+                        child: _HeroCircle(color: dayPart.discColor),
                       ),
                     ],
                   ),
@@ -1260,7 +1276,9 @@ class SukunHeroHeader extends StatelessWidget {
 }
 
 class _HeroCircle extends StatelessWidget {
-  const _HeroCircle();
+  const _HeroCircle({required this.color});
+
+  final Color color;
 
   static const double size = 124;
 
@@ -1268,9 +1286,31 @@ class _HeroCircle extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: Colors.white.withValues(alpha: 0.07),
-    ),
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
   );
+}
+
+/// A thin crescent and three stars, kept to the lower right where no text runs.
+class _NightSkyPainter extends CustomPainter {
+  const _NightSkyPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final right = size.width;
+    final bottom = size.height;
+    paintSukunCrescent(
+      canvas,
+      Offset(right - 30, bottom - 24),
+      11,
+      Paint()..color = SukunColors.saffron.withValues(alpha: 0.85),
+    );
+    final star = Paint()..color = Colors.white.withValues(alpha: 0.45);
+    canvas
+      ..drawCircle(Offset(right - 58, bottom - 34), 1.4, star)
+      ..drawCircle(Offset(right - 72, bottom - 16), 1.1, star)
+      ..drawCircle(Offset(right - 12, bottom - 44), 1.2, star);
+  }
+
+  @override
+  bool shouldRepaint(_NightSkyPainter oldDelegate) => false;
 }

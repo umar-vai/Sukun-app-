@@ -6,6 +6,7 @@ import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
+import 'package:sukun_life/core/widgets/sukun_day_part.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patients/domain/patient.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -130,10 +131,12 @@ class AdminHomeScreen extends StatelessWidget {
         ],
       ),
     ];
+    final dayPart = SukunDayPart.fromClock(DateTime.now());
     return AdminScaffold(
       title: copy?.adminDashboard ?? 'কাজের সারসংক্ষেপ',
       selectedIndex: 0,
       heroAppBar: true,
+      heroColor: dayPart.headerColor,
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -142,6 +145,7 @@ class AdminHomeScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 40),
             children: [
               SukunHeroHeader(
+                dayPart: dayPart,
                 greeting: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

@@ -11,19 +11,33 @@ import 'package:sukun_life/core/auth/auth_providers.dart';
 /// bottom-bar destinations. On a page opened directly (a link, a notification
 /// or `context.go`) it leads to that page's parent.
 Widget? sukunBackLeading(BuildContext context) {
-  if (ModalRoute.of(context)?.impliesAppBarDismissal ?? false) return null;
-  final String path;
-  try {
-    path = GoRouterState.of(context).uri.path;
-  } catch (_) {
-    // Outside the router there is nowhere to go back to.
-    return null;
-  }
+  final route = ModalRoute.of(context);
+  if (route == null || route.impliesAppBarDismissal) return null;
+  // Outside the router there is nowhere to go back to.
+  final path = _routePath(route.settings);
+  if (path == null || GoRouter.maybeOf(context) == null) return null;
   final session = _session(context);
   if (isNavigationRoot(path, session)) return null;
   return BackButton(
     key: const Key('navigation-back'),
     onPressed: () => context.go(navigationParent(path, session)),
+  );
+}
+
+/// The address of this very page. go_router keys a page by its full pattern
+/// and passes the parameters as arguments.
+///
+/// Not `GoRouterState.of`: it can loop forever while the shell around a page
+/// is rebuilt and that page is being replaced, which freezes the app.
+String? _routePath(RouteSettings settings) {
+  if (settings is! Page) return null;
+  final key = settings.key;
+  if (key is! ValueKey<String> || !key.value.startsWith('/')) return null;
+  final arguments = settings.arguments;
+  final parameters = arguments is Map ? arguments : const <Object?, Object?>{};
+  return key.value.replaceAllMapped(
+    RegExp(r':(\w+)'),
+    (match) => '${parameters[match[1]] ?? match[0]}',
   );
 }
 
