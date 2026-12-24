@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -773,6 +774,7 @@ class _MyRoutinesScreenState extends ConsumerState<MyRoutinesScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      leading: sukunBackLeading(context),
       title: const Text('রুটিন'),
       actions: [
         IconButton(

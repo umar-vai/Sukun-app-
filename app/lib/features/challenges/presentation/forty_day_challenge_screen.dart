@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/challenges/data/forty_day_challenge_repository.dart';
@@ -109,7 +110,10 @@ class _FortyDayChallengeScreenState
     final eligible = session?.isMember == true || session?.isPatient == true;
     final now = DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: const Text('৪০ দিনের চ্যালেঞ্জ')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('৪০ দিনের চ্যালেঞ্জ'),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/notifications/notification_coordinator.dart';
@@ -230,6 +231,7 @@ class _NotificationHealthSettingsScreenState
     final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('নোটিফিকেশন ও রিমাইন্ডার'),
         actions: [
           IconButton(

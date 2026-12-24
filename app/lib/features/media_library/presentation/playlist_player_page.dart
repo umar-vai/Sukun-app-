@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
@@ -101,6 +102,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
     final player = controller.player;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(
           controller.playlistTitle ?? 'অডিও প্লেয়ার',
           maxLines: 1,

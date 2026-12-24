@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/bengali_font_settings.dart';
 import 'package:sukun_life/app/theme/sukun_typography.dart';
 
@@ -9,7 +10,10 @@ class BengaliFontSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('বাংলা ফন্ট সেটিংস')),
+    appBar: AppBar(
+      leading: sukunBackLeading(context),
+      title: const Text('বাংলা ফন্ট সেটিংস'),
+    ),
     body: ValueListenableBuilder<BengaliFontChoice>(
       valueListenable: BengaliFontSettings.instance,
       builder: (context, selected, _) => ListView(

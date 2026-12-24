@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/media_library/presentation/audio_library_actions.dart';
@@ -86,6 +87,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(
           widget.resource.titleBn?.trim().isNotEmpty == true
               ? widget.resource.titleBn!

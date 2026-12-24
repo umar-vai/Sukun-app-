@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/home/presentation/staff_access.dart';
@@ -214,7 +215,10 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('রোগীর তথ্য')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('রোগীর তথ্য'),
+      ),
       // The two clinical actions are always one tap away instead of being
       // hidden behind a "+" menu.
       bottomNavigationBar: _PatientActionBar(

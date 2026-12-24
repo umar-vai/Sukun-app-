@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
@@ -167,7 +168,10 @@ class _UnifiedAccountScreenState extends ConsumerState<UnifiedAccountScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('আমার অ্যাকাউন্ট')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('আমার অ্যাকাউন্ট'),
+      ),
       body: LayoutBuilder(
         builder: (context, bounds) {
           final wide = bounds.maxWidth >= 760;

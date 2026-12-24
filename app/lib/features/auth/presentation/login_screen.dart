@@ -122,42 +122,48 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  // Calm Mist hero: the official logo sits untouched on a
-                  // white tile so it is never recolored or cropped.
+                  // One calm Mist hero: the official logo sits untouched on
+                  // a white tile so it is never recolored or cropped.
                   Container(
                     key: const Key('login-brand-hero'),
-                    padding: const EdgeInsets.symmetric(vertical: 28),
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                     decoration: BoxDecoration(
                       color: context.tones.tint,
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(28),
                     ),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: [
-                            BoxShadow(
-                              color: SukunColors.nightNavy.withValues(
-                                alpha: 0.08,
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: SukunColors.nightNavy.withValues(
+                                  alpha: 0.08,
+                                ),
+                                blurRadius: 30,
+                                offset: const Offset(0, 10),
                               ),
-                              blurRadius: 30,
-                              offset: const Offset(0, 10),
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: const SukunLifeLogo(height: 68),
                         ),
-                        child: const SukunLifeLogo(height: 78),
-                      ),
+                        const SizedBox(height: 16),
+                        Text(
+                          copy?.signInWelcome ?? 'স্বাগতম',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                color: context.tones.ink,
+                                fontWeight: FontWeight.w700,
+                              ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  SukunPageIntro(
-                    eyebrow: copy?.signInEyebrow ?? 'ব্যক্তিগত অ্যাকাউন্ট',
-                    title: copy?.signInWelcome ?? 'স্বাগতম',
-                    subtitle: copy?.signInSubtitle ?? 'আপনার পরিকল্পনা দেখতে বা অ্যাডমিনের কাজ করতে প্রবেশ করুন।',
-                  ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
                   SukunSurface(
                     padding: const EdgeInsets.all(22),
                     child: Form(

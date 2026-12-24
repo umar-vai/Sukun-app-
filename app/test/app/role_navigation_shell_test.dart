@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/app/router/role_navigation_shell.dart';
 import 'package:sukun_life/app/router/shared_user_navigation.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:sukun_life/core/auth/user_role.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -70,6 +71,20 @@ void main() {
     expect(navigationIndex('/settings/notifications', patient), 3);
     expect(navigationIndex('/admin/announcements/new', admin), 3);
     expect(navigationParent('/my-routines/action/a', member), '/my-routines');
+  });
+
+  test('only bottom-bar destinations go without a Back button', () {
+    const patient = AppSession(role: UserRole.patient, userId: 'patient');
+    const admin = AppSession(role: UserRole.superAdmin, userId: 'admin');
+    for (final path in sharedUserRoutes) {
+      expect(isNavigationRoot(path, patient), isTrue, reason: path);
+    }
+    expect(isNavigationRoot('/admin/users', admin), isTrue);
+    expect(isNavigationRoot('/announcements', null), isTrue);
+    expect(isNavigationRoot('/announcements', patient), isFalse);
+    expect(isNavigationRoot('/patient/notifications', patient), isFalse);
+    expect(isNavigationRoot('/admin/self-assessment', admin), isFalse);
+    expect(isNavigationRoot('/admin/content', admin), isFalse);
   });
 
   testWidgets('admin primary screens never stack two bottom menus', (
@@ -154,7 +169,10 @@ void main() {
             ),
             GoRoute(
               path: '/resources/detail',
-              builder: (context, state) => const Scaffold(body: Text('Detail')),
+              builder: (context, state) => Scaffold(
+                appBar: AppBar(leading: sukunBackLeading(context)),
+                body: const Text('Detail'),
+              ),
             ),
             GoRoute(
               path: '/announcements',
@@ -173,8 +191,8 @@ void main() {
 
     expect(find.text('Detail'), findsOneWidget);
     expect(find.byKey(const Key('navigation-back')), findsOneWidget);
-    // The Back action is now inside the same bottom bar (no second
-    // Back/Home strip above the navigation).
+    // One Back button in the app bar; Home is the first bottom destination.
+    expect(find.widgetWithIcon(AppBar, Icons.arrow_back), findsOneWidget);
     expect(find.byKey(const Key('navigation-home')), findsNothing);
     expect(find.byType(SukunBottomNavigation), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -189,9 +207,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/');
 
+    // A pushed page keeps the app bar's own arrow, never two.
     router.push('/resources/detail');
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('navigation-back')));
+    expect(find.byKey(const Key('navigation-back')), findsNothing);
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(router.routeInformationProvider.value.uri.path, '/');
   });
@@ -217,8 +237,10 @@ void main() {
             routes: [
               GoRoute(
                 path: '/resources/detail',
-                builder: (context, state) =>
-                    const Scaffold(body: Text('Synthetic detail')),
+                builder: (context, state) => Scaffold(
+                  appBar: AppBar(leading: sukunBackLeading(context)),
+                  body: const Text('Synthetic detail'),
+                ),
               ),
             ],
           ),

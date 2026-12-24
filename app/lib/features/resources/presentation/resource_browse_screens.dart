@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/features/resources/domain/ruqyah_audio_topics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
@@ -28,7 +29,10 @@ class QuranBrowserScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repository = ref.watch(resourcesRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('কুরআন')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('কুরআন'),
+      ),
       body: FutureBuilder<List<QuranSurahSummary>>(
         future: repository.browseSurahs(),
         builder: (context, snapshot) {
@@ -153,7 +157,10 @@ class QuranSurahScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: Text('সূরা ${banglaDigits(surahNumber)}')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: Text('সূরা ${banglaDigits(surahNumber)}'),
+      ),
       body: FutureBuilder<List<ContentResource>>(
         future: ref.watch(resourcesRepositoryProvider).browseSurah(surahNumber),
         builder: (context, snapshot) => _ResourceFutureList(
@@ -184,7 +191,10 @@ class QuranCollectionsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('আয়াতের সংকলন')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('আয়াতের সংকলন'),
+      ),
       body: FutureBuilder<List<ContentCollection>>(
         future: ref
             .watch(resourcesRepositoryProvider)
@@ -332,7 +342,10 @@ class QuranCollectionDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('আয়াতের সংকলন')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('আয়াতের সংকলন'),
+      ),
       body: FutureBuilder<ContentCollectionDetails?>(
         future: ref
             .watch(resourcesRepositoryProvider)
@@ -404,7 +417,10 @@ class _HadithBrowserScreenState extends ConsumerState<HadithBrowserScreen> {
   Widget build(BuildContext context) {
     final repository = ref.watch(resourcesRepositoryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('বিষয়ভিত্তিক হাদিস')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('বিষয়ভিত্তিক হাদিস'),
+      ),
       body: FutureBuilder<(List<ResourceTopic>, List<ContentResource>)>(
         future: _load(repository),
         builder: (context, snapshot) {

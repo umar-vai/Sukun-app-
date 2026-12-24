@@ -124,6 +124,8 @@ flutter:
 
 
   assets:
+    # Read by google_fonts, so Latin and Arabic text never waits for a download.
+    - assets/fonts/google/
     - assets/brand/
     - assets/icons/
     - assets/data/

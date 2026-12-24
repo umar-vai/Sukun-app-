@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/app_display_settings.dart';
 import 'package:sukun_life/app/theme/sukun_accent_palette.dart';
@@ -187,7 +188,10 @@ class _AppAppearanceSettingsScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('অ্যাপ সেটিংস')),
+    appBar: AppBar(
+      leading: sukunBackLeading(context),
+      title: const Text('অ্যাপ সেটিংস'),
+    ),
     body: ValueListenableBuilder<AppDisplayPreferences>(
       valueListenable: AppDisplaySettings.instance,
       builder: (context, settings, _) => LayoutBuilder(

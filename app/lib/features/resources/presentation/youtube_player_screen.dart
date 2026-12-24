@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/features/resources/domain/video_load_phase.dart';
 import 'package:sukun_life/core/media/resource_media.dart';
@@ -27,6 +28,7 @@ class SukunYoutubePlayerScreen extends StatelessWidget {
         : resource.title;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
       body: SafeArea(

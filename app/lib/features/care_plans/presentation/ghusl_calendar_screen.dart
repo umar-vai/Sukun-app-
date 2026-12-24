@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
@@ -122,6 +123,7 @@ class _GhuslCalendarScreenState extends State<GhuslCalendarScreen> {
     ).isBefore(DateTime(_lastDay.year, _lastDay.month + 1));
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('গোসল ক্যালেন্ডার'),
         actions: [
           TextButton(

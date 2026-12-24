@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter/services.dart';
@@ -711,6 +712,7 @@ class _RuqyahSectionReaderState extends State<_RuqyahSectionReader> {
     final showSidebar = MediaQuery.sizeOf(context).width >= 900;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('রুকইয়াহ আয়াত'),
         actions: const [ReaderSettingsAction(showTranslationSwitch: true)],
       ),

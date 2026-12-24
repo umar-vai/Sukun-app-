@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/resources/presentation/quran_continue_card.dart';
 import 'package:sukun_life/features/resources/data/quran_last_read_store.dart';
@@ -111,6 +112,7 @@ class QuranTabbedScreen extends StatelessWidget {
     length: 2,
     child: Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('কুরআন'),
         bottom: const TabBar(
           tabs: [
@@ -723,6 +725,7 @@ class _QuranApiSurahScreenState extends ConsumerState<QuranApiSurahScreen> {
         controller.player.playing;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(_surahTitle),
         actions: [
           const AudioLibraryShortcut(compact: true),

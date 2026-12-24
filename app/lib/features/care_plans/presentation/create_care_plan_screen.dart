@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
@@ -115,6 +116,7 @@ class _CreateCarePlanScreenState extends ConsumerState<CreateCarePlanScreen> {
     final isNewVersion = widget.copyFromPlanId != null;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(isNewVersion ? 'নতুন সংস্করণ' : 'নতুন সেবা পরিকল্পনা'),
       ),
       body: FutureBuilder<List<Prescription>>(

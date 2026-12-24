@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -53,7 +54,10 @@ class _CarePlanPreviewScreenState extends ConsumerState<CarePlanPreviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('রোগী যেমন দেখবেন')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('রোগী যেমন দেখবেন'),
+      ),
       bottomNavigationBar: SukunBottomActionBar(
         children: [
           OutlinedButton.icon(

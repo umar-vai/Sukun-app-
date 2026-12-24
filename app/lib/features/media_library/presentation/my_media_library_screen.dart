@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:http/http.dart' as http;
@@ -233,7 +234,10 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
             builder: (_) => Scaffold(
-              appBar: AppBar(title: Text(item.title)),
+              appBar: AppBar(
+                leading: sukunBackLeading(context),
+                title: Text(item.title),
+              ),
               body: PdfViewer.data(
                 bytes,
                 sourceName: 'sukun-offline-${item.id}.pdf',
@@ -270,7 +274,10 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
     final library = ref.watch(playlistLibraryProvider);
     final offline = ref.watch(offlineLibraryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('আমার অডিও ও ডাউনলোড')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('আমার অডিও ও ডাউনলোড'),
+      ),
       body: AnimatedBuilder(
         animation: Listenable.merge([library, offline]),
         builder: (context, _) => SafeArea(

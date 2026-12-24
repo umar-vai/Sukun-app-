@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -293,7 +294,10 @@ class _ResourcesHomeScreenState extends ConsumerState<ResourcesHomeScreen> {
     );
     if (widget.embedded) return content;
     return Scaffold(
-      appBar: AppBar(title: const Text('ইসলামিক পাঠ ও অডিও')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('ইসলামিক পাঠ ও অডিও'),
+      ),
       body: content,
     );
   }

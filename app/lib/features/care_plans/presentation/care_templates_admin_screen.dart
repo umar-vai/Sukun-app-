@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
@@ -191,7 +192,10 @@ class _CareTemplatesAdminScreenState
     final active = catalog?.templates.where((t) => t.isActive).length ?? 0;
     final hidden = catalog?.templates.where((t) => !t.isActive).length ?? 0;
     return Scaffold(
-      appBar: AppBar(title: const Text('সুকুন অফিসিয়াল টেমপ্লেট')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('সুকুন অফিসিয়াল টেমপ্লেট'),
+      ),
       floatingActionButton: catalog?.editable == true
           ? FloatingActionButton.extended(
               key: const Key('care-templates-add'),

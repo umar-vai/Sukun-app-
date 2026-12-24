@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/family/presentation/profile_switcher.dart';
 import 'package:sukun_life/app/router/shared_user_navigation.dart';
@@ -22,6 +23,7 @@ class PatientScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(title),
         actions: [
           ...?actions,

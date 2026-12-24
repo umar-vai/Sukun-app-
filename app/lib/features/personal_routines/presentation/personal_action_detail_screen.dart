@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
@@ -128,6 +129,7 @@ class _PersonalActionDetailScreenState
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      leading: sukunBackLeading(context),
       title: const Text('আমার করণীয়'),
       actions: const [ReaderSettingsAction()],
     ),

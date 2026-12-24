@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
@@ -96,6 +97,7 @@ class _PdfReaderScreenState extends ConsumerState<PdfReaderScreen> {
     final uri = _pdfUri;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('পিডিএফ পড়ুন'),
         actions: [
           const ReaderSettingsAction(pdfDocument: true),

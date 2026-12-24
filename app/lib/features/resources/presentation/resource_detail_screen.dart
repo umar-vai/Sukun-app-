@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/features/media_library/presentation/audio_library_actions.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -124,13 +125,19 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
-            appBar: AppBar(title: const Text('পাঠ')),
+            appBar: AppBar(
+              leading: sukunBackLeading(context),
+              title: const Text('পাঠ'),
+            ),
             body: const AppLoadingState(label: 'পাঠ আনা হচ্ছে…'),
           );
         }
         if (snapshot.hasError) {
           return Scaffold(
-            appBar: AppBar(title: const Text('পাঠ')),
+            appBar: AppBar(
+              leading: sukunBackLeading(context),
+              title: const Text('পাঠ'),
+            ),
             body: AppErrorState(
               message: 'তথ্য আনা যাচ্ছে না। আবার চেষ্টা করুন।',
               onRetry: _reload,
@@ -140,7 +147,10 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
         final resource = snapshot.data;
         if (resource == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('পাঠ')),
+            appBar: AppBar(
+              leading: sukunBackLeading(context),
+              title: const Text('পাঠ'),
+            ),
             body: const AppEmptyState(
               title: 'পাঠটি পাওয়া যায়নি',
               message:
@@ -161,6 +171,7 @@ class _ResourceDetailScreenState extends ConsumerState<ResourceDetailScreen> {
         }
         return Scaffold(
           appBar: AppBar(
+            leading: sukunBackLeading(context),
             title: const Text('পাঠ'),
             actions: [
               ReaderSettingsAction(

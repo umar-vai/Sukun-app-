@@ -899,7 +899,6 @@ class SukunBottomNavigation extends StatelessWidget {
     required this.selectedIndex,
     required this.destinations,
     required this.onSelected,
-    this.leadingAction,
     this.navyEmphasis = false,
   });
 
@@ -910,7 +909,6 @@ class SukunBottomNavigation extends StatelessWidget {
   final int selectedIndex;
   final List<SukunNavDestination> destinations;
   final ValueChanged<int> onSelected;
-  final Widget? leadingAction;
 
   /// Admin mode marks the active tab with a solid palette-strong pill so
   /// staff always know they are in the management area.
@@ -948,10 +946,6 @@ class SukunBottomNavigation extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (leadingAction != null) ...[
-                SizedBox(width: 46, child: leadingAction),
-                const SizedBox(width: 3),
-              ],
               for (var index = 0; index < destinations.length; index++)
                 Expanded(
                   child: _SukunNavItem(

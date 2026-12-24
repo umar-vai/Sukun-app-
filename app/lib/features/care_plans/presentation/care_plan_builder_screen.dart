@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/home/presentation/staff_access.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -323,7 +324,10 @@ class _CarePlanBuilderScreenState extends ConsumerState<CarePlanBuilderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('রোগীর পরিকল্পনা সাজান')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('রোগীর পরিকল্পনা সাজান'),
+      ),
       bottomNavigationBar: FutureBuilder<_BuilderData>(
         future: _data,
         builder: (context, snapshot) {

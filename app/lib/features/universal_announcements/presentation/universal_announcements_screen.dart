@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
@@ -357,7 +358,11 @@ class UniversalAnnouncementsScreen extends ConsumerWidget {
     );
     if (!showsAmal) {
       return Scaffold(
-        appBar: AppBar(title: const Text('সব নোটিশ'), actions: [refreshAction]),
+        appBar: AppBar(
+          leading: sukunBackLeading(context),
+          title: const Text('সব নোটিশ'),
+          actions: [refreshAction],
+        ),
         body: const _NoticeList(),
       );
     }
@@ -366,6 +371,7 @@ class UniversalAnnouncementsScreen extends ConsumerWidget {
       initialIndex: initialSection == 'notices' ? 1 : 0,
       child: Scaffold(
         appBar: AppBar(
+          leading: sukunBackLeading(context),
           title: const Text('নোটিশ'),
           actions: [refreshAction],
           bottom: TabBar(

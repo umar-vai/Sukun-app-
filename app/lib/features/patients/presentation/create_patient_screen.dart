@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/features/patients/data/patients_providers.dart';
 import 'package:sukun_life/features/patients/domain/patient.dart';
 import 'package:sukun_life/features/patients/domain/patient_inputs.dart';
@@ -84,7 +85,10 @@ class _CreatePatientScreenState extends ConsumerState<CreatePatientScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('নতুন রোগী যোগ করুন')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('নতুন রোগী যোগ করুন'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Center(

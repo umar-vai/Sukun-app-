@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/notifications/notification_inbox_providers.dart';
 import 'package:sukun_life/core/notifications/notification_inbox_repository.dart';
@@ -90,7 +91,10 @@ class _PatientNotificationsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('আমার বার্তা')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('আমার বার্তা'),
+      ),
       body: FutureBuilder<List<PatientInboxMessage>>(
         future: _messages,
         builder: (context, snapshot) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -68,7 +69,10 @@ class _SelfAssessmentHomeScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('সেলফ ডায়াগনোসিস')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('সেলফ ডায়াগনোসিস'),
+      ),
       body: FutureBuilder<(List<SelfAssessmentTest>, List<ContentResource>)>(
         future: _data,
         builder: (context, snapshot) {
@@ -204,7 +208,10 @@ class _SelfAssessmentTestScreenState
       builder: (context, snapshot) {
         final test = snapshot.data;
         return Scaffold(
-          appBar: AppBar(title: Text(test?.titleBn ?? 'সেলফ টেস্ট')),
+          appBar: AppBar(
+            leading: sukunBackLeading(context),
+            title: Text(test?.titleBn ?? 'সেলফ টেস্ট'),
+          ),
           body: switch (snapshot.connectionState) {
             ConnectionState.waiting => const AppLoadingState(
               label: 'প্রশ্ন আনা হচ্ছে…',

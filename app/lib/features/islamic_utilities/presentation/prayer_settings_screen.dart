@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/features/islamic_utilities/data/prayer_notification_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -102,7 +103,10 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('নামাজের সেটিংস')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('নামাজের সেটিংস'),
+      ),
       body: _loading
           ? const AppLoadingState(label: 'সেটিংস আনা হচ্ছে')
           : ListView(

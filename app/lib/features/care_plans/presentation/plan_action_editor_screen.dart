@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -528,7 +529,10 @@ class _PlanActionEditorScreenState
   Widget build(BuildContext context) {
     final editing = widget.actionId != null;
     return Scaffold(
-      appBar: AppBar(title: Text(editing ? 'করণীয় সংশোধন' : 'নতুন করণীয়')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: Text(editing ? 'করণীয় সংশোধন' : 'নতুন করণীয়'),
+      ),
       bottomNavigationBar: FutureBuilder<_EditorData>(
         future: _data,
         builder: (context, snapshot) => !snapshot.hasData

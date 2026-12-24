@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -92,6 +93,7 @@ class _AdminScaffoldState extends State<AdminScaffold> {
     final raqi = isRaqiSession(context);
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         backgroundColor: widget.heroAppBar ? SukunColors.deepTide : null,
         foregroundColor: widget.heroAppBar ? Colors.white : null,
         title: Text(widget.title),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
@@ -123,7 +124,10 @@ class _AdminStaffScreenState extends State<AdminStaffScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('রাকি ও টিম')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('রাকি ও টিম'),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('staff-add'),
         onPressed: _add,
