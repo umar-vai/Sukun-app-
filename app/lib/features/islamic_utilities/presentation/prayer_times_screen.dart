@@ -13,6 +13,7 @@ import 'package:sukun_life/features/account/presentation/reliable_delivery_guide
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
 import 'package:sukun_life/features/islamic_utilities/data/prayer_notification_service.dart';
+import 'package:sukun_life/features/islamic_utilities/domain/nearest_district.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_schedule.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_settings.dart';
 
@@ -229,7 +230,7 @@ class _PrayerScheduleView extends StatelessWidget {
             eyebrow: _longDate(schedule.date),
             title: 'আপনার দৈনিক নামাজের সময়',
             subtitle:
-                '${settings.location!.name} · ${settings.calculationMethod!.label}',
+                '${settings.location!.displayName} · ${settings.calculationMethod!.label}',
           ),
           const SizedBox(height: 22),
           SukunSurface(
@@ -346,7 +347,7 @@ class _PrayerScheduleView extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        settings.location!.name,
+                        settings.location!.displayName,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),

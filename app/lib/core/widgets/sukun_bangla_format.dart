@@ -40,8 +40,12 @@ String banglaWeekdayDate(DateTime date) => banglaDigits(
 );
 
 /// e.g. "সকাল ৬:৩০"
+///
+/// Only UTC values move to the phone's zone. A prayer time is a `TZDateTime`
+/// already in the zone of the chosen place, and its `toLocal` would shift it
+/// to the timezone package's own default, UTC.
 String banglaClock(DateTime time) {
-  final local = time.toLocal();
+  final local = time.isUtc ? time.toLocal() : time;
   return banglaHourMinute(local.hour, local.minute);
 }
 

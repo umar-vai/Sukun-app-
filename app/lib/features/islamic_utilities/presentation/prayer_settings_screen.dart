@@ -8,6 +8,7 @@ import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
 import 'package:sukun_life/features/islamic_utilities/data/utility_location_gateway.dart';
+import 'package:sukun_life/features/islamic_utilities/domain/nearest_district.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_settings.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/utility_location.dart';
 
@@ -142,7 +143,7 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _location?.name ??
+                                  _location?.displayName ??
                                       'অবস্থান বেছে নেওয়া হয়নি',
                                   style: Theme.of(context)
                                       .textTheme
