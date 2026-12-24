@@ -151,7 +151,10 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  'এই ডিভাইসেই গোপনে সংরক্ষিত',
+                                  _location?.source ==
+                                          UtilityLocationSource.device
+                                      ? 'অ্যাপ খুললে নিজে থেকে আপডেট হয়'
+                                      : 'এই ডিভাইসেই গোপনে সংরক্ষিত',
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(color: context.tones.muted),
                                 ),

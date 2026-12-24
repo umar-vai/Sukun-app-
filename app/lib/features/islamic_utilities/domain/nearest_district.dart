@@ -79,8 +79,18 @@ extension UtilityLocationLabel on UtilityLocation {
   /// nearest district town, as an area because the match is approximate.
   String get displayName {
     if (source == UtilityLocationSource.manual) return name;
+    final district = _nearestDistrict;
+    return district == null ? 'বর্তমান অবস্থান' : '$district এলাকা';
+  }
+
+  /// The same place in as few letters as possible, for the home prayer box.
+  String get shortName => source == UtilityLocationSource.manual
+      ? name
+      : _nearestDistrict ?? 'বর্তমান স্থান';
+
+  String? get _nearestDistrict {
     // The time zone keeps positions just across the border unnamed.
-    if (timezone != 'Asia/Dhaka') return 'বর্তমান অবস্থান';
+    if (timezone != 'Asia/Dhaka') return null;
     var best = double.infinity;
     var label = '';
     for (final (district, lat, lng) in _districts) {
@@ -93,6 +103,6 @@ extension UtilityLocationLabel on UtilityLocation {
         label = district;
       }
     }
-    return best <= _maxDistanceKm ? '$label এলাকা' : 'বর্তমান অবস্থান';
+    return best <= _maxDistanceKm ? label : null;
   }
 }

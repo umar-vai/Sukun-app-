@@ -16,6 +16,7 @@ import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_day_part.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
+import 'package:sukun_life/features/islamic_utilities/data/location_auto_update.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/nearest_district.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_schedule.dart';
 import 'package:sukun_life/features/patient_care/data/patient_care_providers.dart';
@@ -64,6 +65,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _prayer = _readPrayer();
+    unawaited(_followLocation());
     _dayPartTimer = Timer.periodic(
       const Duration(minutes: 1),
       (_) => _updateDayPart(),
@@ -86,7 +88,14 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(noticeCenterProvider);
       _updateDayPart();
+      unawaited(_followLocation());
     }
+  }
+
+  /// Prayer times follow the phone when the app is opened somewhere new.
+  Future<void> _followLocation() async {
+    final moved = await ref.read(locationAutoUpdaterProvider).run();
+    if (moved && mounted) setState(() => _prayer = _readPrayer());
   }
 
   void _updateDayPart() {
@@ -109,7 +118,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
     _updateDayPart();
     return _PrayerSummary(
       schedule: schedule,
-      locationName: settings.location!.displayName,
+      locationName: settings.location!.shortName,
     );
   }
 
@@ -583,107 +592,93 @@ class _CompactPrayerStripState extends State<_CompactPrayerStrip> {
         body = InkWell(
           onTap: () => context.push('/prayer-times'),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 4, 6, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 4,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text('এখন', style: soft, maxLines: 1),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    nowLabel,
-                                    key: const Key('home-current-prayer-name'),
-                                    maxLines: 1,
-                                    style: strong,
-                                  ),
+            padding: const EdgeInsets.fromLTRB(12, 5, 6, 5),
+            child: LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('এখন', style: soft, maxLines: 1),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                nowLabel,
+                                key: const Key('home-current-prayer-name'),
+                                maxLines: 1,
+                                style: strong,
+                              ),
+                              const SizedBox(width: 3),
+                              // The place sits low beside the waqt, like a
+                              // subscript, so the box needs no extra line.
+                              Transform.translate(
+                                offset: const Offset(0, 1.5),
+                                child: Text(
+                                  data!.locationName,
+                                  key: const Key('home-prayer-location'),
+                                  maxLines: 1,
+                                  style: soft.copyWith(fontSize: 9),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          Container(
-                            width: 1,
-                            height: 26,
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            color: Colors.white.withValues(alpha: 0.30),
-                          ),
-                          Expanded(
-                            flex: 6,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    'পরের ওয়াক্ত $nextLabel · $nextTime',
-                                    key: const Key('home-next-prayer-name'),
-                                    maxLines: 1,
-                                    style: soft,
-                                  ),
-                                ),
-                                FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    formatPrayerCountdown(remaining),
-                                    key: const Key(
-                                      'home-next-prayer-countdown',
-                                    ),
-                                    maxLines: 1,
-                                    style: strong.copyWith(
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on_rounded,
-                            size: 10,
-                            color: SukunColors.saffron,
-                          ),
-                          const SizedBox(width: 3),
-                          Expanded(
-                            child: Text(
-                              data!.locationName,
-                              key: const Key('home-prayer-location'),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: soft,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: Colors.white70,
-                ),
-              ],
+                  Container(
+                    width: 1,
+                    height: 26,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    color: Colors.white.withValues(alpha: 0.30),
+                  ),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'পরের ওয়াক্ত $nextLabel · $nextTime',
+                            key: const Key('home-next-prayer-name'),
+                            maxLines: 1,
+                            style: soft,
+                          ),
+                        ),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            formatPrayerCountdown(remaining),
+                            key: const Key('home-next-prayer-countdown'),
+                            maxLines: 1,
+                            style: strong.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // On a very narrow phone the words need this room more.
+                  if (constraints.maxWidth >= 170)
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: Colors.white70,
+                    ),
+                ],
+              ),
             ),
           ),
         );
@@ -702,8 +697,8 @@ class _CompactPrayerStripState extends State<_CompactPrayerStrip> {
           child: Material(
             type: MaterialType.transparency,
             child: SizedBox(
-              height: 56,
-              // Three lines share the app bar, so text grows only a little.
+              height: 46,
+              // Two lines share the app bar, so text grows only a little.
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: 1.1,
                 child: body,

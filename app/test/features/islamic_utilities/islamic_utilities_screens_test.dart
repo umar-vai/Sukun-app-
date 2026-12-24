@@ -219,6 +219,9 @@ final class _DeniedLocationGateway implements UtilityLocationGateway {
   const _DeniedLocationGateway();
 
   @override
+  Future<UtilityLocation?> currentLocationIfAllowed() async => null;
+
+  @override
   Future<void> openAppSettings() async {}
 
   @override
