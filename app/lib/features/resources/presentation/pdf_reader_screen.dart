@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfrx/pdfrx.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
@@ -8,6 +9,7 @@ import 'package:sukun_life/core/media/bengali_pdf_font_resolver.dart';
 import 'package:sukun_life/core/media/resource_media.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/reader_settings_sheet.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
 
 /// The external host retains the file; only the PDF pages are rendered here.
@@ -95,6 +97,7 @@ class _PdfReaderScreenState extends ConsumerState<PdfReaderScreen> {
     final uri = _pdfUri;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('পিডিএফ পড়ুন'),
         actions: [
           const ReaderSettingsAction(pdfDocument: true),
@@ -140,7 +143,7 @@ class _PdfReaderScreenState extends ConsumerState<PdfReaderScreen> {
                         Text(
                           _pageCount == 0
                               ? 'পৃষ্ঠা লোড হচ্ছে…'
-                              : 'পৃষ্ঠা $_currentPage / $_pageCount',
+                              : 'পৃষ্ঠা ${banglaDigits(_currentPage)} / ${banglaDigits(_pageCount)}',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         IconButton(

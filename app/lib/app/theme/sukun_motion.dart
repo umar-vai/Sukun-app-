@@ -15,6 +15,9 @@ abstract final class SukunMotion {
   static const Duration page = Duration(milliseconds: 220);
   static const Duration pageExit = Duration(milliseconds: 160);
 
+  /// Finishing an amal: a tick drawing itself, a progress bar filling up.
+  static const Duration celebrate = Duration(milliseconds: 280);
+
   /// Strong ease-out for anything entering, leaving or answering a tap.
   static const Curve easeOut = Cubic(0.23, 1, 0.32, 1);
 

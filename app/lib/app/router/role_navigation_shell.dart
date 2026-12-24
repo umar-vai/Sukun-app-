@@ -6,8 +6,9 @@ import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:sukun_life/app/router/shared_user_navigation.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
-/// Keeps an exit and the role's primary destinations available on deep links.
+/// Keeps the role's primary destinations available on deep links.
 /// Primary screens own their existing bottom bar; this shell fills the gaps.
+/// Going back lives in the app bar, see `sukunBackLeading`.
 class RoleNavigationShell extends ConsumerWidget {
   const RoleNavigationShell({
     super.key,
@@ -45,64 +46,11 @@ class RoleNavigationShell extends ConsumerWidget {
       body: child,
       bottomNavigationBar: keyboardOpen || fullPlayerOpen
           ? null
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (path != '/account' &&
-                    !path.startsWith('/settings/') &&
-                    path != '/resources' &&
-                    !path.startsWith('/resources/'))
-                  SafeArea(
-                    top: false,
-                    bottom: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                      child: Row(
-                        children: [
-                          TextButton.icon(
-                            key: const Key('navigation-back'),
-                            onPressed: () {
-                              if (context.canPop()) {
-                                context.pop();
-                              } else {
-                                context.go(navigationParent(path, session));
-                              }
-                            },
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            label: const Text('ফিরুন'),
-                          ),
-                          const Spacer(),
-                          TextButton.icon(
-                            key: const Key('navigation-home'),
-                            onPressed: () => context.go(routes.first),
-                            icon: const Icon(Icons.home_outlined),
-                            label: const Text('হোম'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                SukunBottomNavigation(
-                  navyEmphasis: admin,
-                  leadingAction: path.startsWith('/resources/')
-                      ? IconButton(
-                          key: const Key('navigation-back'),
-                          tooltip: 'ফিরুন',
-                          onPressed: () {
-                            if (context.canPop()) {
-                              context.pop();
-                            } else {
-                              context.go(navigationParent(path, session));
-                            }
-                          },
-                          icon: const Icon(Icons.arrow_back_rounded),
-                        )
-                      : null,
-                  selectedIndex: navigationIndex(path, session),
-                  destinations: destinations,
-                  onSelected: (index) => context.go(routes[index]),
-                ),
-              ],
+          : SukunBottomNavigation(
+              navyEmphasis: admin,
+              selectedIndex: navigationIndex(path, session),
+              destinations: destinations,
+              onSelected: (index) => context.go(routes[index]),
             ),
     );
   }
@@ -131,10 +79,25 @@ bool showsNavigationShell(String path) {
     '/admin/patients',
     '/admin/content',
     '/admin/announcements',
+    '/admin/self-assessment',
   }.contains(path);
 }
 
+/// True for a bottom-bar destination, which needs no Back button.
+bool isNavigationRoot(String path, AppSession? session) {
+  if (path == '/' || path == '/patient/home' || path == '/patient/resources') {
+    return true;
+  }
+  final routes = session?.isStaff == true
+      ? _adminRoutes
+      : session?.isMember == true || session?.isPatient == true
+      ? sharedUserRoutes
+      : _publicRoutes;
+  return routes.contains(path);
+}
+
 String navigationParent(String path, AppSession? session) {
+  if (path == '/register' || path.startsWith('/login/')) return '/login';
   if (path == '/prayer-times/settings') return '/prayer-times';
   if (path == '/settings/bengali-font') return '/settings/appearance';
   if (path.startsWith('/settings/')) {

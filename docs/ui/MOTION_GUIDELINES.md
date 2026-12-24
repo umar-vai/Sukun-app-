@@ -15,6 +15,9 @@ curves inside a screen.
 | Dialog | `showSukunDialog` instead of `showDialog` |
 | Bottom sheet | `sheetAnimationStyle: SukunMotion.sheet` |
 | Popup menu | `popUpAnimationStyle: SukunMotion.menu` |
+| One task finished | `showSukunDoneMessage` |
+| The whole day finished | `SukunCelebration` with `SukunCompletionMark` |
+| Progress bar | `SukunProgressBar` |
 
 Rules:
 

@@ -109,4 +109,26 @@ void main() {
     );
     expect(find.text('Admin user routines destination'), findsOneWidget);
   });
+
+  testWidgets('dashboard cards fit on a small phone with large text', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(360, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(1.4)),
+          child: child!,
+        ),
+        home: const AdminHomeScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // A RenderFlex overflow would be reported here.
+    expect(tester.takeException(), isNull);
+    expect(find.text('রিভিউ বাকি কাজ'), findsOneWidget);
+  });
 }

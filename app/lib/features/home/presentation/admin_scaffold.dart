@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +17,7 @@ class AdminScaffold extends StatefulWidget {
     this.floatingActionButton,
     this.actions,
     this.heroAppBar = false,
+    this.heroColor,
   });
 
   final String title;
@@ -26,6 +28,9 @@ class AdminScaffold extends StatefulWidget {
 
   /// Dashboard-style app bar that blends into a [SukunHeroHeader].
   final bool heroAppBar;
+
+  /// Same colour as the header below; Deep Tide when not given.
+  final Color? heroColor;
 
   @override
   State<AdminScaffold> createState() => _AdminScaffoldState();
@@ -92,7 +97,10 @@ class _AdminScaffoldState extends State<AdminScaffold> {
     final raqi = isRaqiSession(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: widget.heroAppBar ? SukunColors.deepTide : null,
+        leading: sukunBackLeading(context),
+        backgroundColor: widget.heroAppBar
+            ? widget.heroColor ?? SukunColors.deepTide
+            : null,
         foregroundColor: widget.heroAppBar ? Colors.white : null,
         title: Text(widget.title),
         titleTextStyle: widget.heroAppBar
@@ -125,12 +133,13 @@ class _AdminScaffoldState extends State<AdminScaffold> {
           });
         },
         destinations: [
-          SukunNavDestination(
+          // Same labels as the shared navigation shell on detail screens.
+          const SukunNavDestination(
             icon: Icons.dashboard_outlined,
             selectedIcon: Icons.dashboard,
-            label: copy?.adminDashboard ?? 'অ্যাডমিন হোম',
+            label: 'হোম',
           ),
-          SukunNavDestination(
+          const SukunNavDestination(
             icon: Icons.people_outline,
             selectedIcon: Icons.people,
             label: 'রোগী',

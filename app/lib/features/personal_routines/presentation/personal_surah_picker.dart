@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -147,9 +148,10 @@ class _PersonalSurahPickerState extends State<_PersonalSurahPicker> {
                   final item = visible[index];
                   final number = item['id'] as int;
                   return ListTile(
-                    leading: CircleAvatar(child: Text('$number')),
+                    leading: CircleAvatar(child: Text(banglaDigits(number))),
                     title: Text(
-                      item['name_simple']?.toString() ?? 'সূরা $number',
+                      item['name_simple']?.toString() ??
+                          'সূরা ${banglaDigits(number)}',
                     ),
                     subtitle: Text(item['name_arabic']?.toString() ?? ''),
                     onTap: () => Navigator.pop(context, number),

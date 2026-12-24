@@ -10,6 +10,7 @@ import 'package:sukun_life/features/patient_care/domain/verified_quran_link_reso
 import 'package:sukun_life/features/patient_care/data/patient_care_providers.dart';
 import 'package:sukun_life/features/patient_care/presentation/linked_resource_buttons.dart';
 import 'package:sukun_life/features/patient_care/presentation/patient_scaffold.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/patients/domain/prescription.dart';
 
 class MyPlanScreen extends ConsumerStatefulWidget {
@@ -115,7 +116,8 @@ class _MyPlanScreenState extends ConsumerState<MyPlanScreen> {
                 const SizedBox(height: 24),
                 SukunSectionHeader(
                   title: 'আমার করণীয়',
-                  subtitle: 'অনুমোদিত ${data.actions.length}টি করণীয়',
+                  subtitle:
+                      'অনুমোদিত ${banglaDigits(data.actions.length)}টি করণীয়',
                 ),
                 const SizedBox(height: 10),
                 for (final action in data.actions) ...[
@@ -156,7 +158,7 @@ class _MyPlanScreenState extends ConsumerState<MyPlanScreen> {
                           Text(prescription.rawText),
                           const SizedBox(height: 8),
                           Text(
-                            'সংরক্ষিত: ${_date(prescription.createdAt)}',
+                            'সংরক্ষিত: ${banglaDate(prescription.createdAt)}',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -218,8 +220,8 @@ class _PlanHeader extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'সংস্করণ ${plan.version}  ·  ${_date(plan.startDate)} – '
-            '${plan.endDate == null ? 'চলমান' : _date(plan.endDate!)}',
+            'সংস্করণ ${banglaDigits(plan.version)}  ·  ${banglaDate(plan.startDate)} – '
+            '${plan.endDate == null ? 'চলমান' : banglaDate(plan.endDate!)}',
             style: const TextStyle(color: Colors.white70),
           ),
         ],
@@ -304,8 +306,7 @@ class _PlanActionCard extends StatelessWidget {
 
 String _timeLabel(PlanAction action) {
   if (action.exactTime != null) {
-    return '${action.exactTime!.hour.toString().padLeft(2, '0')}:'
-        '${action.exactTime!.minute.toString().padLeft(2, '0')}';
+    return banglaClock(action.exactTime!);
   }
   return switch (action.timeWindow) {
     'morning' => 'সকালে',
@@ -317,15 +318,11 @@ String _timeLabel(PlanAction action) {
   };
 }
 
-String _date(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';
-
 String _frequencyInBangla(ActionFrequency frequency) {
   if (frequency.type == ActionFrequencyType.daily) {
     return frequency.interval == 1
         ? 'প্রতিদিন'
-        : 'প্রতি ${frequency.interval} দিন পর';
+        : 'প্রতি ${banglaDigits(frequency.interval)} দিন পর';
   }
   const labels = ['সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি', 'রবি'];
   final days = frequency.weekdays.toList()..sort();

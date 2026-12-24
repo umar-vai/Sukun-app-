@@ -7,11 +7,13 @@ import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/notifications/notification_providers.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/notice_center/data/notice_center_providers.dart';
 import 'package:sukun_life/features/notice_center/domain/amal_reminder.dart';
 import 'package:sukun_life/features/patient_care/data/patient_care_providers.dart';
 import 'package:sukun_life/features/patient_care/domain/patient_task.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/personal_routines/data/personal_reminder_service.dart';
 import 'package:uuid/uuid.dart';
 
@@ -59,9 +61,7 @@ class _AmalRemindersTabState extends ConsumerState<AmalRemindersTab> {
               );
       }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('আলহামদুলিল্লাহ, আমলটি সম্পন্ন হয়েছে।')),
-      );
+      showSukunDoneMessage(context, 'আলহামদুলিল্লাহ, আমলটি সম্পন্ন হয়েছে।');
       ref.invalidate(noticeCenterProvider);
     } catch (_) {
       if (!mounted) return;
@@ -148,7 +148,7 @@ class _AmalReminderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final time = TimeOfDay.fromDateTime(item.dueAt.toLocal()).format(context);
+    final time = banglaClock(item.dueAt);
     return SukunSurface(
       key: Key('amal-reminder-${item.id}'),
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),

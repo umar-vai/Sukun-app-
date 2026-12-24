@@ -12,8 +12,12 @@ import 'package:sukun_life/core/widgets/brand_logo.dart';
 import 'package:sukun_life/app/router/shared_user_navigation.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
+import 'package:sukun_life/core/widgets/sukun_day_part.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
+import 'package:sukun_life/features/islamic_utilities/data/location_auto_update.dart';
+import 'package:sukun_life/features/islamic_utilities/domain/nearest_district.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_schedule.dart';
 import 'package:sukun_life/features/patient_care/data/patient_care_providers.dart';
 import 'package:sukun_life/features/patient_care/domain/patient_day.dart';
@@ -52,12 +56,20 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
   late Future<_PrayerSummary?> _prayer;
   Future<_HomeTasksData>? _upcoming;
   bool _signingOut = false;
+  PrayerDaySchedule? _schedule;
+  late SukunDayPart _dayPart = homeDayPart(DateTime.now(), null);
+  Timer? _dayPartTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _prayer = _readPrayer();
+    unawaited(_followLocation());
+    _dayPartTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _updateDayPart(),
+    );
     if (widget.isSignedInMember || widget.isPatient) {
       _upcoming = _readUpcoming();
     }
@@ -65,6 +77,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
 
   @override
   void dispose() {
+    _dayPartTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -74,18 +87,38 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
     // A reminder may have rung while the app was in the background.
     if (state == AppLifecycleState.resumed) {
       ref.invalidate(noticeCenterProvider);
+      _updateDayPart();
+      unawaited(_followLocation());
     }
+  }
+
+  /// Prayer times follow the phone when the app is opened somewhere new.
+  Future<void> _followLocation() async {
+    final moved = await ref.read(locationAutoUpdaterProvider).run();
+    if (moved && mounted) setState(() => _prayer = _readPrayer());
+  }
+
+  void _updateDayPart() {
+    if (!mounted) return;
+    final part = homeDayPart(DateTime.now(), _schedule);
+    if (part != _dayPart) setState(() => _dayPart = part);
   }
 
   Future<_PrayerSummary?> _readPrayer() async {
     final settings = await ref.read(utilityPreferencesStoreProvider).load();
-    if (!settings.isComplete) return null;
+    if (!settings.isComplete) {
+      _schedule = null;
+      _updateDayPart();
+      return null;
+    }
     final schedule = ref
         .read(prayerCalculationServiceProvider)
         .calculate(settings: settings, now: DateTime.now());
+    _schedule = schedule;
+    _updateDayPart();
     return _PrayerSummary(
       schedule: schedule,
-      locationName: settings.location!.name,
+      locationName: settings.location!.shortName,
     );
   }
 
@@ -227,6 +260,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
             padding: const EdgeInsets.only(bottom: 30),
             children: [
               SukunHeroHeader(
+                dayPart: _dayPart,
                 greeting: _HomeGreeting(
                   displayName: widget.displayName,
                   onDark: true,
@@ -242,7 +276,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
                       ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -342,7 +376,7 @@ class _UnifiedHomeScreenState extends ConsumerState<UnifiedHomeScreen>
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: SukunColors.deepTide,
+        backgroundColor: _dayPart.headerColor,
         foregroundColor: Colors.white,
         titleSpacing: 14,
         toolbarHeight: 66,
@@ -559,71 +593,92 @@ class _CompactPrayerStripState extends State<_CompactPrayerStrip> {
           onTap: () => context.push('/prayer-times'),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 5, 6, 5),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 4,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('এখন', style: soft, maxLines: 1),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          nowLabel,
-                          key: const Key('home-current-prayer-name'),
-                          maxLines: 1,
-                          style: strong,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  width: 1,
-                  height: 26,
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
-                  color: Colors.white.withValues(alpha: 0.30),
-                ),
-                Expanded(
-                  flex: 6,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'পরের ওয়াক্ত $nextLabel · $nextTime',
-                          key: const Key('home-next-prayer-name'),
-                          maxLines: 1,
-                          style: soft,
-                        ),
-                      ),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          formatPrayerCountdown(remaining),
-                          key: const Key('home-next-prayer-countdown'),
-                          maxLines: 1,
-                          style: strong.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
+            child: LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('এখন', style: soft, maxLines: 1),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                nowLabel,
+                                key: const Key('home-current-prayer-name'),
+                                maxLines: 1,
+                                style: strong,
+                              ),
+                              const SizedBox(width: 3),
+                              // The place sits low beside the waqt, like a
+                              // subscript, so the box needs no extra line.
+                              Transform.translate(
+                                offset: const Offset(0, 1.5),
+                                child: Text(
+                                  data!.locationName,
+                                  key: const Key('home-prayer-location'),
+                                  maxLines: 1,
+                                  style: soft.copyWith(fontSize: 9),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 18,
-                  color: Colors.white70,
-                ),
-              ],
+                  Container(
+                    width: 1,
+                    height: 26,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
+                    color: Colors.white.withValues(alpha: 0.30),
+                  ),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'পরের ওয়াক্ত $nextLabel · $nextTime',
+                            key: const Key('home-next-prayer-name'),
+                            maxLines: 1,
+                            style: soft,
+                          ),
+                        ),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            formatPrayerCountdown(remaining),
+                            key: const Key('home-next-prayer-countdown'),
+                            maxLines: 1,
+                            style: strong.copyWith(
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  // On a very narrow phone the words need this room more.
+                  if (constraints.maxWidth >= 170)
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: Colors.white70,
+                    ),
+                ],
+              ),
             ),
           ),
         );
@@ -641,11 +696,45 @@ class _CompactPrayerStripState extends State<_CompactPrayerStrip> {
           ),
           child: Material(
             type: MaterialType.transparency,
-            child: SizedBox(height: 46, child: body),
+            child: SizedBox(
+              height: 46,
+              // Two lines share the app bar, so text grows only a little.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.1,
+                child: body,
+              ),
+            ),
           ),
         ),
       );
     },
+  );
+}
+
+/// Follows the reader's own prayer times when they are set, else the clock.
+SukunDayPart homeDayPart(DateTime now, PrayerDaySchedule? schedule) {
+  DateTime? at(String id) =>
+      schedule?.entries.where((entry) => entry.id == id).firstOrNull?.time;
+  final (fajr, sunrise, maghrib, isha) = (
+    at('fajr'),
+    at('sunrise'),
+    at('maghrib'),
+    at('isha'),
+  );
+  if (schedule == null ||
+      !DateUtils.isSameDay(schedule.date, now) ||
+      fajr == null ||
+      sunrise == null ||
+      maghrib == null ||
+      isha == null) {
+    return SukunDayPart.fromClock(now);
+  }
+  return SukunDayPart.fromPrayers(
+    now: now,
+    fajr: fajr,
+    sunrise: sunrise,
+    maghrib: maghrib,
+    isha: isha,
   );
 }
 
@@ -690,7 +779,7 @@ String formatPrayerCountdown(Duration remaining) {
   final hours = (seconds ~/ 3600).toString().padLeft(2, '0');
   final minutes = ((seconds % 3600) ~/ 60).toString().padLeft(2, '0');
   final secs = (seconds % 60).toString().padLeft(2, '0');
-  return '$hours:$minutes:$secs';
+  return banglaDigits('$hours:$minutes:$secs');
 }
 
 /// Next-prayer tile with explicit contrast in both light and dark mode.
@@ -912,7 +1001,9 @@ class _HomeGreeting extends StatelessWidget {
                       backgroundColor: SukunColors.error,
                       textColor: Colors.white,
                       offset: const Offset(7, -6),
-                      label: Text(noticeCount > 9 ? '9+' : '$noticeCount'),
+                      label: Text(
+                        noticeCount > 9 ? '৯+' : banglaDigits(noticeCount),
+                      ),
                       child: Icon(
                         Icons.notifications_none_rounded,
                         size: 22,
@@ -1094,12 +1185,17 @@ class _UnifiedNextTasks extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
-            if (allDone)
-              const _TodayAllDone(key: Key('home-all-done'))
-            else if (next != null) ...[
+            SukunCelebration(
+              visible: allDone,
+              builder: (context, celebrate) => _TodayAllDone(
+                key: const Key('home-all-done'),
+                celebrate: celebrate,
+              ),
+            ),
+            if (!allDone && next != null) ...[
               _NextActionRow(action: next),
               for (final item in later) _LaterActionRow(action: item),
-            ] else
+            ] else if (!allDone)
               Text(
                 data == null
                     ? 'রুটিন খুলে আমল দেখুন।'
@@ -1311,7 +1407,9 @@ class _ProgressRing extends StatelessWidget {
 }
 
 class _TodayAllDone extends StatelessWidget {
-  const _TodayAllDone({super.key});
+  const _TodayAllDone({super.key, required this.celebrate});
+
+  final bool celebrate;
 
   @override
   Widget build(BuildContext context) {
@@ -1324,7 +1422,7 @@ class _TodayAllDone extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.check_circle_rounded, color: context.tones.success),
+          SukunCompletionMark(size: 28, animate: celebrate),
           const SizedBox(width: 10),
           Expanded(
             child: Text(

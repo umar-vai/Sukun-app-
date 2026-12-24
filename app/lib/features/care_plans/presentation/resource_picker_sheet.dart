@@ -8,6 +8,7 @@ import 'package:sukun_life/features/care_plans/domain/resource_picker_sections.d
 import 'package:sukun_life/features/resources/domain/resource_library_navigation.dart';
 import 'package:sukun_life/features/resources/domain/resource_search.dart';
 import 'package:sukun_life/features/resources/domain/resource_section.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/live_search_suggestions.dart';
 
 /// A routine may supply the verified Quran picker without changing clinical
@@ -1056,7 +1057,7 @@ class _ResourcePickerSheetState extends State<_ResourcePickerSheet> {
       if (widget.includeOfficialTemplates)
         _PickerSection(
           slug: 'official',
-          label: 'Sukun Life Official Templates',
+          label: 'সুকুন লাইফ অফিসিয়াল টেমপ্লেট',
           icon: Icons.verified_outlined,
           count: officialPrescriptionTemplates.length,
         ),
@@ -1477,7 +1478,7 @@ class _CategoryHeader extends StatelessWidget {
           ),
         ),
         Text(
-          '$countটি উপকরণ',
+          '${banglaDigits(count)}টি উপকরণ',
           style: Theme.of(context).textTheme.bodySmall
               ?.copyWith(color: context.tones.muted),
         ),

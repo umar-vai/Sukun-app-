@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/features/islamic_utilities/data/prayer_notification_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
 import 'package:sukun_life/features/islamic_utilities/data/utility_location_gateway.dart';
+import 'package:sukun_life/features/islamic_utilities/domain/nearest_district.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_settings.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/utility_location.dart';
 
@@ -102,7 +104,10 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('নামাজের সেটিংস')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('নামাজের সেটিংস'),
+      ),
       body: _loading
           ? const AppLoadingState(label: 'সেটিংস আনা হচ্ছে')
           : ListView(
@@ -138,7 +143,7 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _location?.name ??
+                                  _location?.displayName ??
                                       'অবস্থান বেছে নেওয়া হয়নি',
                                   style: Theme.of(context)
                                       .textTheme
@@ -146,7 +151,10 @@ class _PrayerSettingsScreenState extends ConsumerState<PrayerSettingsScreen> {
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  'এই ডিভাইসেই গোপনে সংরক্ষিত',
+                                  _location?.source ==
+                                          UtilityLocationSource.device
+                                      ? 'অ্যাপ খুললে নিজে থেকে আপডেট হয়'
+                                      : 'এই ডিভাইসেই গোপনে সংরক্ষিত',
                                   style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(color: context.tones.muted),
                                 ),

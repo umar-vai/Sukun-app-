@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/notifications/notification_inbox_providers.dart';
 import 'package:sukun_life/core/notifications/notification_inbox_repository.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 
 /// Server-sent notices only. Scheduled local alarms are not claimed as history.
@@ -89,7 +91,10 @@ class _PatientNotificationsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('আমার বার্তা')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('আমার বার্তা'),
+      ),
       body: FutureBuilder<List<PatientInboxMessage>>(
         future: _messages,
         builder: (context, snapshot) {
@@ -116,18 +121,14 @@ class _PatientNotificationsScreenState
                 ),
                 const SizedBox(height: 18),
                 if (messages.isEmpty)
-                  const SukunSurface(
-                    tone: SukunSurfaceTone.soft,
-                    child: Padding(
-                      padding: EdgeInsets.all(14),
-                      child: Text(
-                        'এখনো কোনো বার্তা আসেনি। নতুন বার্তা এলে এখানে দেখতে পাবেন।',
-                      ),
-                    ),
+                  const AppEmptyState(
+                    title: 'এখনো কোনো বার্তা আসেনি',
+                    message: 'নতুন বার্তা এলে এখানে দেখতে পাবেন।',
+                    icon: Icons.mark_email_unread_outlined,
                   )
                 else ...[
                   Text(
-                    '${messages.where((message) => !message.opened).length}টি নতুন বার্তা',
+                    '${banglaDigits(messages.where((message) => !message.opened).length)}টি নতুন বার্তা',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 12),
@@ -160,7 +161,7 @@ class _PatientNotificationsScreenState
                                 Text(message.descriptionBn),
                                 const SizedBox(height: 6),
                                 Text(
-                                  _messageTime(context, message.scheduledAt),
+                                  _messageTime(message.scheduledAt),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
@@ -189,8 +190,5 @@ class _PatientNotificationsScreenState
   }
 }
 
-String _messageTime(BuildContext context, DateTime time) {
-  final local = time.toLocal();
-  return '${local.day}/${local.month}/${local.year} · '
-      '${TimeOfDay.fromDateTime(local).format(context)}';
-}
+String _messageTime(DateTime time) =>
+    '${banglaDate(time.toLocal())} · ${banglaClock(time)}';

@@ -2,11 +2,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/content_admin/data/content_admin_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/content_admin/domain/admin_content.dart';
 import 'package:uuid/uuid.dart';
 
@@ -345,7 +347,9 @@ class _AdminContentEditorScreenState
 
   String? _repeatReference() {
     final count = _nullable('repeatCount');
-    return count == null ? null : 'অনুমোদিত তথ্যসূত্র অনুযায়ী কতবার: $count';
+    return count == null
+        ? null
+        : 'অনুমোদিত তথ্যসূত্র অনুযায়ী কতবার: ${banglaDigits(count)}';
   }
 
   String _shortTitle(String value) {
@@ -396,6 +400,7 @@ class _AdminContentEditorScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(
           _savedContentId == null ? 'নতুন উপকরণ যোগ করুন' : 'উপকরণ সংশোধন করুন',
         ),
@@ -753,8 +758,8 @@ class _AdminContentEditorScreenState
         for (var number = 1; number <= 114; number++)
           SukunChoiceOption(
             value: '$number',
-            title: 'সূরা $number',
-            description: 'কুরআনের $number নম্বর সূরা',
+            title: 'সূরা ${banglaDigits(number)}',
+            description: 'কুরআনের ${banglaDigits(number)} নম্বর সূরা',
           ),
       ],
       onChanged: (value) =>

@@ -6,6 +6,7 @@ import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/features/resources/domain/content_resource.dart';
 import 'package:sukun_life/features/resources/domain/ruqyah_audio_topics.dart';
 import 'package:sukun_life/features/resources/presentation/resources_home_screen.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/self_ruqyah_guide_index.dart';
 
 /// Each topic opens a dedicated route instead of expanding the same page.
@@ -158,7 +159,7 @@ class RuqyahTopicBrowser extends StatelessWidget {
     void addGroup(String title, List<ContentResource> items) {
       if (items.isEmpty) return;
       children
-        ..add(_shelfHeader(context, '$title · ${items.length}টি'))
+        ..add(_shelfHeader(context, '$title · ${banglaDigits(items.length)}টি'))
         ..add(const SizedBox(height: 10))
         ..addAll(_itemCards(items))
         ..add(const SizedBox(height: 10));
@@ -256,7 +257,7 @@ class RuqyahTopicBrowser extends StatelessWidget {
                       ? '৪ অধ্যায়'
                       : topic.slug == 'ruqyah-ayat'
                       ? 'বিষয়সমূহ'
-                      : '$count',
+                      : banglaDigits(count),
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: scheme.onSurfaceVariant),
                 ),

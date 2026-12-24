@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,6 +16,7 @@ import 'package:sukun_life/features/care_plans/domain/care_plan_inputs.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
 import 'package:sukun_life/features/care_plans/domain/official_prescription_template_catalog.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/presentation/resource_picker_sheet.dart';
 import 'package:uuid/uuid.dart';
 
@@ -336,7 +338,7 @@ class _PlanActionEditorScreenState
                 radius: 15,
                 backgroundColor: context.tones.tint,
                 child: Text(
-                  '${index + 1}',
+                  banglaDigits(index + 1),
                   style: TextStyle(color: context.tones.strong),
                 ),
               ),
@@ -351,19 +353,19 @@ class _PlanActionEditorScreenState
                 spacing: 0,
                 children: [
                   IconButton(
-                    tooltip: 'Move resource up',
+                    tooltip: 'উপরে নিন',
                     onPressed: index == 0 ? null : () => _moveResource(id, -1),
                     icon: const Icon(Icons.arrow_upward),
                   ),
                   IconButton(
-                    tooltip: 'Move resource down',
+                    tooltip: 'নিচে নিন',
                     onPressed: index == _contentItemIds.length - 1
                         ? null
                         : () => _moveResource(id, 1),
                     icon: const Icon(Icons.arrow_downward),
                   ),
                   IconButton(
-                    tooltip: 'Remove resource',
+                    tooltip: 'উপকরণ বাদ দিন',
                     onPressed: () => setState(() {
                       _contentItemIds.remove(id);
                       if (_contentItemId == id) {
@@ -527,7 +529,10 @@ class _PlanActionEditorScreenState
   Widget build(BuildContext context) {
     final editing = widget.actionId != null;
     return Scaffold(
-      appBar: AppBar(title: Text(editing ? 'করণীয় সংশোধন' : 'নতুন করণীয়')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: Text(editing ? 'করণীয় সংশোধন' : 'নতুন করণীয়'),
+      ),
       bottomNavigationBar: FutureBuilder<_EditorData>(
         future: _data,
         builder: (context, snapshot) => !snapshot.hasData
@@ -556,8 +561,9 @@ class _PlanActionEditorScreenState
             return const AppLoadingState(label: 'করণীয় আনা হচ্ছে…');
           }
           if (snapshot.hasError) {
-            return const AppErrorState(
+            return AppErrorState(
               message: 'করণীয়টি আনা যাচ্ছে না। আবার চেষ্টা করুন।',
+              onRetry: () => setState(() => _data = _load()),
             );
           }
           final data = snapshot.data!;
@@ -622,7 +628,7 @@ class _PlanActionEditorScreenState
                           tone: SukunStatusTone.brand,
                           label:
                               '${_calendarFrequency!.ghusl?.label ?? 'ক্যালেন্ডার'}'
-                              ' · ${_calendarFrequency!.dates.length}টি তারিখ',
+                              ' · ${banglaDigits(_calendarFrequency!.dates.length)}টি তারিখ',
                         )
                       else
                         SegmentedButton<ActionFrequencyType>(
@@ -711,8 +717,7 @@ class _PlanActionEditorScreenState
                           subtitle: Text(
                             _exactTime == null
                                 ? 'নির্ধারিত নয়'
-                                : TimeOfDay.fromDateTime(_exactTime!)
-                                      .format(context),
+                                : banglaClock(_exactTime!),
                           ),
                           trailing: _exactTime == null
                               ? const Icon(Icons.chevron_right)
@@ -909,7 +914,7 @@ class _ActionDateTile extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.event_outlined),
         title: Text(label),
-        subtitle: Text(date == null ? 'শেষ তারিখ নেই' : _formatDate(date!)),
+        subtitle: Text(date == null ? 'শেষ তারিখ নেই' : banglaDate(date!)),
         trailing: onClear == null
             ? const Icon(Icons.chevron_right)
             : IconButton(
@@ -925,10 +930,6 @@ class _ActionDateTile extends StatelessWidget {
 
 String _weekdayName(int day) =>
     const ['সোম', 'মঙ্গল', 'বুধ', 'বৃহস্পতি', 'শুক্র', 'শনি', 'রবি'][day - 1];
-
-String _formatDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';
 
 /// Numbered section heading so the three editor parts read as clear steps.
 class _EditorStepHeading extends StatelessWidget {

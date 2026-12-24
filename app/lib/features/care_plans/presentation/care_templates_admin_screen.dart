@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
@@ -9,6 +10,7 @@ import 'package:sukun_life/features/care_plans/data/care_template_repository.dar
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
 import 'package:sukun_life/features/care_plans/domain/official_prescription_template_catalog.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/presentation/care_template_editor_screen.dart';
 
 /// Shown when the CRM is the template master (read-only editor).
@@ -190,7 +192,10 @@ class _CareTemplatesAdminScreenState
     final active = catalog?.templates.where((t) => t.isActive).length ?? 0;
     final hidden = catalog?.templates.where((t) => !t.isActive).length ?? 0;
     return Scaffold(
-      appBar: AppBar(title: const Text('সুকুন অফিসিয়াল টেমপ্লেট')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('সুকুন অফিসিয়াল টেমপ্লেট'),
+      ),
       floatingActionButton: catalog?.editable == true
           ? FloatingActionButton.extended(
               key: const Key('care-templates-add'),
@@ -322,7 +327,9 @@ class _CareTemplatesAdminScreenState
                 const SizedBox(width: 8),
                 SukunStatusPill(
                   label: toBanglaDigits(
-                    '${visible.where((t) => t.category == category.id).length}',
+                    banglaDigits(
+                      visible.where((t) => t.category == category.id).length,
+                    ),
                   ),
                 ),
                 const Spacer(),

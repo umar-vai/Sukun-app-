@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/features/care_plans/data/care_template_repository.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
 import 'package:sukun_life/features/care_plans/data/prescription_overview.dart';
@@ -10,6 +11,7 @@ import 'package:sukun_life/features/care_plans/presentation/live_reminders_card.
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
 import 'package:sukun_life/features/care_plans/presentation/bulk_template_import_screen.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -208,7 +210,7 @@ class _AdminUserRoutinesScreenState extends State<AdminUserRoutinesScreen> {
       title: 'ব্যবহারকারী ও রুটিন',
       selectedIndex: 1,
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 18, 18, 90),
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 90),
         children: [
           TextButton.icon(
             onPressed: () => context.go('/admin/users'),
@@ -253,18 +255,20 @@ class _AdminUserRoutinesScreenState extends State<AdminUserRoutinesScreen> {
               future: _users,
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const ListTile(
-                    leading: Icon(Icons.error_outline),
-                    title: Text('ব্যবহারকারীর তালিকা আনা যাচ্ছে না।'),
-                    subtitle: Text('অনুমতি ও সংযোগ যাচাই করুন।'),
+                  return AppErrorState(
+                    message: 'ব্যবহারকারীর তালিকা আনা যাচ্ছে না।',
+                    showSafeMessage: true,
+                    onRetry: _searchUsers,
                   );
                 }
                 if (!snapshot.hasData) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snapshot.data!.isEmpty) {
-                  return const ListTile(
-                    title: Text('কোনো ব্যবহারকারী পাওয়া যায়নি।'),
+                  return const AppEmptyState(
+                    title: 'কোনো ব্যবহারকারী পাওয়া যায়নি',
+                    message: '',
+                    icon: Icons.person_search_outlined,
                   );
                 }
                 return ConstrainedBox(
@@ -276,6 +280,7 @@ class _AdminUserRoutinesScreenState extends State<AdminUserRoutinesScreen> {
                       final user = snapshot.data![index];
                       final selectedId = selected?['id'] == user['id'];
                       return Card(
+                        margin: const EdgeInsets.only(bottom: 10),
                         child: ListTile(
                           selected: selectedId,
                           leading: const Icon(Icons.person_outline_rounded),
@@ -412,7 +417,7 @@ class _AdminUserRoutinesScreenState extends State<AdminUserRoutinesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'রুটিন (${routines.length})',
+                      'রুটিন (${banglaDigits(routines.length)})',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (routines.isEmpty)
@@ -434,7 +439,7 @@ class _AdminUserRoutinesScreenState extends State<AdminUserRoutinesScreen> {
                         ),
                     const Divider(),
                     Text(
-                      'সাম্প্রতিক অগ্রগতি (${outcomes.length})',
+                      'সাম্প্রতিক অগ্রগতি (${banglaDigits(outcomes.length)})',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     if (outcomes.isEmpty)

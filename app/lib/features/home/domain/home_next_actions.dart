@@ -1,5 +1,6 @@
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/islamic_utilities/data/prayer_calculation_service.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_settings.dart';
 import 'package:sukun_life/features/patient_care/domain/patient_day.dart';
@@ -247,45 +248,6 @@ abstract final class HomeNextActions {
     final dueAt = action.dueAt;
     if (dueAt == null) return 'সময় নির্ধারিত নয়';
 
-    final date = dueAt.toLocal();
-    const weekdays = [
-      'সোমবার',
-      'মঙ্গলবার',
-      'বুধবার',
-      'বৃহস্পতিবার',
-      'শুক্রবার',
-      'শনিবার',
-      'রবিবার',
-    ];
-    const months = [
-      'জানুয়ারি',
-      'ফেব্রুয়ারি',
-      'মার্চ',
-      'এপ্রিল',
-      'মে',
-      'জুন',
-      'জুলাই',
-      'আগস্ট',
-      'সেপ্টেম্বর',
-      'অক্টোবর',
-      'নভেম্বর',
-      'ডিসেম্বর',
-    ];
-    final hour = date.hour % 12 == 0 ? 12 : date.hour % 12;
-    final period = date.hour < 4 || date.hour >= 19
-        ? 'রাত'
-        : date.hour < 11
-        ? 'সকাল'
-        : date.hour < 16
-        ? 'দুপুর'
-        : 'বিকেল';
-    final label =
-        '${weekdays[date.weekday - 1]}, ${date.day} ${months[date.month - 1]} · '
-        '$period $hour:${date.minute.toString().padLeft(2, '0')}';
-    const digits = '০১২৩৪৫৬৭৮৯';
-    return label.replaceAllMapped(
-      RegExp(r'[0-9]'),
-      (match) => digits[int.parse(match.group(0)!)],
-    );
+    return '${banglaWeekdayDate(dueAt.toLocal())} · ${banglaClock(dueAt)}';
   }
 }

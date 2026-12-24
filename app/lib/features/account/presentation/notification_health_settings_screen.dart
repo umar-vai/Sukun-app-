@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/core/notifications/notification_coordinator.dart';
 import 'package:sukun_life/core/notifications/notification_providers.dart';
 import 'package:sukun_life/features/personal_routines/data/personal_reminder_service.dart';
 import 'package:sukun_life/features/islamic_utilities/data/prayer_notification_service.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/account/presentation/reliable_delivery_guide.dart';
 
 String notificationPermissionHint({
@@ -26,8 +28,6 @@ String notificationPermissionHint({
       : 'নোটিফিকেশন অনুমতি আছে। ফোনের ব্যাটারি নীতি ডেলিভারি বিলম্ব করতে পারে।';
 }
 
-String _bnDate(DateTime value) => '${value.day}/${value.month}/${value.year}';
-
 /// One plain sentence for the health screen: how many prayer alarms are on
 /// the device, until when, and whether the last refresh failed.
 String prayerDiagnosticsSummary(PrayerNotificationDiagnostics d) {
@@ -37,8 +37,8 @@ String prayerDiagnosticsSummary(PrayerNotificationDiagnostics d) {
   if (d.scheduledCount == 0 || d.scheduledUntil == null) {
     return 'এখন ফোনে কোনো ওয়াক্তের অ্যালার্ম শিডিউল করা নেই। শহর ও হিসাবপদ্ধতি ঠিক আছে কি না দেখুন।';
   }
-  return 'ফোনে ${d.scheduledCount}টি অ্যালার্ম শিডিউল করা আছে, '
-      '${_bnDate(d.scheduledUntil!)} পর্যন্ত।';
+  return 'ফোনে ${banglaDigits(d.scheduledCount)}টি অ্যালার্ম শিডিউল করা আছে, '
+      '${banglaDate(d.scheduledUntil!)} পর্যন্ত।';
 }
 
 /// Read-only diagnostics plus explicit opt-ins routed through the existing
@@ -184,7 +184,7 @@ class _NotificationHealthSettingsScreenState
       setState(
         () => _notice = count == 0
             ? 'এখন কোনো ভবিষ্যৎ রিমাইন্ডার শিডিউল হয়নি। সক্রিয় রুটিন ও সময় পরীক্ষা করুন।'
-            : '$countটি আসন্ন রিমাইন্ডার শিডিউল করা হয়েছে। ফোনের ব্যাটারি ও অ্যালার্ম অনুমতি ডেলিভারি প্রভাবিত করতে পারে।',
+            : '${banglaDigits(count)}টি আসন্ন রিমাইন্ডার শিডিউল করা হয়েছে। ফোনের ব্যাটারি ও অ্যালার্ম অনুমতি ডেলিভারি প্রভাবিত করতে পারে।',
       );
     }
   });
@@ -231,6 +231,7 @@ class _NotificationHealthSettingsScreenState
     final android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('নোটিফিকেশন ও রিমাইন্ডার'),
         actions: [
           IconButton(
@@ -243,7 +244,7 @@ class _NotificationHealthSettingsScreenState
       body: !signedIn
           ? const Center(child: Text('রিমাইন্ডার নিয়ন্ত্রণ করতে লগইন করুন।'))
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 26),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 26),
               children: [
                 Text(
                   'নোটিফিকেশন স্বাস্থ্য পরীক্ষা',

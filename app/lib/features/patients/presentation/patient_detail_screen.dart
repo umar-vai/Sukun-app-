@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/features/home/presentation/staff_access.dart';
@@ -214,7 +215,10 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('রোগীর তথ্য')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('রোগীর তথ্য'),
+      ),
       // The two clinical actions are always one tap away instead of being
       // hidden behind a "+" menu.
       bottomNavigationBar: _PatientActionBar(
@@ -321,7 +325,9 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen> {
                     ? TextButton(
                         onPressed: () =>
                             setState(() => _tab = _DetailTab.prescriptions),
-                        child: Text('সব (${prescriptions.length})'),
+                        child: Text(
+                          'সব (${banglaDigits(prescriptions.length)})',
+                        ),
                       )
                     : null,
               ),
@@ -357,7 +363,9 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen> {
               SukunSectionHeader(
                 title: 'সেবা পরিকল্পনা',
                 subtitle: 'প্রতিটি সংস্করণের নির্দেশনা ও করণীয়।',
-                action: SukunStatusPill(label: '${plans.length}টি সংস্করণ'),
+                action: SukunStatusPill(
+                  label: '${banglaDigits(plans.length)}টি সংস্করণ',
+                ),
               ),
               const SizedBox(height: SukunSpace.md),
               if (plans.isEmpty)
@@ -372,7 +380,9 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen> {
               SukunSectionHeader(
                 title: 'মূল নির্দেশনা',
                 subtitle: 'মানুষের লেখা মূল প্রেসক্রিপশন বা নির্দেশনা।',
-                action: SukunStatusPill(label: '${prescriptions.length}'),
+                action: SukunStatusPill(
+                  label: banglaDigits(prescriptions.length),
+                ),
               ),
               const SizedBox(height: SukunSpace.md),
               if (prescriptions.isEmpty)
@@ -447,8 +457,9 @@ class _DetailTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final labels = {
       _DetailTab.summary: 'সারাংশ',
-      _DetailTab.plans: 'পরিকল্পনা ($planCount)',
-      _DetailTab.prescriptions: 'নির্দেশনা ($prescriptionCount)',
+      _DetailTab.plans: 'পরিকল্পনা (${banglaDigits(planCount)})',
+      _DetailTab.prescriptions:
+          'নির্দেশনা (${banglaDigits(prescriptionCount)})',
     };
     return Container(
       padding: const EdgeInsets.all(4),
@@ -848,7 +859,7 @@ class _PrescriptionCard extends StatelessWidget {
                     : SukunStatusTone.brand,
               ),
               if (sessionDate != null)
-                SukunStatusPill(label: 'সেশন ${_formatDate(sessionDate)}'),
+                SukunStatusPill(label: 'সেশন ${banglaDate(sessionDate)}'),
             ],
           ),
           const SizedBox(height: SukunSpace.md),
@@ -859,7 +870,7 @@ class _PrescriptionCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'সংরক্ষিত ${_formatDate(prescription.createdAt)}',
+            'সংরক্ষিত ${banglaDate(prescription.createdAt)}',
             style: Theme.of(context).textTheme.bodySmall
                 ?.copyWith(color: context.tones.muted),
           ),
@@ -905,7 +916,7 @@ class _CarePlanCard extends StatelessWidget {
                 Text(plan.name, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 4),
                 Text(
-                  'সংস্করণ ${plan.version} · শুরু ${_formatDate(plan.startDate)}',
+                  'সংস্করণ ${banglaDigits(plan.version)} · শুরু ${banglaDate(plan.startDate)}',
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: context.tones.muted),
                 ),
@@ -928,9 +939,5 @@ class _CarePlanCard extends StatelessWidget {
     );
   }
 }
-
-String _formatDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';
 
 String _bn(int value) => toBanglaDigits('$value');

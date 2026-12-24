@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/auth/app_session.dart';
 import 'package:sukun_life/core/media/resource_media.dart';
 import 'package:go_router/go_router.dart';
@@ -189,6 +190,7 @@ class _ResourceCategoryScreenState
     final backendUnavailable = repository is UnavailableResourcesRepository;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(section.titleBn),
         actions: const [AudioLibraryShortcut(compact: true)],
       ),

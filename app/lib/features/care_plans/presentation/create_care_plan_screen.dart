@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/data/care_plans_providers.dart';
 import 'package:sukun_life/features/care_plans/domain/care_plan_inputs.dart';
 import 'package:sukun_life/features/patients/data/patients_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/patients/domain/prescription.dart';
 import 'package:uuid/uuid.dart';
 
@@ -114,6 +116,7 @@ class _CreateCarePlanScreenState extends ConsumerState<CreateCarePlanScreen> {
     final isNewVersion = widget.copyFromPlanId != null;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(isNewVersion ? 'নতুন সংস্করণ' : 'নতুন সেবা পরিকল্পনা'),
       ),
       body: FutureBuilder<List<Prescription>>(
@@ -218,7 +221,7 @@ class _CreateCarePlanScreenState extends ConsumerState<CreateCarePlanScreen> {
                                   SukunChoiceOption(
                                     value: prescription.id,
                                     title:
-                                        'সংরক্ষিত ${_formatDate(prescription.createdAt)}',
+                                        'সংরক্ষিত ${banglaDate(prescription.createdAt)}',
                                     description: prescription.rawText,
                                     icon: Icons.description_outlined,
                                   ),
@@ -234,8 +237,8 @@ class _CreateCarePlanScreenState extends ConsumerState<CreateCarePlanScreen> {
                         initiallyExpanded: isNewVersion,
                         title: const Text('শুরু ও শেষ তারিখ'),
                         subtitle: Text(
-                          '${_formatDate(_startDate)} থেকে'
-                          '${_endDate == null ? ' · শেষ তারিখ নেই' : ' · ${_formatDate(_endDate!)} পর্যন্ত'}',
+                          '${banglaDate(_startDate)} থেকে'
+                          '${_endDate == null ? ' · শেষ তারিখ নেই' : ' · ${banglaDate(_endDate!)} পর্যন্ত'}',
                         ),
                         children: [
                           Row(
@@ -335,7 +338,7 @@ class _DateTile extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            value == null ? 'শেষ তারিখ নেই' : _formatDate(value!),
+            value == null ? 'শেষ তারিখ নেই' : banglaDate(value!),
             style: Theme.of(context).textTheme.titleSmall,
           ),
         ],
@@ -343,7 +346,3 @@ class _DateTile extends StatelessWidget {
     );
   }
 }
-
-String _formatDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';

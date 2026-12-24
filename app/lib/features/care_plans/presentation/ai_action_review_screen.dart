@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,6 +25,7 @@ import 'package:sukun_life/features/patient_care/domain/verified_quran_link_reso
 import 'package:sukun_life/features/resources/data/resources_providers.dart';
 import 'package:sukun_life/features/care_plans/presentation/resource_picker_sheet.dart';
 import 'package:sukun_life/features/patients/data/patients_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/patients/domain/prescription.dart';
 import 'package:uuid/uuid.dart';
 
@@ -397,7 +399,10 @@ class _AiActionReviewScreenState extends ConsumerState<AiActionReviewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('প্রস্তাবিত করণীয় যাচাই')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('প্রস্তাবিত করণীয় যাচাই'),
+      ),
       body: FutureBuilder<_ReviewData>(
         future: _data,
         builder: (context, snapshot) {
@@ -587,7 +592,7 @@ class _ReviewSummary extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  '$totalCountটি প্রস্তাব',
+                  '${banglaDigits(totalCount)}টি প্রস্তাব',
                   style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -602,7 +607,7 @@ class _ReviewSummary extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '$readyCountটি প্রস্তুত · $reviewCountটি যাচাই দরকার',
+            '${banglaDigits(readyCount)}টি প্রস্তুত · ${banglaDigits(reviewCount)}টি যাচাই দরকার',
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: context.tones.muted),
           ),
@@ -654,7 +659,7 @@ class _ReviewFilterChip extends StatelessWidget {
   Widget build(BuildContext context) => ChoiceChip(
     selected: selected,
     onSelected: (_) => onTap(),
-    label: Text('$label · $count'),
+    label: Text('$label · ${banglaDigits(count)}'),
   );
 }
 
@@ -710,7 +715,7 @@ class _ImportDock extends StatelessWidget {
                     Text(
                       selectedCount == 0
                           ? 'কোনো করণীয় বাছাই করা হয়নি'
-                          : '$selectedCountটি বাছাই করা',
+                          : '${banglaDigits(selectedCount)}টি বাছাই করা',
                       style: Theme.of(context).textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -972,7 +977,9 @@ class _SuggestedActionCard extends StatelessWidget {
                   },
           ),
           title: Text(
-            draft.title.isEmpty ? 'প্রস্তাব $number' : draft.title,
+            draft.title.isEmpty
+                ? 'প্রস্তাব ${banglaDigits(number)}'
+                : draft.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1238,7 +1245,7 @@ class _SuggestedActionCard extends StatelessWidget {
               subtitle: Text(
                 draft.exactTime == null
                     ? 'নির্ধারিত নয়'
-                    : TimeOfDay.fromDateTime(draft.exactTime!).format(context),
+                    : banglaClock(draft.exactTime!),
               ),
               trailing: draft.exactTime == null
                   ? const Icon(Icons.chevron_right)

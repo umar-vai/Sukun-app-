@@ -121,7 +121,7 @@ void main() {
     // Step 2 (review) is current while an action still needs approval.
     expect(find.byType(SukunStepper), findsOneWidget);
     expect(tester.widget<SukunStepper>(find.byType(SukunStepper)).current, 1);
-    expect(find.text('1টি করণীয় যাচাই ও অনুমোদন বাকি।'), findsOneWidget);
+    expect(find.text('১টি করণীয় যাচাই ও অনুমোদন বাকি।'), findsOneWidget);
 
     await tester.ensureVisible(
       find.byKey(const Key('approve-action-action-1')),

@@ -23,8 +23,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('50% কাজ করেছেন'), findsOneWidget);
-      expect(find.text('1  করেছি'), findsOneWidget);
+      expect(find.text('৫০% কাজ করেছেন'), findsOneWidget);
+      expect(find.text('১  করেছি'), findsOneWidget);
       expect(find.textContaining('চিকিৎসার ফলাফল নয়'), findsNothing);
     },
   );

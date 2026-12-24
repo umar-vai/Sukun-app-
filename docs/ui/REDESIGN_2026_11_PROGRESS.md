@@ -173,6 +173,28 @@ Tests: `test/features/account/account_redesign_test.dart` (3 tests).
 
 Tests: `admin_preview_status_actions_test.dart` (4), `admin_collections_bangla_test.dart` (1).
 
+### Consistency pass (2026-12)
+| Area | Rule from now on |
+|---|---|
+| Numbers, times and dates in Bangla text | Bangla digits everywhere, through `sukun_bangla_format.dart` (`banglaDigits`, `banglaHourMinute`, `banglaClock`, `banglaDate`). Stored values and keys stay in ASCII |
+| Night mode | Same shapes and components as day mode (cards, buttons, inputs, chips, switches, tabs). Guarded by `sukun_theme_parity_test.dart` |
+| Page side padding | 20 on phones |
+| Error and empty states | `AppErrorState` with a retry button, and `AppEmptyState` |
+| Navigation | The back/home strip is hidden on tab roots, and there is one bottom bar per screen |
+| Dashboard stat cards | Height follows the text size, so labels are never cut off |
+| Preview backend | RPC calls without arguments work again, so patient screens show data in the preview |
+
+### Softer home and calmer states (2026-12)
+| Area | How it works now |
+|---|---|
+| Login | One Mist hero with the untouched logo and the welcome line |
+| Going back | One Back button in the app bar (`sukunBackLeading`). The back/home strip and the arrow in the bottom bar are gone |
+| Admin home | Tools grouped by patients, resources, team and daily use; same destinations |
+| Fonts | Poppins, Amiri Quran and Noto Naskh Arabic are bundled (`app/assets/fonts/google/`) |
+| Finished work | A tick draws itself once; reopening a finished day stays still |
+| Empty screens | `SukunEmptyIllustration` with the screen's own icon |
+| Home header | `SukunDayPart` tints it for dawn, day, evening and night, from the reader's prayer times or else the clock. Colours stay between Deep Tide and Night Navy |
+
 ## Verification
 - `flutter analyze`: no issues.
 - `flutter test`: 584 passed, 3 skipped after the final pass (547 before the redesign).

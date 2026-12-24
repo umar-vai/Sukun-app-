@@ -103,14 +103,14 @@ void main() {
         'schedule_kind': 'fixed',
         'local_time': '21:15:00',
       }),
-      'প্রতিদিন 21:15',
+      'প্রতিদিন রাত ৯:১৫',
     );
     expect(
       routineScheduleLabel({
         'schedule_kind': 'fajr',
         'prayer_offset_minutes': 10,
       }),
-      'ফজরের 10 মিনিট পরে',
+      'ফজরের ১০ মিনিট পরে',
     );
     expect(routineOutcomeLabel('done').$1, 'আজ সম্পন্ন');
     expect(routineOutcomeLabel('skipped').$1, 'আজ বাদ');

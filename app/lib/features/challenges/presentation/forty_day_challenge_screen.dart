@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/auth/auth_providers.dart';
 import 'package:sukun_life/features/challenges/data/forty_day_challenge_repository.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/challenges/domain/forty_day_challenge_content.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -108,12 +110,15 @@ class _FortyDayChallengeScreenState
     final eligible = session?.isMember == true || session?.isPatient == true;
     final now = DateTime.now();
     return Scaffold(
-      appBar: AppBar(title: const Text('৪০ দিনের চ্যালেঞ্জ')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('৪০ দিনের চ্যালেঞ্জ'),
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
             children: [
               Text(
                 'রুকইয়াহ ৪০ দিনের চ্যালেঞ্জ',
@@ -192,8 +197,8 @@ class _FortyDayChallengeScreenState
                                   progress.complete
                                       ? '৪০ দিনের সব কাজ সম্পন্ন'
                                       : progress.isPaused
-                                      ? 'বিরতিতে আছেন • দিন $day'
-                                      : 'আজ আপনার চ্যালেঞ্জের দিন $day',
+                                      ? 'বিরতিতে আছেন • দিন ${banglaDigits(day)}'
+                                      : 'আজ আপনার চ্যালেঞ্জের দিন ${banglaDigits(day)}',
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium,
@@ -206,7 +211,7 @@ class _FortyDayChallengeScreenState
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  '${progress.completedDays.length}/৪০ দিন সম্পন্ন '
+                                  '${banglaDigits(progress.completedDays.length)}/৪০ দিন সম্পন্ন '
                                   '• ${progress.stageAt(now).title}',
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
@@ -323,7 +328,9 @@ class _FortyDayChallengeScreenState
                                 children: [
                                   Row(
                                     children: [
-                                      CircleAvatar(child: Text('${i + 1}')),
+                                      CircleAvatar(
+                                        child: Text(banglaDigits(i + 1)),
+                                      ),
                                       const SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
@@ -338,7 +345,7 @@ class _FortyDayChallengeScreenState
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'দিন ${fortyDayStages[i].firstDay}–'
+                                    'দিন ${banglaDigits(fortyDayStages[i].firstDay)}–'
                                     '${fortyDayStages[i].lastDay} • '
                                     '${fortyDayStages[i].description}',
                                   ),

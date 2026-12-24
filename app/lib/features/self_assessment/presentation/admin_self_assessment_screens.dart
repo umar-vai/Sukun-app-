@@ -9,6 +9,7 @@ import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
 import 'package:sukun_life/features/self_assessment/data/self_assessment_repository.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/self_assessment/domain/self_assessment.dart';
 
 /// Super Admin list of every self-assessment test, published or not.
@@ -75,7 +76,7 @@ class _AdminSelfAssessmentListScreenState
           );
         }
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
           children: [
             for (final test in tests)
               Card(
@@ -83,7 +84,7 @@ class _AdminSelfAssessmentListScreenState
                 child: ListTile(
                   title: Text(test.titleBn),
                   subtitle: Text(
-                    '${test.questions.length}টি প্রশ্ন · '
+                    '${banglaDigits(test.questions.length)}টি প্রশ্ন · '
                     '${test.scoresByDimension ? 'বিষয়ভিত্তিক স্কোর' : '${test.bands.length}টি ফলাফল স্তর'}',
                   ),
                   trailing: Switch(
@@ -184,7 +185,7 @@ class _AdminSelfAssessmentEditScreenState
 
   Widget _editor(BuildContext context, SelfAssessmentTest test) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 60),
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 60),
       children: [
         _TestInfoForm(
           key: ValueKey('info-${test.id}-${test.titleBn}-${test.sortOrder}'),
@@ -195,7 +196,7 @@ class _AdminSelfAssessmentEditScreenState
         ),
         const SizedBox(height: 20),
         SukunSectionHeader(
-          title: 'প্রশ্নসমূহ (${test.questions.length})',
+          title: 'প্রশ্নসমূহ (${banglaDigits(test.questions.length)})',
           action: TextButton.icon(
             key: const Key('admin-self-add-question'),
             onPressed: _saving ? null : () => _editQuestion(test, null),
@@ -244,7 +245,7 @@ class _AdminSelfAssessmentEditScreenState
           )
         else ...[
           SukunSectionHeader(
-            title: 'ফলাফলের স্তর (${test.bands.length})',
+            title: 'ফলাফলের স্তর (${banglaDigits(test.bands.length)})',
             action: TextButton.icon(
               key: const Key('admin-self-add-band'),
               onPressed: _saving ? null : () => _editBand(test, null),
@@ -746,7 +747,7 @@ class _QuestionDialogState extends State<_QuestionDialog> {
                         child: TextField(
                           controller: _labels[i],
                           decoration: InputDecoration(
-                            labelText: 'উত্তর ${i + 1}',
+                            labelText: 'উত্তর ${banglaDigits(i + 1)}',
                           ),
                         ),
                       ),

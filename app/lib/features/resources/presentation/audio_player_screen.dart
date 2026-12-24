@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/media_library/presentation/audio_library_actions.dart';
@@ -13,6 +14,7 @@ import 'package:sukun_life/core/media/audio_playback_controller.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/presentation/sukun_static_waveform.dart';
 
 class AudioPlayerScreen extends ConsumerStatefulWidget {
@@ -85,6 +87,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(
           widget.resource.titleBn?.trim().isNotEmpty == true
               ? widget.resource.titleBn!
@@ -633,7 +636,7 @@ String _durationLabel(Duration duration) {
   final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
   final hours = duration.inHours;
-  return hours > 0
-      ? '$hours:$minutes:$seconds'
-      : '${duration.inMinutes}:$seconds';
+  return banglaDigits(
+    hours > 0 ? '$hours:$minutes:$seconds' : '${duration.inMinutes}:$seconds',
+  );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,6 +13,7 @@ import 'package:sukun_life/features/account/presentation/reliable_delivery_guide
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/islamic_utilities/data/islamic_utilities_providers.dart';
 import 'package:sukun_life/features/islamic_utilities/data/prayer_notification_service.dart';
+import 'package:sukun_life/features/islamic_utilities/domain/nearest_district.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_schedule.dart';
 import 'package:sukun_life/features/islamic_utilities/domain/prayer_settings.dart';
 
@@ -109,6 +111,7 @@ class _PrayerTimesScreenState extends ConsumerState<PrayerTimesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('নামাজের সময়'),
         actions: [
           IconButton(
@@ -227,7 +230,7 @@ class _PrayerScheduleView extends StatelessWidget {
             eyebrow: _longDate(schedule.date),
             title: 'আপনার দৈনিক নামাজের সময়',
             subtitle:
-                '${settings.location!.name} · ${settings.calculationMethod!.label}',
+                '${settings.location!.displayName} · ${settings.calculationMethod!.label}',
           ),
           const SizedBox(height: 22),
           SukunSurface(
@@ -275,7 +278,7 @@ class _PrayerScheduleView extends StatelessWidget {
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(
-                        _time(context, schedule.nextPrayer.time),
+                        banglaClock(schedule.nextPrayer.time),
                         style: Theme.of(context).textTheme.titleLarge
                             ?.copyWith(color: Colors.white),
                       ),
@@ -344,7 +347,7 @@ class _PrayerScheduleView extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        settings.location!.name,
+                        settings.location!.displayName,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
@@ -415,7 +418,7 @@ class _PrayerRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Text(
-            _time(context, entry.time),
+            banglaClock(entry.time),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: foreground,
               fontWeight: FontWeight.w700,
@@ -426,8 +429,5 @@ class _PrayerRow extends StatelessWidget {
     );
   }
 }
-
-String _time(BuildContext context, DateTime value) =>
-    TimeOfDay.fromDateTime(value).format(context);
 
 String _longDate(DateTime value) => banglaWeekdayDate(value);

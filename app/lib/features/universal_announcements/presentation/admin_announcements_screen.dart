@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -13,6 +14,7 @@ import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sukun_life/features/home/presentation/admin_scaffold.dart';
 import 'package:sukun_life/features/universal_announcements/data/announcement_repository.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/universal_announcements/presentation/universal_announcements_screen.dart';
 
 /// Uses verified Super Admin RLS. Hiding routes/buttons never grants privilege.
@@ -437,7 +439,10 @@ class _AdminAnnouncementEditorScreenState
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('নোটিশ তৈরি ও প্রকাশ')),
+    appBar: AppBar(
+      leading: sukunBackLeading(context),
+      title: const Text('নোটিশ তৈরি ও প্রকাশ'),
+    ),
     body: _loading
         ? const AppLoadingState(label: 'নোটিশ আনা হচ্ছে…')
         : ListView(
@@ -512,7 +517,7 @@ class _AdminAnnouncementEditorScreenState
                       Text(
                         _countdownEndsAt == null
                             ? 'কোনো শেষ সময় দেওয়া হয়নি'
-                            : 'শেষ: ${MaterialLocalizations.of(context).formatMediumDate(_countdownEndsAt!)} • ${TimeOfDay.fromDateTime(_countdownEndsAt!).format(context)}',
+                            : 'শেষ: ${banglaDate(_countdownEndsAt!)} · ${banglaClock(_countdownEndsAt!)}',
                       ),
                       const SizedBox(height: 6),
                       Wrap(

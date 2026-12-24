@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/core/auth/public_signin_gateway.dart';
 import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:sukun_life/features/auth/domain/public_auth_inputs.dart';
@@ -111,7 +112,10 @@ class _PublicOtpSignInScreenState extends ConsumerState<PublicOtpSignInScreen> {
   Widget build(BuildContext context) {
     final email = widget.channel == PublicOtpChannel.email;
     return Scaffold(
-      appBar: AppBar(title: Text(email ? 'ইমেইল কোডে লগইন' : 'SMS কোডে লগইন')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: Text(email ? 'ইমেইল কোডে লগইন' : 'SMS কোডে লগইন'),
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

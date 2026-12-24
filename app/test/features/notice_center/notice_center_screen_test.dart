@@ -59,7 +59,7 @@ void main() {
     expect(find.text('আমল রিমাইন্ডার'), findsOneWidget);
     expect(find.text('সুকুন লাইফ নোটিশ'), findsOneWidget);
     // One pending amal and one unseen notice, each counted on its own tab.
-    expect(find.text('1'), findsNWidgets(2));
+    expect(find.text('১'), findsNWidgets(2));
     expect(find.byKey(const Key('amal-reminder-a1')), findsOneWidget);
     expect(find.byKey(const Key('amal-complete-a1')), findsOneWidget);
 

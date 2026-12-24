@@ -25,12 +25,25 @@ class LocationAccessException implements Exception {
 
 abstract interface class UtilityLocationGateway {
   Future<UtilityLocation> requestCurrentLocation();
+
+  /// The position when access was already given, else null. Never asks.
+  Future<UtilityLocation?> currentLocationIfAllowed();
   Future<void> openAppSettings();
   Future<void> openLocationSettings();
 }
 
 final class GeolocatorUtilityLocationGateway implements UtilityLocationGateway {
   const GeolocatorUtilityLocationGateway();
+
+  @override
+  Future<UtilityLocation?> currentLocationIfAllowed() async {
+    if (!await Geolocator.isLocationServiceEnabled()) return null;
+    return switch (await Geolocator.checkPermission()) {
+      LocationPermission.always ||
+      LocationPermission.whileInUse => _readPosition(),
+      _ => null,
+    };
+  }
 
   @override
   Future<UtilityLocation> requestCurrentLocation() async {
@@ -49,6 +62,10 @@ final class GeolocatorUtilityLocationGateway implements UtilityLocationGateway {
     if (permission == LocationPermission.deniedForever) {
       throw const LocationAccessException(LocationAccessFailure.deniedForever);
     }
+    return _readPosition();
+  }
+
+  Future<UtilityLocation> _readPosition() async {
     try {
       final results = await Future.wait<Object>([
         Geolocator.getCurrentPosition(

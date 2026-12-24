@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/widgets/async_states.dart';
+import 'package:sukun_life/core/widgets/sukun_celebration.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patient_care/presentation/patient_scaffold.dart';
 import 'package:sukun_life/features/progress/data/progress_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/progress/domain/adherence_summary.dart';
 
 class PatientProgressScreen extends ConsumerStatefulWidget {
@@ -161,7 +163,7 @@ class _RangeToggle extends StatelessWidget {
                         : null,
                   ),
                   child: Text(
-                    '$days দিন',
+                    '${banglaDigits(days)} দিন',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
                       color: value == days
@@ -193,7 +195,7 @@ class _ProgressOverview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$percentage% কাজ করেছেন',
+            '${banglaDigits(percentage)}% কাজ করেছেন',
             style: Theme.of(context).textTheme.headlineMedium
                 ?.copyWith(color: Colors.white),
           ),
@@ -203,11 +205,10 @@ class _ProgressOverview extends StatelessWidget {
             style: TextStyle(color: Colors.white70),
           ),
           const SizedBox(height: 12),
-          LinearProgressIndicator(
+          SukunProgressBar(
             value: summary.completionRate,
             color: SukunColors.saffron,
             backgroundColor: Colors.white24,
-            borderRadius: BorderRadius.circular(99),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -241,7 +242,7 @@ class _MetricChip extends StatelessWidget {
       border: Border.all(color: Colors.white24),
     ),
     child: Text(
-      '$value  $label',
+      '${banglaDigits(value)}  $label',
       style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
     ),
   );
@@ -277,12 +278,12 @@ class _ProgressDayTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LinearProgressIndicator(value: day.completionRate),
+                SukunProgressBar(value: day.completionRate),
                 const SizedBox(height: 7),
                 Text(
                   day.total == 0
                       ? 'কোনো কাজের হিসাব নেই'
-                      : '${day.total}টির মধ্যে ${day.completed}টি করেছেন',
+                      : '${banglaDigits(day.total)}টির মধ্যে ${banglaDigits(day.completed)}টি করেছেন',
                 ),
               ],
             ),
@@ -303,6 +304,7 @@ String _weekday(DateTime date) => const [
   'রবি',
 ][date.weekday - 1];
 
-String _shortDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}';
+String _shortDate(DateTime value) => banglaDigits(
+  '${value.day.toString().padLeft(2, '0')}/'
+  '${value.month.toString().padLeft(2, '0')}',
+);

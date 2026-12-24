@@ -13,6 +13,7 @@ import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
 import 'package:sukun_life/features/care_plans/presentation/care_template_editor_screen.dart';
 import 'package:sukun_life/features/care_plans/presentation/ghusl_calendar_screen.dart';
 import 'package:sukun_life/features/home/presentation/staff_access.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/presentation/resource_picker_sheet.dart';
 
 /// Opens the bulk picker and returns the selected rows, or null if cancelled.
@@ -419,7 +420,7 @@ class _BulkTemplateImportScreenState extends State<BulkTemplateImportScreen> {
         SnackBar(
           content: Text(
             '“${blocked.first.title}”: ${blocked.first.problem}'
-            '${blocked.length > 1 ? ' (আরও ${toBanglaDigits('${blocked.length - 1}')}টি বাকি)' : ''}',
+            '${blocked.length > 1 ? ' (আরও ${toBanglaDigits(banglaDigits(blocked.length - 1))}টি বাকি)' : ''}',
           ),
         ),
       );

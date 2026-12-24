@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:sukun_life/core/widgets/sukun_pressable.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:sukun_life/features/patients/data/patients_providers.dart';
 import 'package:sukun_life/features/patients/data/prescription_documents_providers.dart';
 import 'package:sukun_life/features/patients/domain/patient_inputs.dart';
 import 'package:sukun_life/features/patients/domain/prescription.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/patients/domain/prescription_document.dart';
 import 'package:uuid/uuid.dart';
 
@@ -383,7 +385,10 @@ class _CreatePrescriptionScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('মূল নির্দেশনা লিখুন')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('মূল নির্দেশনা লিখুন'),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Center(
@@ -797,7 +802,7 @@ class _SessionDateTile extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.event_outlined),
         title: const Text('সেশনের তারিখ'),
-        subtitle: Text(date == null ? 'নির্ধারিত নয়' : _formatDate(date!)),
+        subtitle: Text(date == null ? 'নির্ধারিত নয়' : banglaDate(date!)),
         trailing: date == null
             ? const Icon(Icons.chevron_right)
             : IconButton(
@@ -817,10 +822,6 @@ String? _mimeTypeFor(String? extension) => switch (extension?.toLowerCase()) {
   'png' => 'image/png',
   _ => null,
 };
-
-String _formatDate(DateTime value) =>
-    '${value.day.toString().padLeft(2, '0')}/'
-    '${value.month.toString().padLeft(2, '0')}/${value.year}';
 
 String _formatBytes(int bytes) {
   if (bytes < 1024) return '$bytes B';

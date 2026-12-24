@@ -70,10 +70,10 @@ void main() {
       find.byKey(const Key('today-routine-progress-ring')),
       findsOneWidget,
     );
-    expect(find.text('50%'), findsOneWidget);
-    expect(find.text('১ টি সম্পন্ন'), findsNothing);
-    expect(find.text('1 টি সম্পন্ন'), findsOneWidget);
-    expect(find.text('1 টি বাকি'), findsOneWidget);
+    expect(find.text('৫০%'), findsOneWidget);
+    expect(find.text('1 টি সম্পন্ন'), findsNothing);
+    expect(find.text('১টি সম্পন্ন'), findsOneWidget);
+    expect(find.text('১টি বাকি'), findsOneWidget);
     expect(find.text('পজ করা কাজ'), findsNothing);
     await tester.tap(find.byKey(const Key('today-toggle-a2')));
     expect(marked, ['a2:false']);

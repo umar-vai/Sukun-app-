@@ -100,7 +100,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1টি করণীয় যাচাই ও অনুমোদন বাকি।'), findsOneWidget);
+    expect(find.text('১টি করণীয় যাচাই ও অনুমোদন বাকি।'), findsOneWidget);
     final publishButton = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'রোগীর জন্য চালু করুন'),
     );

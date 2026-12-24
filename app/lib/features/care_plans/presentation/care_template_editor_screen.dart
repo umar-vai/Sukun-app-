@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
@@ -236,6 +237,7 @@ class _CareTemplateEditorScreenState extends State<CareTemplateEditorScreen> {
     );
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(_isNew ? 'নতুন টেমপ্লেট' : 'টেমপ্লেট এডিট'),
         actions: [
           TextButton(

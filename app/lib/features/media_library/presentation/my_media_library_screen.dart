@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
+import 'package:sukun_life/core/widgets/async_states.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,7 @@ import 'package:sukun_life/features/media_library/data/offline_library.dart';
 import 'package:sukun_life/features/media_library/data/playlist_library.dart';
 import 'package:sukun_life/features/media_library/presentation/playlist_player_page.dart';
 import 'package:sukun_life/features/resources/data/resources_providers.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/resources/domain/content_resource.dart';
 
 class MyMediaLibraryScreen extends ConsumerStatefulWidget {
@@ -231,7 +234,10 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
         await Navigator.of(context).push<void>(
           MaterialPageRoute(
             builder: (_) => Scaffold(
-              appBar: AppBar(title: Text(item.title)),
+              appBar: AppBar(
+                leading: sukunBackLeading(context),
+                title: Text(item.title),
+              ),
               body: PdfViewer.data(
                 bytes,
                 sourceName: 'sukun-offline-${item.id}.pdf',
@@ -268,7 +274,10 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
     final library = ref.watch(playlistLibraryProvider);
     final offline = ref.watch(offlineLibraryProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('আমার অডিও ও ডাউনলোড')),
+      appBar: AppBar(
+        leading: sukunBackLeading(context),
+        title: const Text('আমার অডিও ও ডাউনলোড'),
+      ),
       body: AnimatedBuilder(
         animation: Listenable.merge([library, offline]),
         builder: (context, _) => SafeArea(
@@ -313,7 +322,7 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
 
   Widget _playlists(PlaylistLibrary library, OfflineLibrary offline) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       children: [
         if (widget.addResourceId != null)
           FutureBuilder<ContentResource?>(
@@ -374,16 +383,19 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
         ),
         const SizedBox(height: 12),
         if (library.playlists.isEmpty)
-          const ListTile(
-            title: Text('এখনো কোনো প্লেলিস্ট নেই'),
-            subtitle: Text('অডিও খুলে “প্লেলিস্টে যুক্ত করুন” চাপুন।'),
+          const AppEmptyState(
+            icon: Icons.queue_music_rounded,
+            title: 'এখনো কোনো প্লেলিস্ট নেই',
+            message: 'অডিও খুলে “প্লেলিস্টে যুক্ত করুন” চাপুন।',
           ),
         for (final playlist in library.playlists)
           Card(
             child: ExpansionTile(
               key: ValueKey(playlist.id),
               title: Text(playlist.name),
-              subtitle: Text('${playlist.resourceIds.length}টি অডিও'),
+              subtitle: Text(
+                '${banglaDigits(playlist.resourceIds.length)}টি অডিও',
+              ),
               trailing: const Icon(Icons.expand_more),
               children: [
                 Wrap(
@@ -446,7 +458,7 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
                           saved?.title ??
                               resource?.titleBn ??
                               resource?.title ??
-                              'অডিও ${i + 1} (অফলাইনে নেই)',
+                              'অডিও ${banglaDigits(i + 1)} (অফলাইনে নেই)',
                         );
                       },
                     ),
@@ -496,10 +508,10 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
 
   Widget _downloads(OfflineLibrary library) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
       children: [
         Text(
-          'সংরক্ষিত: ${(library.totalBytes / 1048576).toStringAsFixed(1)} MB',
+          'সংরক্ষিত: ${banglaDigits((library.totalBytes / 1048576).toStringAsFixed(1))} MB',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 10),
@@ -581,9 +593,10 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
           ),
         ],
         if (library.items.isEmpty)
-          const ListTile(
-            title: Text('এখনো কিছু ডাউনলোড করা হয়নি'),
-            subtitle: Text('অনুমোদিত অডিও বা PDF খুলে ডাউনলোড করুন।'),
+          const AppEmptyState(
+            icon: Icons.download_for_offline_outlined,
+            title: 'এখনো কিছু ডাউনলোড করা হয়নি',
+            message: 'অনুমোদিত অডিও বা PDF খুলে ডাউনলোড করুন।',
           ),
         for (final item in library.items)
           Card(
@@ -595,7 +608,7 @@ class _MyMediaLibraryScreenState extends ConsumerState<MyMediaLibraryScreen> {
               ),
               title: Text(item.title),
               subtitle: Text(
-                '${(item.size / 1048576).toStringAsFixed(1)} MB · অফলাইনে আছে',
+                '${banglaDigits((item.size / 1048576).toStringAsFixed(1))} MB · অফলাইনে আছে',
               ),
               onTap: () => _openOffline(item),
               trailing: IconButton(

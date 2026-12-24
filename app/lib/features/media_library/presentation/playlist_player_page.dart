@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_motion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/core/media/audio_playback_controller.dart';
 
 /// The real playlist player shared by online and offline saved audio.
@@ -61,7 +63,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
                   title: Text(
                     count == 0
                         ? 'স্বয়ংক্রিয় প্লেলিস্ট বন্ধ'
-                        : 'প্রতি ১৫ মিনিটে $count অডিও',
+                        : 'প্রতি ১৫ মিনিটে ${banglaDigits(count)} অডিও',
                   ),
                   leading: Icon(
                     count == 0
@@ -100,6 +102,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
     final player = controller.player;
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: Text(
           controller.playlistTitle ?? 'অডিও প্লেয়ার',
           maxLines: 1,
@@ -141,7 +144,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'অডিও ${controller.playlistIndex + 1} / ${controller.playlistLength}',
+                          'অডিও ${banglaDigits(controller.playlistIndex + 1)} / ${banglaDigits(controller.playlistLength)}',
                           textAlign: TextAlign.center,
                         ),
                         SizedBox(height: gap),
@@ -296,7 +299,7 @@ class _PlaylistPlayerPageState extends ConsumerState<PlaylistPlayerPage> {
                                     child: Text(
                                       n == 0
                                           ? 'টাইমার বন্ধ'
-                                          : '$n মিনিট পরে থামবে',
+                                          : '${banglaDigits(n)} মিনিট পরে থামবে',
                                     ),
                                   ),
                               ],
@@ -443,9 +446,9 @@ String playlistDurationLabel(Duration duration) {
   final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
   if (duration.inHours > 0) {
     final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    return '${duration.inHours}:$minutes:$seconds';
+    return banglaDigits('${duration.inHours}:$minutes:$seconds');
   }
-  return '${duration.inMinutes}:$seconds';
+  return banglaDigits('${duration.inMinutes}:$seconds');
 }
 
 class _PlaylistArt extends StatelessWidget {

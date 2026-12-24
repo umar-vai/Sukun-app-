@@ -1,3 +1,4 @@
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/domain/content_resource_option.dart';
 import 'package:sukun_life/features/care_plans/domain/official_prescription_template_catalog.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
@@ -32,11 +33,7 @@ final class ReminderClock implements Comparable<ReminderClock> {
       '${minute.toString().padLeft(2, '0')}:00';
 
   /// Bangla 12-hour label, for example "সকাল ৬:৩০".
-  String get label {
-    final twelve = hour % 12 == 0 ? 12 : hour % 12;
-    return '$slotLabel ${toBanglaDigits('$twelve')}:'
-        '${toBanglaDigits(minute.toString().padLeft(2, '0'))}';
-  }
+  String get label => banglaHourMinute(hour, minute);
 
   DateTime onDate(DateTime date) =>
       DateTime(date.year, date.month, date.day, hour, minute);

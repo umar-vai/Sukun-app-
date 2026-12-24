@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:sukun_life/app/router/sukun_back_leading.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/app/theme/sukun_tokens.dart';
 import 'package:sukun_life/features/care_plans/domain/bulk_template_import.dart';
+import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
 import 'package:sukun_life/features/care_plans/domain/plan_action.dart';
 
 /// Distinct calendar colours, so the admin always sees which bath a day has.
@@ -121,6 +123,7 @@ class _GhuslCalendarScreenState extends State<GhuslCalendarScreen> {
     ).isBefore(DateTime(_lastDay.year, _lastDay.month + 1));
     return Scaffold(
       appBar: AppBar(
+        leading: sukunBackLeading(context),
         title: const Text('গোসল ক্যালেন্ডার'),
         actions: [
           TextButton(
@@ -270,7 +273,7 @@ class _GhuslCalendarScreenState extends State<GhuslCalendarScreen> {
                 : null,
           ),
           child: Text(
-            toBanglaDigits('${day.day}'),
+            toBanglaDigits(banglaDigits(day.day)),
             style: theme.textTheme.bodyMedium?.copyWith(
               color: color != null
                   ? Colors.white

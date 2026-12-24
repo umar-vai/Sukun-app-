@@ -6,6 +6,7 @@ import 'package:sukun_life/app/theme/sukun_colors.dart';
 import 'package:sukun_life/app/theme/sukun_tones.dart';
 import 'package:sukun_life/core/config/app_environment.dart';
 import 'package:sukun_life/core/widgets/sukun_bangla_format.dart';
+import 'package:sukun_life/core/widgets/sukun_day_part.dart';
 import 'package:sukun_life/core/widgets/sukun_design.dart';
 import 'package:sukun_life/features/patients/domain/patient.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -48,65 +49,94 @@ class AdminHomeScreen extends StatelessWidget {
     final theme = Theme.of(context);
     // A raqi sees patient work only; the database enforces the same.
     final raqi = isRaqiSession(context);
-    final tools = <_AdminTool>[
-      _AdminTool(
-        Icons.alarm_add_rounded,
-        'রুটিন ও অগ্রগতি',
-        () => context.go('/admin/user-routines'),
-      ),
-      _AdminTool(
-        Icons.medical_information_outlined,
-        'চিকিৎসা ফাইল',
-        () => context.go('/admin/patients'),
+    // Grouped by the question an admin starts with: who, what, or which tool.
+    final groups = <(String, List<_AdminTool>)>[
+      (
+        'রোগী ও সেবা',
+        [
+          _AdminTool(
+            Icons.medical_information_outlined,
+            'চিকিৎসা ফাইল',
+            () => context.go('/admin/patients'),
+          ),
+          _AdminTool(
+            Icons.alarm_add_rounded,
+            'রুটিন ও অগ্রগতি',
+            () => context.go('/admin/user-routines'),
+          ),
+          if (!raqi) ...[
+            _AdminTool(
+              Icons.fact_check_outlined,
+              'সুকুন অফিসিয়াল টেমপ্লেট',
+              () => context.go('/admin/care-templates'),
+            ),
+            _AdminTool(
+              Icons.playlist_add_check_rounded,
+              'রুটিন টেমপ্লেট',
+              () => context.go('/admin/routine-templates'),
+            ),
+          ],
+        ],
       ),
       if (!raqi) ...[
-        _AdminTool(
-          Icons.fact_check_outlined,
-          'সুকুন অফিসিয়াল টেমপ্লেট',
-          () => context.go('/admin/care-templates'),
+        (
+          'উপকরণ',
+          [
+            _AdminTool(
+              Icons.edit_note_outlined,
+              copy?.manageResources ?? 'উপকরণ পরিচালনা করুন',
+              () => context.go('/admin/content'),
+            ),
+            _AdminTool(
+              Icons.menu_book_outlined,
+              'সবার লাইব্রেরি',
+              () => context.push('/resources'),
+            ),
+            _AdminTool(
+              Icons.quiz_outlined,
+              'সেলফ ডায়াগনোসিস টেস্ট',
+              () => context.go('/admin/self-assessment'),
+            ),
+          ],
         ),
-        _AdminTool(
-          Icons.edit_note_outlined,
-          copy?.manageResources ?? 'উপকরণ পরিচালনা করুন',
-          () => context.go('/admin/content'),
-        ),
-        _AdminTool(
-          Icons.quiz_outlined,
-          'সেলফ ডায়াগনোসিস টেস্ট',
-          () => context.go('/admin/self-assessment'),
-        ),
-        _AdminTool(
-          Icons.playlist_add_check_rounded,
-          'রুটিন টেমপ্লেট',
-          () => context.go('/admin/routine-templates'),
-        ),
-        _AdminTool(
-          Icons.campaign_outlined,
-          'সবার জন্য নোটিশ',
-          () => context.go('/admin/announcements'),
-        ),
-        _AdminTool(
-          Icons.groups_2_outlined,
-          'রাকি ও টিম',
-          () => context.push('/admin/staff'),
-        ),
-        _AdminTool(
-          Icons.menu_book_outlined,
-          'সবার লাইব্রেরি',
-          () => context.push('/resources'),
+        (
+          'টিম ও নোটিশ',
+          [
+            _AdminTool(
+              Icons.groups_2_outlined,
+              'রাকি ও টিম',
+              () => context.push('/admin/staff'),
+            ),
+            _AdminTool(
+              Icons.campaign_outlined,
+              'সবার জন্য নোটিশ',
+              () => context.go('/admin/announcements'),
+            ),
+          ],
         ),
       ],
-      _AdminTool(
-        Icons.schedule_rounded,
-        'নামাজের সময়',
-        () => context.push('/prayer-times'),
+      (
+        'দৈনন্দিন',
+        [
+          _AdminTool(
+            Icons.schedule_rounded,
+            'নামাজের সময়',
+            () => context.push('/prayer-times'),
+          ),
+          _AdminTool(
+            Icons.explore_rounded,
+            'কিবলা',
+            () => context.push('/qibla'),
+          ),
+        ],
       ),
-      _AdminTool(Icons.explore_rounded, 'কিবলা', () => context.push('/qibla')),
     ];
+    final dayPart = SukunDayPart.fromClock(DateTime.now());
     return AdminScaffold(
       title: copy?.adminDashboard ?? 'কাজের সারসংক্ষেপ',
       selectedIndex: 0,
       heroAppBar: true,
+      heroColor: dayPart.headerColor,
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -115,6 +145,7 @@ class AdminHomeScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 40),
             children: [
               SukunHeroHeader(
+                dayPart: dayPart,
                 greeting: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -196,31 +227,15 @@ class AdminHomeScreen extends StatelessWidget {
                               );
                             },
                           ),
-                          const SizedBox(height: 14),
-                          LayoutBuilder(
-                            builder: (context, constraints) {
-                              final columns = constraints.maxWidth >= 720
-                                  ? 4
-                                  : constraints.maxWidth >= 460
-                                  ? 3
-                                  : 2;
-                              return GridView.count(
-                                crossAxisCount: columns,
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10,
-                                childAspectRatio: columns == 2 ? 2.35 : 2.6,
-                                children: [
-                                  for (final tool in tools)
-                                    _AdminToolTile(tool),
-                                ],
-                              );
-                            },
-                          ),
                         ],
                       ),
                     ),
+                    for (final (title, tools) in groups) ...[
+                      const SizedBox(height: 22),
+                      SukunSectionHeader(title: title),
+                      const SizedBox(height: 10),
+                      _AdminToolGrid(tools: tools),
+                    ],
                     const SizedBox(height: 26),
                     SukunSectionHeader(
                       title: 'সাম্প্রতিক রোগী',
@@ -250,6 +265,36 @@ class _AdminTool {
   final VoidCallback onTap;
 }
 
+class _AdminToolGrid extends StatelessWidget {
+  const _AdminToolGrid({required this.tools});
+
+  final List<_AdminTool> tools;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final columns = constraints.maxWidth >= 720
+          ? 4
+          : constraints.maxWidth >= 460
+          ? 3
+          : 2;
+      return GridView(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          // Room for two lines of label at the reader's text size.
+          mainAxisExtent: 32 + MediaQuery.textScalerOf(context).scale(36),
+        ),
+        children: [for (final tool in tools) _AdminToolTile(tool)],
+      );
+    },
+  );
+}
+
 class _AdminToolTile extends StatelessWidget {
   const _AdminToolTile(this.tool);
 
@@ -260,7 +305,7 @@ class _AdminToolTile extends StatelessWidget {
     final theme = Theme.of(context);
     return SukunPressable(
       builder: (context, onHighlightChanged) => Material(
-        color: theme.colorScheme.surfaceContainerLow,
+        color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onHighlightChanged: onHighlightChanged,
@@ -270,11 +315,7 @@ class _AdminToolTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-                SukunIconBadge(
-                  icon: tool.icon,
-                  size: 36,
-                  backgroundColor: theme.colorScheme.surface,
-                ),
+                SukunIconBadge(icon: tool.icon, size: 36),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -385,13 +426,18 @@ class _AdminStatsState extends State<_AdminStats> {
       return LayoutBuilder(
         builder: (context, constraints) {
           final columns = constraints.maxWidth >= 560 ? stats.length : 2;
-          return GridView.count(
-            crossAxisCount: columns,
+          // Padding, icon and gaps are fixed; the number and its label grow
+          // with the reader's text size, so nothing is cut off.
+          final textHeight = MediaQuery.textScalerOf(context).scale(52);
+          return GridView(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: columns > 2 ? 1.75 : 1.85,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              mainAxisExtent: 66 + textHeight,
+            ),
             children: [
               for (final stat in stats) _StatTile(stat: stat, loading: loading),
             ],

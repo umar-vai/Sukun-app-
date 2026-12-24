@@ -163,7 +163,7 @@ class _AdminRoutineTemplatesScreenState
         }
         final templates = snapshot.data ?? const [];
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 95),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 95),
           children: [
             if (templates.isEmpty)
               const ListTile(
